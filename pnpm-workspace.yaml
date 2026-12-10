@@ -6,9 +6,10 @@ allowBuilds:
   '@parcel/watcher': true
   esbuild: true
 overrides:
-  # GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4: 빌드·테스트 도구의 취약 버전 교체
-  'minimatch@>=10 <11.0.1': 11.0.1
-  'glob@>=9 <=14.0.1': 14.0.2
+  # GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4(minimatch), GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g(glob):
+  # 빌드·테스트 도구의 취약 버전 교체. 고정 버전 대신 ^로 두어 이후 패치를 따라가게 한다
+  'minimatch@>=10 <11.0.8': ^11.0.8
+  'glob@>=9 <14.0.6': ^14.0.6
   # jsdom(vitest optional peer) 경유 취약 버전 차단
   undici: ^8.12.2
 auditConfig:
