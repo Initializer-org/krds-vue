@@ -1,5 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue'
+  import { apiId } from '../api-id.ts'
+  import ApiLink from './ApiLink.vue'
   import { data } from './component-meta.data'
 
   const props = defineProps<{ name: string }>()
@@ -19,8 +21,11 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="prop in api.props" :key="prop.name">
-          <td><code>{{ prop.name }}</code><span v-if="prop.required"> (필수)</span></td>
+        <tr :id="apiId(props.name, 'prop', prop.name)" v-for="prop in api.props" :key="prop.name">
+          <td>
+            <code>{{ prop.name }}</code><span v-if="prop.required"> (필수)</span
+            ><ApiLink :id="apiId(props.name, 'prop', prop.name)" :label="`${props.name} ${prop.name}`" />
+          </td>
           <td>
             <code>{{ prop.type }}</code>
           </td>
@@ -42,9 +47,10 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="event in api.events" :key="event.name">
+          <tr :id="apiId(props.name, 'event', event.name)" v-for="event in api.events" :key="event.name">
             <td>
               <code>{{ event.name }}</code>
+              <ApiLink :id="apiId(props.name, 'event', event.name)" :label="`${props.name} ${event.name}`" />
             </td>
             <td>
               <code>{{ event.type }}</code>
@@ -65,9 +71,10 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="slot in api.slots" :key="slot.name">
+          <tr :id="apiId(props.name, 'slot', slot.name)" v-for="slot in api.slots" :key="slot.name">
             <td>
               <code>{{ slot.name }}</code>
+              <ApiLink :id="apiId(props.name, 'slot', slot.name)" :label="`${props.name} ${slot.name}`" />
             </td>
             <td>{{ slot.description }}</td>
           </tr>

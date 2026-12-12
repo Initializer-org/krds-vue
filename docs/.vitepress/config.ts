@@ -3,9 +3,11 @@ import { resolve } from 'node:path'
 import { defineConfig, postcssIsolateStyles } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import { componentGroups, krdsGuides } from './component-groups.ts'
-import { cursorRule, writeAiFiles } from './llms.ts'
+import { aiFiles, writeAiFiles } from './llms.ts'
 import { includedLastUpdated } from './last-updated.ts'
 import { pageDescription } from './pages.ts'
+import { manualId } from './api-id.ts'
+import { searchOptions } from './search.ts'
 import { documentationHead, documentationTitle } from './seo.ts'
 
 const root = resolve(import.meta.dirname, '../..')
@@ -37,6 +39,21 @@ const docTabs = (md: MarkdownRenderer) => {
     const isH2 = (index: number) => tokens[index].type === 'heading_open' && tokens[index].tag === 'h2'
     const api = tokens.findIndex((_, index) => isH2(index) && tokens[index + 1].content === 'API')
     if (api < 0) return
+    // 메타데이터에서 만들지 않는 표에도 같은 공유 주소를 붙인다.
+    for (let i = api + 3; i < tokens.length; i++) {
+      const row = tokens[i]
+      if (row.type !== 'tr_open' || tokens[i + 1]?.type !== 'td_open') continue
+      const cell = tokens[i + 2]
+      const name = cell.children?.find(token => token.type === 'code_inline')?.content
+      if (!name) continue
+      const id = manualId(state.env.relativePath, name)
+      row.attrSet('id', id)
+      cell.children?.push(
+        Object.assign(new state.Token('html_inline', '', 0), {
+          content: `<ApiLink id="${id}" label="${md.utils.escapeHtml(name)}" />`
+        })
+      )
+    }
     const first = tokens.findIndex((_, index) => isH2(index))
     const html = (content: string) => Object.assign(new state.Token('html_block', '', 0), { content })
     const panel = (tab: string) =>
@@ -119,11 +136,9 @@ export default defineConfig({
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'KRDS Vue' }],
     ['meta', { property: 'og:locale', content: 'ko_KR' }],
-    ['meta', { property: 'og:image', content: `${siteUrl}/og-image.png` }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: `${siteUrl}/og-image.png` }],
     // VitePress 다크 모드를 KRDS 고대비 모드로 연결
     [
       'script',
@@ -215,6 +230,7 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        ...searchOptions,
         translations: {
           button: { buttonText: '검색', buttonAriaLabel: '검색' },
           modal: {
@@ -252,20 +268,22 @@ export default defineConfig({
   vite: {
     plugins: [
       {
-        // 개발 서버용 AI 지침 파일: Cursor 규칙 파일은 빌드 때만 만들어지므로 여기서 만들어 보내고,
-        // public의 .md는 charset 없이 나가 브라우저에서 한글이 깨지므로 UTF-8을 명시한다 (GitHub Pages는 charset을 붙여 줌)
+        // 개발 서버에서도 내려받기 링크가 정적 빌드와 같은 내용을 돌려준다.
         name: 'krds-ai-files',
         configureServer(server) {
           const docsDir = resolve(import.meta.dirname, '..')
-          const files: Record<string, () => string> = {
-            '/ai/guidelines.md': () => readFileSync(resolve(docsDir, 'public/ai/guidelines.md'), 'utf-8'),
-            '/ai/krds-vue.mdc': () => cursorRule(docsDir)
-          }
-          server.middlewares.use((request, response, next) => {
-            const file = files[request.url?.split('?')[0] ?? '']
-            if (!file) return next()
-            response.setHeader('Content-Type', 'text/markdown; charset=utf-8')
-            response.end(file())
+          server.middlewares.use(async (request, response, next) => {
+            const path = request.url?.split('?')[0] ?? ''
+            if (!/^\/(?:ai\/.+\.mdc?|llms(?:-full)?\.txt)$/.test(path)) return next()
+            try {
+              const content = (await aiFiles(docsDir, siteUrl)).get(path.slice(1))
+              if (!content) return next()
+              const type = path.endsWith('.txt') ? 'text/plain' : 'text/markdown'
+              response.setHeader('Content-Type', `${type}; charset=utf-8`)
+              response.end(content)
+            } catch (error) {
+              next(error)
+            }
           })
         }
       }

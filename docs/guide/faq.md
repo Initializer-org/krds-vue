@@ -27,6 +27,26 @@ Initializer Team의 KRDS 라이브러리는 프레임워크별로 별도 배포�
 
 세 패키지는 각각의 프레임워크 API를 사용합니다. 설치 이름과 import 경로도 선택한 패키지에 맞춰야 합니다.
 
+## 세 프레임워크에서 같은 컴포넌트 문서를 찾을 수 있나요? {#component-coverage}
+
+세 사이트에서 버튼, 입력 필드, 날짜 입력, 파일 업로드 등 37개 문서의 경로가 같습니다. Vue와 Angular에는 각각 53개, React에는 37개의 컴포넌트 문서가 있습니다. 한 페이지에 여러 API가 포함될 수 있어 이 수치는 패키지의 공개 API 개수와 다릅니다.
+
+Vue에서는 입력을 `v-model`로 연결합니다. [폼 그룹](/components/form-group)으로 레이블과 오류 안내를 묶고 [입력 필드](/components/input)에 상태를 전달하세요.
+
+| 용도        | Vue                                                                   | React                                                                    | Angular                                                                       |
+| ----------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| 신청인 이름 | [KrdsInput](https://krds.initializer.org/components/input)            | [TextInput](https://react.krds.initializer.org/components/input)         | [krdsInput](https://angular.krds.initializer.org/components/input)            |
+| 날짜 선택   | [날짜 입력](https://krds.initializer.org/components/date-input)       | [날짜 입력](https://react.krds.initializer.org/components/date-input)    | [날짜 입력](https://angular.krds.initializer.org/components/date-input)       |
+| 첨부 서류   | [파일 업로드](https://krds.initializer.org/components/file-upload)    | [파일 업로드](https://react.krds.initializer.org/components/file-upload) | [파일 업로드](https://angular.krds.initializer.org/components/file-upload)    |
+| 음량 조절   | [범위 슬라이더](https://krds.initializer.org/components/range-slider) | 별도 문서 없음                                                           | [범위 슬라이더](https://angular.krds.initializer.org/components/range-slider) |
+| 전체 목록   | [Vue 문서](https://krds.initializer.org/components/)                  | [React 문서](https://react.krds.initializer.org/components/)             | [Angular 문서](https://angular.krds.initializer.org/components/)              |
+
+Vue와 Angular에만 별도 문서가 있는 16개 항목은 아래와 같습니다.
+
+- 탐색과 화면 구성에는 메인 메뉴, 탭바, 플로팅 버튼, 레이아웃, 스플래시 스크린이 있습니다.
+- 입력과 알림에는 폼 그룹, 범위 슬라이더, 수량 토글, 토스트, 스낵바가 있습니다.
+- 콘텐츠와 접근성에는 이미지, 캐러셀, 아이콘, 미디어, 음성 지원, 숨긴 콘텐츠가 있습니다.
+
 ## 어떤 패키지를 설치하고 어떤 Vue 버전을 써야 하나요? {#installation}
 
 `npm install @krds.ui/vue` 또는 `pnpm add @krds.ui/vue`로 설치합니다. Vue 지원 범위는 `^3.5.0`, 즉 3.5.0 이상이면서 4.0.0 미만입니다. Vue 2는 지원하지 않습니다. ESM 전용 패키지이므로 CommonJS `require()` 대신 `import`를 사용하세요. 전체 설정은 [시작하기](/guide/getting-started)에 있습니다.

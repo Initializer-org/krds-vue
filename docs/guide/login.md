@@ -1,6 +1,6 @@
 ---
 title: 로그인 폼과 오류 처리
-description: 'KRDS Vue 실습 예제입니다. 로그인 버튼을 여러 번 눌러도 요청을 한 번만 보내려면? 실행 가능한 코드로 확인하세요.'
+description: 'KRDS Vue 로그인 폼에서 @submit.prevent로 기본 제출을 막고 pending으로 중복 요청을 차단합니다. 오류 메시지를 표시하고 finally에서 입력을 다시 활성화합니다.'
 ---
 
 <script setup>

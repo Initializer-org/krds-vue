@@ -13,6 +13,7 @@ const failures = []
 let browser
 try {
   browser = await chromium.launch()
+  await checkSearch(browser)
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   page.setDefaultTimeout(10_000)
   page.on('pageerror', error => failures.push(`${page.url()} ${error.message}`))
@@ -103,4 +104,82 @@ try {
 } finally {
   await browser?.close()
   server.server.close()
+}
+
+// 같은 문서의 개요가 검색돼도 속성 검색은 실제 행으로 이동해야 한다.
+async function checkSearch(browser) {
+  const search = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  search.setDefaultTimeout(8000)
+  search.on('pageerror', error => failures.push(error.message))
+  // 테스트 중 사용자의 클립보드를 덮어쓰지 않는다.
+  await search.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async value => {
+          document.body.dataset.copied = value
+        }
+      }
+    })
+  })
+  await search.goto(origin, { waitUntil: 'networkidle' })
+  await search.locator('.VPNavBarSearchButton:visible').click()
+  const input = search.locator('#localsearch-input')
+  const first = search.locator('.VPLocalSearchBox .result').first()
+  const cases = {
+    maxFileSize: 'file-upload#api-krds-file-upload-prop-max-file-size',
+    eventDates: 'date-input#api-krds-date-input-prop-event-dates',
+    dropPosition: 'language-switcher#api-krds-language-switcher-prop-drop-position',
+    pageRange: 'pagination#api-krds-pagination-prop-page-range',
+    initialYear: 'date-input#api-krds-date-input-prop-initial-year',
+    dragAndDrop: 'file-upload#api-krds-file-upload-prop-drag-and-drop',
+    bottomSheet: 'modal#api-krds-modal-prop-bottom-sheet',
+    '날짜 입력': 'date-input#',
+    날짜입력: 'date-input#',
+    '파일 업로드': 'file-upload#',
+    파일업로드: 'file-upload#',
+    테이블: 'table#',
+    페이징: 'pagination#',
+    페이지네이션: 'pagination#',
+    DatePicker: 'date-input#',
+    달력: 'date-input#',
+    'vue range slider': 'range-slider#',
+    'range slider vue': 'range-slider#',
+    'cell-name': 'table#api-table-field-cell-name',
+    modalId: 'modal#api-krds-modal-prop-modal-id'
+  }
+  for (const [query, target] of Object.entries(cases)) {
+    await input.fill('')
+    await first.waitFor({ state: 'detached' })
+    await input.fill(query)
+    await first.waitFor()
+    const href = await first.getAttribute('href')
+    const expected = '/components/' + target
+    assert(target.endsWith('#') ? href.startsWith(expected) : href === expected, `${query} 검색 결과 오류: ${href}`)
+  }
+  const [slug, id] = cases.modalId.split('#')
+  await first.click()
+  const row = search.locator('#' + id)
+  await row.waitFor()
+  await search.waitForFunction(id => {
+    const rect = document.getElementById(id)?.getBoundingClientRect()
+    return rect && rect.top >= 60 && rect.top < window.innerHeight
+  }, id)
+  assert.equal(await search.locator('.doc-markdown').getAttribute('href'), `/ai/components/${slug}.md`)
+  assert((await search.locator('meta[property="og:image"]').getAttribute('content')).endsWith(`/og/components/${slug}.png`))
+  await row.locator('.api-link').click()
+  const copied = `${origin}/components/${slug}?tab=api#${id}`
+  assert.equal(await search.locator('body').getAttribute('data-copied'), copied)
+  await row.getByText('복사됨').waitFor()
+  await search.setViewportSize({ width: 390, height: 844 })
+  await search.goto('about:blank')
+  await search.goto(copied)
+  await search.locator('.doc-tabs[data-enhanced]').waitFor()
+  await row.waitFor()
+  assert.equal(await search.locator('#doc-tab-api').getAttribute('aria-selected'), 'true')
+  assert(await search.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'API 화면 가로 스크롤')
+  await search.locator('#doc-tab-overview').click()
+  await row.waitFor({ state: 'hidden' })
+  assert(!new URL(search.url()).hash, '개요 전환 시 선택된 API 주소가 남음')
+  process.stdout.write(`문서 검색 ${Object.keys(cases).length}개와 API 주소 복사·이동 통과\n`)
+  await search.close()
 }

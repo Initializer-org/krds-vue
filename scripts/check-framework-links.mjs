@@ -43,6 +43,20 @@ for (const [key, site] of Object.entries(sites)) {
 if (update) {
   writeFileSync(manifest, JSON.stringify(pages, null, 2) + '\n')
 } else {
+  // FAQ의 비교 수치가 페이지 추가·이동으로 오래되지 않도록 검사한다.
+  const components = key => pages[key].filter(path => /^\/components\/.+/.test(path))
+  const common = components('vue').filter(path => pages.react.includes(path) && pages.angular.includes(path))
+  const faq = readFileSync(resolve(dist, 'guide/faq.html'), 'utf8')
+  assert.deepEqual(components('vue'), components('angular'))
+  assert.equal(common.length, components('react').length)
+  for (const count of [common.length, components('vue').length, components('vue').length - common.length]) {
+    assert(faq.includes(`${count}개`), 'FAQ 문서 범위 비교를 갱신하세요.')
+  }
+  for (const [, href] of faq.matchAll(/<a\b[^>]*href="(https:[^"]+)"/g)) {
+    const url = new URL(href)
+    const key = Object.keys(sites).find(key => sites[key] === url.origin)
+    if (key) assert(pages[key].includes(url.pathname), `다른 프레임워크의 문서가 없습니다: ${href}`)
+  }
   // 독립 예제인 플레이그라운드는 공통 탐색 메뉴를 사용하지 않는다.
   const paths = pages[current].filter(path => path !== '/playground')
   for (const path of paths) {

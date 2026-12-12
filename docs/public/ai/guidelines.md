@@ -32,33 +32,53 @@
 공공 누리집 기본 구조는 아래 순서를 따른다.
 
 ```vue
-<KrdsLayout>
-  <KrdsSkipLink href="#container">본문 바로가기</KrdsSkipLink>
-  <KrdsMasthead>이 누리집은 대한민국 공식 전자정부 누리집입니다.</KrdsMasthead>
-  <KrdsHeader>
-    <template #utility><!-- 언어 변경(KrdsLanguageSwitcher)·화면 크기(KrdsResize) --></template>
-    <template #branding><!-- h2.logo, .header-actions --></template>
-    <template #navigation><KrdsMainMenu :items="menu" /></template>
-    <template #mobileNavigation><KrdsMainMenu v-model:open="mobileOpen" variant="mobile" :items="menu" /></template>
-  </KrdsHeader>
-  <main id="container">
-    <div class="inner in-between">
-      <KrdsSideNavigation v-model="sideMenu" title="메뉴 제목" />
-      <div class="contents">
-        <KrdsBreadcrumb :items="[{ text: '홈', href: '/' }, { text: '현재 페이지' }]" />
-        <!-- 본문 -->
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import {
+    KrdsLayout,
+    KrdsSkipLink,
+    KrdsHeader,
+    KrdsMainMenu,
+    KrdsSideNavigation,
+    KrdsBreadcrumb,
+    KrdsFooter,
+    KrdsIdentifier,
+    type MainMenuItem,
+    type SideNavItem
+  } from '@krds.ui/vue'
+
+  const mobileOpen = ref(false)
+  const menu: MainMenuItem[] = [{ text: '신청', subItems: [{ text: '민원 안내', items: [{ text: '신청 방법', href: '/guide' }] }] }]
+  const sideMenu = ref<SideNavItem[]>([{ text: '신청 방법', href: '/guide' }])
+</script>
+
+<template>
+  <KrdsLayout>
+    <KrdsSkipLink href="#container">본문 바로가기</KrdsSkipLink>
+    <KrdsHeader>
+      <template #utility><!-- 언어 변경(KrdsLanguageSwitcher)·화면 크기(KrdsResize) --></template>
+      <template #branding>
+        <button type="button" aria-controls="mobile-nav" :aria-expanded="mobileOpen" @click="mobileOpen = !mobileOpen">전체메뉴</button>
+      </template>
+      <template #navigation><KrdsMainMenu :items="menu" /></template>
+      <template #mobileNavigation><KrdsMainMenu v-model:open="mobileOpen" variant="mobile" :items="menu" /></template>
+    </KrdsHeader>
+    <main id="container" tabindex="-1">
+      <div class="inner in-between">
+        <KrdsSideNavigation v-model="sideMenu" title="메뉴 제목" />
+        <div class="contents">
+          <KrdsBreadcrumb :items="[{ text: '홈', href: '/' }, { text: '현재 페이지' }]" />
+          <h1>신청 방법</h1>
+        </div>
       </div>
-    </div>
-  </main>
-  <KrdsFooter>
-    <template #logo>...</template>
-    <template #content>...</template>
-    <template #bottom>
-      ...
-      <KrdsIdentifier>이 누리집은 OO 누리집입니다.</KrdsIdentifier>
-    </template>
-  </KrdsFooter>
-</KrdsLayout>
+    </main>
+    <KrdsFooter>
+      <template #bottom>
+        <KrdsIdentifier>신청 절차를 연습하는 예제입니다.</KrdsIdentifier>
+      </template>
+    </KrdsFooter>
+  </KrdsLayout>
+</template>
 ```
 
 - 건너뛰기 링크(`KrdsSkipLink`)는 페이지 맨 앞에 두고 본문(`#container`)을 가리킨다.
@@ -68,16 +88,28 @@
 ## 폼
 
 ```vue
-<KrdsFormGroup>
-  <KrdsFormLabel for="apply-name">이름 (필수)</KrdsFormLabel>
-  <KrdsInput id="apply-name" v-model="name" :state="error ? 'error' : 'default'" />
-  <KrdsFormHint v-if="error" type="error">{{ error }}</KrdsFormHint>
-</KrdsFormGroup>
+<script setup lang="ts">
+  import { computed, ref } from 'vue'
+  import { KrdsFormGroup, KrdsFormLabel, KrdsFormHint, KrdsInput } from '@krds.ui/vue'
+
+  const name = ref<string | number>('')
+  const touched = ref(false)
+  const error = computed(() => (touched.value && !String(name.value).trim() ? '이름을 입력하세요.' : ''))
+</script>
+
+<template>
+  <KrdsFormGroup>
+    <KrdsFormLabel for="apply-name">이름 (필수)</KrdsFormLabel>
+    <KrdsInput id="apply-name" v-model="name" required @blur="touched = true" :state="error ? 'error' : 'default'" />
+    <KrdsFormHint v-if="error" type="error">{{ error }}</KrdsFormHint>
+  </KrdsFormGroup>
+</template>
 ```
 
 - 입력 요소는 `KrdsFormGroup` 안에 `KrdsFormLabel`(`for`)과 같은 `id`를 가진 입력으로 둔다. 레이블 없는 입력을 만들지 않는다.
 - 도움말은 `KrdsFormHint`, 오류는 입력의 `state="error"`와 `KrdsFormHint type="error"`를 함께 쓴다.
-- 값은 `v-model`로 다룬다: `KrdsInput`·`KrdsTextarea`(문자열), `KrdsSelect`(`:options="[{ value, label }]"`), `KrdsCheckbox`·`KrdsToggleSwitch`(불리언), `KrdsRadio`(같은 `v-model`과 `name`, 항목마다 `value`), `KrdsDateInput`(문자열 날짜), `KrdsFileUpload`(`FileInfo[]`).
+- `KrdsInput`의 [modelValue](https://krds.initializer.org/components/input?tab=api#api-krds-input-prop-model-value)와 [update:modelValue](https://krds.initializer.org/components/input?tab=api#api-krds-input-event-update-model-value)는 `string | number`다. `strictTemplates`에서 `ref<string>('')`에 연결하면 숫자를 받을 수 없다. `ref<string | number>('')`로 선언하고 문자열 검증 시 `String(name.value).trim()`으로 변환한다.
+- 다음 값도 `v-model`로 다룬다. `KrdsTextarea`(문자열), `KrdsSelect`(`:options="[{ value, label }]"`), `KrdsCheckbox`·`KrdsToggleSwitch`(불리언), `KrdsRadio`(같은 `v-model`과 `name`, 항목마다 `value`), `KrdsDateInput`(문자열 날짜), `KrdsFileUpload`(`FileInfo[]`).
 - 라디오·체크박스 묶음은 `fieldset`과 `legend`로 감싸고 `KrdsCheckArea` 안에 둔다.
 - 입력 필드 안의 여러 버튼(내용 삭제, 비밀번호 보기)만 `KrdsButtonGroup`으로 묶는다. 일반 버튼 나열에는 쓰지 않는다.
 
@@ -154,3 +186,7 @@
 - `@krds.ui/vue/dist/...` 내부 파일 경로를 가져오지 않는다(스타일은 `@krds.ui/vue/style`).
 - 컴포넌트가 만든 마크업의 클래스 구조를 CSS로 크게 바꾸지 않는다. 필요한 모양은 속성과 슬롯으로 만든다.
 - 문서에 없는 속성이나 이벤트 이름을 지어내지 않는다.
+
+## Nuxt와 설치 문제 확인
+
+`npm ls vue @krds.ui/vue`로 프로젝트의 설치 버전을 확인한다. 브라우저 저장소에 접근하는 코드는 `onMounted`에서 실행하고 서버와 첫 렌더의 초기값을 맞춘다. 스타일이 겹치면 Nuxt 설정과 앱 진입점에 같은 CSS를 두 번 등록했는지 확인한다. [설치 문제 해결](https://krds.initializer.org/guide/getting-started#troubleshooting)과 [입력 필드 원문](https://krds.initializer.org/ai/components/input.md)을 근거로 실제로 사용한 속성의 주소를 답변에 남긴다.

@@ -1,21 +1,18 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
+import { apiId, manualId } from './api-id.ts'
 import { componentGroups, krdsGuides } from './component-groups.ts'
 import { pageDescription } from './pages.ts'
 import componentMeta from './theme/component-meta.data.ts'
 import type { ComponentApi } from './theme/component-meta.data.ts'
 
-/** Cursor 규칙 파일: 항상 적용되도록 frontmatter를 붙인 지침 (원본은 docs/public/ai/guidelines.md 하나) */
-export const cursorRule = (srcDir: string) =>
-  `---\ndescription: KRDS Vue(@krds.ui/vue)로 화면을 만들 때 따를 지침\nalwaysApply: true\n---\n\n${readFileSync(resolve(srcDir, 'public/ai/guidelines.md'), 'utf-8')}`
+// 검색과 AI 문서에서 동일한 소스 타입을 한 번만 분석한다.
+let cached: Promise<Record<string, ComponentApi>> | undefined
+export function loadApi(srcDir: string) {
+  return (cached ??= readApi(srcDir))
+}
 
-/**
- * AI 도구용 파일을 빌드 결과에 쓴다.
- * - llms.txt: 문서 목차와 설명 (llmstxt.org 형식)
- * - llms-full.txt: 가이드와 컴포넌트 문서 전체 (예제 코드와 Props·Events·Slots 표 포함)
- * - ai/krds-vue.mdc: Cursor 규칙 파일
- */
-export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: string) => {
+async function readApi(srcDir: string) {
   const root = resolve(srcDir, '..')
   const files = componentGroups.flatMap(group => group.pages.map(([, slug]) => `components/${slug}.md`))
   const metaFiles = [
@@ -29,6 +26,38 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
     string,
     ComponentApi
   >
+  return meta
+}
+
+function guidelines(srcDir: string) {
+  const pkg = JSON.parse(readFileSync(resolve(srcDir, '../package.json'), 'utf-8')) as {
+    name: string
+    version: string
+    peerDependencies: Record<string, string>
+  }
+  const peers = Object.entries(pkg.peerDependencies)
+    .map(([name, range]) => `${name} ${range}`)
+    .join(', ')
+  const source = readFileSync(resolve(srcDir, 'public/ai/guidelines.md'), 'utf-8')
+  const rules = source.replace('\n', `\n\n> 문서 기준 패키지 ${pkg.name}@${pkg.version} · 호환 범위 ${peers}\n`)
+  return rules
+}
+
+/** Cursor 규칙 파일: 항상 적용되도록 frontmatter를 붙인 지침 (원본은 docs/public/ai/guidelines.md 하나) */
+const cursorRule = (srcDir: string) =>
+  `---\ndescription: KRDS Vue(@krds.ui/vue)로 화면을 만들 때 따를 지침\nalwaysApply: true\n---\n\n${guidelines(srcDir)}`
+
+/**
+ * 개발 서버와 정적 빌드에서 같은 AI 문서를 제공한다.
+ * - llms.txt: 문서 목차와 설명 (llmstxt.org 형식)
+ * - llms-full.txt: 가이드와 컴포넌트 문서 전체 (예제 코드와 Props·Events·Slots 표 포함)
+ * - ai/krds-vue.mdc: Cursor 규칙 파일
+ */
+export async function aiFiles(srcDir: string, siteUrl: string) {
+  const output = new Map<string, string>()
+  const root = resolve(srcDir, '..')
+  const files = componentGroups.flatMap(group => group.pages.map(([, slug]) => `components/${slug}.md`))
+  const meta = await loadApi(srcDir)
 
   const link = (file: string) => `${siteUrl}/${file.replace(/\.md$/, '')}`
   const guides = [
@@ -72,7 +101,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
     const source = readFileSync(resolve(srcDir, file), 'utf-8').replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
     return Array.from(source.matchAll(/^## (.+\?) \{#([a-z0-9-]+)\}$/gm), ([, question, id]) => `- [${question}](${link(file)}#${id})`)
   }
-  const references = (file: string) => {
+  const references = (file: string, indexOnly = false) => {
     if (file.startsWith('guide/')) return guideLinks(file).join('\n')
     if (!file.startsWith('components/')) return ''
     const url = link(file)
@@ -81,6 +110,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
       `[사용 질문](${url}#usage-tip)`,
       `[구현 답변](${url}#implementation)`,
       ...(hasApi ? [`[API](${url}?tab=api)`] : []),
+      indexOnly && `[Markdown](${siteUrl}/ai/${file})`,
       sourcesFor(file)
     ]
       .filter(Boolean)
@@ -96,6 +126,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
     '',
     ...guides.flatMap(([text, file]) => [
       `- [${text}](${link(file)}): ${pageDescription(resolve(srcDir, file)) ?? ''}`,
+      `  - [Markdown](${siteUrl}/ai/${file})`,
       ...guideLinks(file).map(item => `  ${item}`)
     ]),
     '',
@@ -105,35 +136,50 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
       `### ${group.text}`,
       '',
       ...group.pages.map(([name, slug]) =>
-        `- [${name}](${link(`components/${slug}.md`)}): ${pageDescription(resolve(srcDir, `components/${slug}.md`)) ?? ''} ${references(`components/${slug}.md`)}`.trimEnd()
+        `- [${name}](${link(`components/${slug}.md`)}): ${pageDescription(resolve(srcDir, `components/${slug}.md`)) ?? ''} ${references(`components/${slug}.md`, true)}`.trimEnd()
       )
     ])
   ]
 
-  const full = [
-    overview.join('\n'),
-    ...[...guides.map(([, file]) => file), ...files].map(
-      file => `원문: ${link(file)}\n${references(file)}\n${toPlain(resolve(srcDir, file), meta, link(file))}`
-    )
-  ]
-
-  writeFileSync(resolve(outDir, 'llms.txt'), `${index.join('\n')}\n`)
-  writeFileSync(resolve(outDir, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`)
-  writeFileSync(resolve(outDir, 'ai/krds-vue.mdc'), cursorRule(srcDir))
+  const full = [overview.join('\n')]
+  for (const file of [...guides.map(([, file]) => file), ...files]) {
+    const body = toPlain(resolve(srcDir, file), meta, link(file))
+    const article = `원문: ${link(file)}\n${references(file)}\n${body}`
+    full.push(article)
+    output.set(`ai/${file}`, `${pkg.name}@${pkg.version}\n\n${article}\n`)
+  }
+  output.set('ai/guidelines.md', guidelines(srcDir))
+  output.set('llms.txt', `${index.join('\n')}\n`)
+  output.set('llms-full.txt', `${full.join('\n\n---\n\n')}\n`)
+  output.set('ai/krds-vue.mdc', cursorRule(srcDir))
+  return output
 }
+
+export async function writeAiFiles(srcDir: string, outDir: string, siteUrl: string) {
+  for (const [file, content] of await aiFiles(srcDir, siteUrl)) {
+    const target = resolve(outDir, file)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
+}
+
+const reference = (url: string, component: string, kind: string, name: string) => `[링크](${url}?tab=api#${apiId(component, kind, name)})`
 
 const cell = (text = '') => text.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ') || '-'
 
 /** <ComponentApi name="X" />를 Props·Events·Slots 표로 */
-const apiTables = ({ props, events, slots, types }: ComponentApi) =>
+const apiTables = (url: string, component: string, { props, events, slots, types }: ComponentApi) =>
   [
     '### Props',
     '',
     ...(props.length
       ? [
-          '| 이름 | 타입 | 기본값 | 설명 |',
-          '| --- | --- | --- | --- |',
-          ...props.map(p => `| ${p.name}${p.required ? ' (필수)' : ''} | ${cell(p.type)} | ${cell(p.default)} | ${cell(p.description)} |`)
+          '| 이름 | 타입 | 기본값 | 설명 | 원문 |',
+          '| --- | --- | --- | --- | --- |',
+          ...props.map(
+            p =>
+              `| ${p.name}${p.required ? ' (필수)' : ''} | ${cell(p.type)} | ${cell(p.default)} | ${cell(p.description)} | ${reference(url, component, 'prop', p.name)} |`
+          )
         ]
       : ['없음']),
     ...(events.length
@@ -141,13 +187,20 @@ const apiTables = ({ props, events, slots, types }: ComponentApi) =>
           '',
           '### Events',
           '',
-          '| 이름 | 인자 | 설명 |',
-          '| --- | --- | --- |',
-          ...events.map(e => `| ${e.name} | ${cell(e.type)} | ${cell(e.description)} |`)
+          '| 이름 | 인자 | 설명 | 원문 |',
+          '| --- | --- | --- | --- |',
+          ...events.map(e => `| ${e.name} | ${cell(e.type)} | ${cell(e.description)} | ${reference(url, component, 'event', e.name)} |`)
         ]
       : []),
     ...(slots.length
-      ? ['', '### Slots', '', '| 이름 | 설명 |', '| --- | --- |', ...slots.map(s => `| ${s.name} | ${cell(s.description)} |`)]
+      ? [
+          '',
+          '### Slots',
+          '',
+          '| 이름 | 설명 | 원문 |',
+          '| --- | --- | --- |',
+          ...slots.map(s => `| ${s.name} | ${cell(s.description)} | ${reference(url, component, 'slot', s.name)} |`)
+        ]
       : []),
     ...(types ? ['', '### 관련 타입', '', '```ts', types, '```'] : [])
   ].join('\n')
@@ -155,6 +208,7 @@ const apiTables = ({ props, events, slots, types }: ComponentApi) =>
 /** 문서 마크다운을 AI가 읽을 평문 마크다운으로: 스크립트·예제 띄우기 태그를 빼고, 예제 파일과 API 표를 펼친다 */
 const toPlain = (file: string, meta: Record<string, ComponentApi>, url: string) => {
   let inFence = false
+  let inApi = false
   const lines = readFileSync(file, 'utf-8')
     .replace(/^---\n[\s\S]*?\n---\n/, '')
     // 문서 맨 앞의 데모 import만 제거한다. 본문·코드 예제 속 <script setup>은 보존한다.
@@ -163,10 +217,13 @@ const toPlain = (file: string, meta: Record<string, ComponentApi>, url: string) 
     .flatMap(line => {
       if (line.startsWith('```')) inFence = !inFence
       if (inFence) return [line]
+      if (line === '## API') inApi = true
+      const field = inApi && line.match(/^\|\s*`([^`]+)`/)
+      if (field) return [line.replace(field[0], `${field[0]} [링크](${url}?tab=api#${manualId(file, field[1])})`)]
       const snippet = line.match(/^<<< (\.{1,2}\/\S+\.vue)$/)
       if (snippet) return ['```vue', readFileSync(resolve(dirname(file), snippet[1]), 'utf-8').trimEnd(), '```']
       const api = line.match(/^<ComponentApi name="(\w+)" \/>$/)
-      if (api) return [meta[api[1]] ? apiTables(meta[api[1]]) : '']
+      if (api) return [meta[api[1]] ? apiTables(url, api[1], meta[api[1]]) : '']
       // 예제를 화면에 띄우는 태그(<div class="demo …">, <DemoFrame />, 그 밖의 문서 전용 컴포넌트)와 ::: 컨테이너 표시는 뺀다
       if (/^\s*<(div class="demo|DemoFrame|[A-Z]\w*[\s/>])/.test(line) || line.startsWith(':::')) return []
       // 코드 안의 예시 주소는 보존하고 일반 링크와 내려받기 링크는 원문 기준으로 해석한다.

@@ -72,7 +72,7 @@
     "bundle-size": "size-limit",
     "prepublishOnly": "pnpm run build",
     "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
+    "docs:build": "vitepress build docs && node scripts/generate-share-cards.mjs",
     "docs:preview": "vitepress preview docs",
     "docs:mobile": "node scripts/check-docs-mobile.mjs",
     "docs:examples": "node scripts/check-docs-examples.mjs",

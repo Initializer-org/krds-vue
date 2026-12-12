@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'scripts/check-docs-seo.mjs'
+      - 'scripts/generate-share-cards.mjs'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/docs.yml'
@@ -43,6 +44,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install
+
+      - name: Install Chromium for docs
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Build docs
         run: pnpm docs:build

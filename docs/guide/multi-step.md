@@ -1,6 +1,6 @@
 ---
 title: 다단계 신청서 만들기
-description: 'KRDS Vue 실습 예제입니다. 이전 단계로 돌아가도 입력값을 유지하려면? 실행 가능한 코드로 확인하세요.'
+description: 'KRDS Vue 다단계 신청서에서 v-if 밖의 ref에 입력값을 보관하고 KrdsStepIndicator와 본문에 같은 단계 번호를 연결합니다.'
 ---
 
 <script setup>

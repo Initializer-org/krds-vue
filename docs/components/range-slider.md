@@ -5,7 +5,7 @@ import ValueEnd from './demos/range-slider/ValueEnd.vue'
 
 # 범위슬라이드 Range slider
 
-`KrdsRangeSlider`의 `min`과 `max`로 범위를 제한하고 `v-model`로 선택한 숫자를 받아 화면에 반영합니다.
+Vue 범위 슬라이더 `KrdsRangeSlider`는 `min`과 `max` 사이에서 한 값을 고릅니다. `v-model`은 숫자로 유지하고 `value-text`로 화면과 화면낭독기에 음량이나 글자 크기를 표시합니다.
 
 ## 기본
 
@@ -22,6 +22,12 @@ import ValueEnd from './demos/range-slider/ValueEnd.vue'
 <div class="demo vp-raw"><ValueEnd /></div>
 
 <<< ./demos/range-slider/ValueEnd.vue
+
+## Vue 범위 슬라이더로 음량을 10%씩 바꾸려면? {#volume-step}
+
+위 예제의 `volume`은 숫자 `50`에서 시작합니다. [step](/components/range-slider?tab=api#api-krds-range-slider-prop-step)을 `10`으로 지정하면 오른쪽 화살표를 한 번 눌렀을 때 값은 `60`이 되고, [valueText](/components/range-slider?tab=api#api-krds-range-slider-prop-value-text)가 이를 `60%`로 읽고 표시합니다. 저장할 때는 단위가 붙지 않은 `volume.value`를 사용하세요.
+
+두 날짜 사이의 기간을 선택해야 한다면 [날짜 입력 필드](/components/date-input)에서 시작일과 종료일을 따로 받으세요.
 
 ## 사용 지침
 

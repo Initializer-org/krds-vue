@@ -117,6 +117,9 @@ jobs:
       - name: SSR smoke test
         run: node scripts/ssr-smoke.mjs
 
+      - name: Install Chromium for docs
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Build docs site
         run: pnpm docs:build
 
@@ -128,9 +131,6 @@ jobs:
 
       - name: Compare framework links with all three sitemaps
         run: node scripts/check-framework-links.mjs --live
-
-      - name: Install Chromium for docs
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Render docs examples together with the installed package
         run: node scripts/check-installed-package.mjs

@@ -352,3 +352,23 @@ footer.VPFooter .container {
     margin-left: auto;
   }
 }
+
+/* API 검색 결과와 공유 주소의 첫 행이 고정 내비게이션 아래에 보이도록 한다. */
+.doc-tab-panel tr[id^='api-'] {
+  scroll-margin-top: calc(var(--vp-nav-height) + 64px);
+}
+.doc-tab-panel tr[id^='api-']:target > td {
+  background: var(--vp-c-brand-soft);
+}
+.doc-tab-panel tr[id^='api-']:target > td:first-child {
+  box-shadow: inset 3px 0 var(--vp-c-brand-1);
+}
+
+.doc-markdown {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+}
