@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref, watchPostEffect } from 'vue'
   import {
     KrdsButton,
     KrdsCheckArea,
@@ -18,8 +18,14 @@
   } from '@krds.ui/vue'
   import type { FileInfo } from '@krds.ui/vue'
 
-  const form = ref({ name: '', phone: '', type: '', date: '', content: '', receive: 'online', agree: false, notify: true })
+  const initial = () => ({ name: '', phone: '', type: '', date: '', content: '', receive: 'online', agree: false, notify: true })
+  const form = ref(initial())
+  const application = ref<HTMLFormElement>()
   const files = ref<FileInfo[]>([])
+  const validCount = computed(() => files.value.filter(file => file.status !== 'error').length)
+  const invalidFile = computed(() => validCount.value !== files.value.length)
+  // 업로드 컴포넌트가 상한값 이상을 거부하므로 10MB까지 허용한다.
+  const maxFileSize = 10 * 1024 * 1024 + 1
   const submitted = ref(false)
   const done = ref(false)
 
@@ -30,18 +36,45 @@
   ]
 
   const errors = computed(() => ({
-    name: submitted.value && !form.value.name ? '이름을 입력해 주세요.' : '',
+    name: submitted.value && !form.value.name.trim() ? '이름을 입력해 주세요.' : '',
     type: submitted.value && !form.value.type ? '신청 유형을 선택해 주세요.' : '',
     agree: submitted.value && !form.value.agree ? '개인정보 수집·이용에 동의해 주세요.' : ''
   }))
 
-  const submit = () => {
+  // KrdsInput과 KrdsSelect는 추가 속성을 바깥 div에 붙이므로 실제 입력칸에 오류 안내를 연결한다.
+  watchPostEffect(() => {
+    const root = application.value
+    if (!root) return
+    for (const key of ['name', 'type'] as const) {
+      const input = root.querySelector<HTMLInputElement | HTMLSelectElement>('#pg-' + key)!
+      input.required = true
+      input.setAttribute('aria-invalid', String(!!errors.value[key]))
+      if (errors.value[key]) input.setAttribute('aria-describedby', 'pg-' + key + '-error')
+      else input.removeAttribute('aria-describedby')
+    }
+  })
+
+  async function submit() {
     submitted.value = true
-    if (!Object.values(errors.value).some(Boolean)) done.value = true
+    const missing = errors.value.name
+      ? 'pg-name'
+      : errors.value.type
+        ? 'pg-type'
+        : invalidFile.value
+          ? 'pg-files'
+          : errors.value.agree
+            ? 'pg-agree'
+            : ''
+    if (!missing) {
+      done.value = true
+      return
+    }
+    await nextTick()
+    document.getElementById(missing)?.focus()
   }
 
-  const reset = () => {
-    form.value = { name: '', phone: '', type: '', date: '', content: '', receive: 'online', agree: false, notify: true }
+  function reset() {
+    form.value = initial()
     files.value = []
     submitted.value = false
   }
@@ -50,28 +83,24 @@
 <template>
   <section class="pg-section" aria-labelledby="pg-apply-title">
     <h3 id="pg-apply-title">민원 신청서</h3>
-    <p>
-      텍스트 입력 필드, 셀렉트, 날짜 입력 필드, 텍스트 영역, 라디오 버튼, 파일 업로드, 체크박스, 토글 스위치로 만든 신청서입니다. 비워 둔 채
-      신청하면 오류 상태를 볼 수 있습니다.
-    </p>
+    <p class="pg-hint">가상의 이름과 예시 파일로 연습하세요. 필수 항목을 비우면 첫 번째 오류로 이동합니다.</p>
 
-    <form class="pg-stack" novalidate @submit.prevent="submit">
+    <form ref="application" class="pg-stack" novalidate @submit.prevent="submit">
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-name">이름 (필수)</KrdsFormLabel>
-        <KrdsInput id="pg-name" v-model="form.name" placeholder="홍길동" :state="errors.name ? 'error' : 'default'" />
-        <KrdsFormHint v-if="errors.name" type="error">{{ errors.name }}</KrdsFormHint>
+        <KrdsInput id="pg-name" v-model="form.name" required placeholder="홍길동" :state="errors.name ? 'error' : 'default'" />
+        <KrdsFormHint v-if="errors.name" id="pg-name-error" type="error">{{ errors.name }}</KrdsFormHint>
       </KrdsFormGroup>
 
       <KrdsFormGroup>
-        <KrdsFormLabel for="pg-phone">연락처</KrdsFormLabel>
-        <KrdsInput id="pg-phone" v-model="form.phone" type="tel" placeholder="010-0000-0000" />
-        <KrdsFormHint>처리 결과를 안내받을 번호를 입력해 주세요.</KrdsFormHint>
+        <KrdsFormLabel for="pg-phone">연락처 (선택)</KrdsFormLabel>
+        <KrdsInput id="pg-phone" v-model="form.phone" type="tel" autocomplete="off" placeholder="010-0000-0000" />
       </KrdsFormGroup>
 
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-type">신청 유형 (필수)</KrdsFormLabel>
         <KrdsSelect id="pg-type" v-model="form.type" :options="types" placeholder="선택" :state="errors.type ? 'error' : 'default'" />
-        <KrdsFormHint v-if="errors.type" type="error">{{ errors.type }}</KrdsFormHint>
+        <KrdsFormHint v-if="errors.type" id="pg-type-error" type="error">{{ errors.type }}</KrdsFormHint>
       </KrdsFormGroup>
 
       <KrdsFormGroup>
@@ -81,7 +110,7 @@
 
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-apply-content">신청 내용</KrdsFormLabel>
-        <KrdsTextarea id="pg-apply-content" v-model="form.content" placeholder="신청 내용을 입력해 주세요" :maxlength="500" show-count />
+        <KrdsTextarea id="pg-apply-content" v-model="form.content" placeholder="예시 내용을 입력하세요" :maxlength="500" show-count />
       </KrdsFormGroup>
 
       <fieldset>
@@ -93,35 +122,46 @@
         </KrdsCheckArea>
       </fieldset>
 
-      <KrdsFileUpload
-        v-model="files"
-        title="증빙 서류"
-        description="PDF, JPG, PNG · 10MB 이하"
-        accept=".pdf,.jpg,.png"
-        :max-file-size="10 * 1024 * 1024"
-      />
-
-      <div>
-        <KrdsCheckbox v-model="form.agree">
-          [필수] 개인정보 수집·이용에 동의합니다.
-          <template #description>수집 항목: 이름, 연락처 · 보유 기간: 처리 완료 후 1년</template>
-        </KrdsCheckbox>
-        <KrdsFormHint v-if="errors.agree" type="error">{{ errors.agree }}</KrdsFormHint>
+      <div id="pg-files" tabindex="-1" role="group" aria-label="증빙 서류" :aria-describedby="invalidFile ? 'pg-file-error' : undefined">
+        <KrdsFileUpload
+          id="pg-upload"
+          v-model="files"
+          title="증빙 서류 (선택)"
+          description="PDF, JPG, PNG 파일을 최대 3개까지 첨부할 수 있습니다. 파일당 10MB 이하이며 서버에 전송되지 않습니다."
+          accept=".pdf,.jpg,.jpeg,.png"
+          :max-files="3"
+          :max-file-size="maxFileSize"
+        />
+        <p v-if="invalidFile" id="pg-file-error" class="pg-error" role="alert">형식이나 용량이 맞지 않는 파일을 삭제해 주세요.</p>
+        <p v-if="validCount === 3" role="status">파일을 추가하려면 먼저 첨부한 파일을 삭제하세요.</p>
       </div>
 
-      <KrdsToggleSwitch v-model="form.notify" label="처리 결과 문자 알림 받기" />
-
+      <KrdsToggleSwitch v-model="form.notify" label="처리 결과 알림 받기" />
+      <div>
+        <KrdsCheckbox
+          id="pg-agree"
+          v-model="form.agree"
+          required
+          :aria-invalid="!!errors.agree"
+          :aria-describedby="errors.agree ? 'pg-agree-error' : undefined"
+        >
+          개인정보 수집·이용 동의 (필수)
+        </KrdsCheckbox>
+        <KrdsFormHint v-if="errors.agree" id="pg-agree-error" type="error">{{ errors.agree }}</KrdsFormHint>
+      </div>
       <div class="pg-row">
-        <KrdsButton type="button" variant="secondary" size="large" @click="reset">다시 작성</KrdsButton>
-        <KrdsButton type="submit" variant="primary" size="large">신청하기</KrdsButton>
+        <KrdsButton type="button" variant="tertiary" size="large" @click="reset">초기화</KrdsButton>
+        <KrdsButton type="submit" variant="primary" size="large">예시 신청하기</KrdsButton>
       </div>
     </form>
 
     <KrdsModal v-model="done" modal-id="pg-done-modal">
-      <template #title>신청이 접수되었습니다</template>
-      <p>{{ form.name }}님의 민원 신청이 접수되었습니다. (예시 화면이며 실제로 전송되지 않습니다.)</p>
+      <template #title>예시 신청 완료</template>
+      <p>
+        {{ form.name }}님의 입력을 확인했습니다. 첨부 파일은 {{ files.length }}개입니다. 실제 신청이나 정보 전송은 이루어지지 않았습니다.
+      </p>
       <template #footer>
-        <KrdsButton variant="primary" size="medium" @click="done = false">확인</KrdsButton>
+        <KrdsButton variant="primary" size="medium" @click="done = false">닫기</KrdsButton>
       </template>
     </KrdsModal>
   </section>

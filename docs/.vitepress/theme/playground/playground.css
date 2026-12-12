@@ -1,0 +1,527 @@
+/* 문서 테마와 분리된 실제 KRDS 예시 화면 */
+body:has(.krds-playground) {
+  height: auto;
+}
+.krds-playground {
+  container: playground / inline-size;
+}
+.krds-playground #krds-masthead .nuri-txt {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.krds-playground .contents {
+  min-width: 0;
+}
+.krds-playground .pg-intro {
+  margin: 1.6rem 0 3.2rem;
+  font-size: 1.9rem;
+}
+.krds-playground .pg-title {
+  font-size: 4rem;
+  font-weight: 700;
+}
+.krds-playground .pg-part {
+  margin-top: 6.4rem;
+  scroll-margin-top: calc(var(--pg-header, 17rem) + 2rem);
+}
+.krds-playground .pg-part > h2 {
+  margin-bottom: 2.4rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 2px solid var(--krds-light-color-border-gray-dark);
+  font-size: 3.2rem;
+  font-weight: 700;
+}
+.krds-playground .pg-section {
+  margin-top: 3.2rem;
+}
+.krds-playground .pg-section > h3 {
+  margin-bottom: 1.2rem;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+.krds-playground .pg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+.krds-playground .pg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+}
+.krds-playground .pg-hint {
+  margin: 1.6rem 0 2.4rem;
+}
+.krds-playground .pg-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin: 2.4rem 0;
+}
+.krds-playground .pg-links a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.krds-playground .pg-notice {
+  padding: 2.8rem 3.2rem;
+  border-radius: 1.2rem;
+  background: var(--krds-light-color-surface-secondary-subtler);
+}
+.krds-playground .krds-btn.secondary:focus {
+  --krds-button--color-secondary-fill-pressed: var(--krds-button--color-secondary-fill-hover);
+}
+.krds-playground .pg-error {
+  color: var(--krds-light-color-text-danger);
+}
+.krds-playground .pg-table {
+  overflow-x: auto;
+  margin-bottom: 2.4rem;
+}
+.krds-playground .pg-table .krds-table-wrap .tbl {
+  min-width: 30rem;
+  table-layout: auto;
+}
+.krds-playground .pg-table .tbl :is(th, td) {
+  padding-inline: 0.8rem;
+}
+.krds-playground .pg-table .tbl :is(th, td):nth-child(n + 2) {
+  white-space: nowrap;
+}
+.krds-playground .pg-part:last-child {
+  margin-bottom: 8rem;
+}
+.krds-playground .pg-legend {
+  margin-bottom: 1.2rem;
+  font-weight: 700;
+}
+[data-krds-mode='high-contrast'] .krds-playground .pg-part > h2 {
+  border-color: var(--krds-high-contrast-color-border-gray-dark);
+}
+[data-krds-mode='high-contrast'] .krds-playground .pg-notice {
+  background: var(--krds-high-contrast-color-surface-secondary-subtler);
+}
+[data-krds-mode='high-contrast'] .krds-playground .pg-error {
+  color: var(--krds-high-contrast-color-text-danger);
+}
+@media (max-width: 767px) {
+  .krds-playground .pg-title {
+    font-size: 3.2rem;
+  }
+  .krds-playground .pg-part > h2 {
+    font-size: 2.4rem;
+  }
+  .krds-playground .pg-part {
+    margin-top: 4rem;
+  }
+}
+
+/* 심벌과 서비스 이름을 함께 표시하며 KRDS 기본 배경 로고는 사용하지 않는다. */
+.krds-playground #krds-header .logo .pg-brand,
+.krds-playground #krds-header .header-container .btn-navi {
+  transition-property: background-color, color;
+}
+.krds-playground #krds-header .logo {
+  flex-shrink: 0;
+  width: auto;
+}
+.krds-playground #krds-header .logo .pg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: auto;
+  height: auto;
+  background: none !important;
+  color: inherit;
+  font-size: 2.8rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.krds-playground .krds-main-menu .gnb-toggle-wrap {
+  max-height: calc(var(--pg-height, 100dvh) - var(--pg-header, 17rem) - var(--pg-banner, 4rem) - 0.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.krds-playground .krds-main-menu .gnb-toggle-wrap .gnb-main-list .gnb-sub-trigger::after {
+  background-color: currentColor;
+}
+.krds-playground .krds-main-menu .gnb-toggle-wrap .gnb-sub-list .gnb-sub-content {
+  position: sticky;
+  top: 2rem;
+}
+.krds-playground .krds-main-menu .gnb-toggle-wrap .gnb-sub-list .gnb-sub-content > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+}
+.krds-playground .pg-brand img {
+  width: 4.8rem;
+  height: 4.8rem;
+}
+@media (max-width: 767px) {
+  .krds-playground #krds-header .logo .pg-brand {
+    gap: 0.8rem;
+    font-size: clamp(1.6rem, 5.2vw, 2rem);
+  }
+  .krds-playground .pg-brand img {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+}
+
+[data-krds-mode='high-contrast'] .krds-playground :is(.pg-brand, .pg-footer-logo) img {
+  content: url('/logo-dark.svg');
+}
+
+/* 라이브러리의 개별 컴포넌트를 한 페이지 레이아웃으로 조합 */
+.krds-playground #container > .in-between {
+  display: grid;
+  grid-template-columns: 24rem minmax(0, 1fr);
+  align-items: start;
+  gap: 4.8rem;
+  padding-top: 4rem;
+}
+/* 기본 .in-between의 296px 메뉴 폭·우측 여백이 grid 열을 침범하지 않게 한다. */
+.krds-playground #container > .in-between > .krds-side-navigation {
+  position: sticky;
+  top: calc(var(--pg-header, 17rem) + 2rem);
+  max-height: calc(var(--pg-height, 100dvh) - var(--pg-header, 17rem) - 4rem);
+  overflow-y: auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+}
+@container playground (max-width: 1023px) {
+  .krds-playground #container > .in-between {
+    display: block;
+    padding-top: 2.4rem;
+  }
+  .krds-playground .krds-side-navigation {
+    display: none;
+  }
+}
+
+.krds-playground .pg-footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+.krds-playground .pg-footer-logo img {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+.krds-playground .pg-title-row,
+.krds-playground .pg-notice,
+.krds-playground .pg-snackbar,
+#pg-search li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+}
+.krds-playground .pg-title-row {
+  margin-top: 2.4rem;
+}
+.krds-playground .pg-intro p + p {
+  margin-top: 0.8rem;
+  font-size: 1.6rem;
+}
+.krds-playground .pg-notice > div:first-child {
+  flex: 1 1 42rem;
+}
+.krds-playground .pg-notice h2 {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+.krds-playground .pg-notice p {
+  margin: 0.6rem 0 1.6rem;
+}
+.krds-playground .pg-notice a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.krds-playground .pg-notice .svg-icon {
+  background-color: currentColor;
+}
+.krds-playground .pg-notice button {
+  color: inherit;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid var(--krds-light-color-border-gray);
+  border-radius: 50%;
+}
+.krds-playground .pg-notice button:hover {
+  background: var(--krds-header--navi-color-hover, #80808020);
+}
+.krds-playground .pg-notice .pg-row {
+  margin-left: auto;
+}
+.krds-playground .pg-error {
+  margin-top: 0.8rem;
+}
+.krds-playground .pg-stack :is(input, select, textarea, #pg-files) {
+  scroll-margin-top: calc(var(--pg-header, 17rem) + 6rem);
+}
+.krds-playground .krds-side-navigation .lnb-list > li > .lnb-btn[aria-current]::before {
+  width: 100%;
+}
+.krds-playground .pg-stack > *,
+.krds-playground .file-info .file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.krds-playground .pg-stack .krds-check-area {
+  flex-wrap: wrap;
+}
+.krds-playground .krds-in-page-navigation-type {
+  display: none;
+}
+.krds-playground .krds-critical-alerts {
+  padding: 0;
+}
+.krds-playground .krds-critical-alerts .critical-txt {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.krds-playground .pg-spinner {
+  width: auto;
+  height: auto;
+}
+.krds-playground .pg-snackbar,
+.krds-playground .pg-toast {
+  margin-top: 1.6rem;
+  padding: 1.2rem 1.6rem;
+  background: var(--krds-light-color-surface-secondary-subtler);
+  border-radius: 0.8rem;
+}
+[data-krds-mode='high-contrast'] .krds-playground :is(.pg-snackbar, .pg-toast) {
+  background: var(--krds-high-contrast-color-surface-secondary-subtler);
+}
+.krds-playground .pg-toast a {
+  text-decoration: underline;
+}
+.krds-playground .pg-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.krds-playground .help-panel-flexible {
+  display: contents;
+}
+.krds-playground .help-panel-flexible .btn-help-panel.expand {
+  position: static;
+  margin: 0;
+}
+.krds-playground .help-panel-flexible .krds-help-panel {
+  --krds-help-panel--header-offset: 0px;
+}
+.krds-playground .pg-coach-finish {
+  margin-top: 1.2rem;
+}
+.krds-playground .krds-help-panel {
+  z-index: 110;
+  max-width: calc(100% - 2rem);
+}
+.krds-playground .krds-help-panel:not(.expand) {
+  display: none;
+}
+@starting-style {
+  .krds-playground .krds-help-panel.expand {
+    transform: translateX(100%);
+  }
+}
+.krds-playground .pg-coach {
+  margin: 2.4rem 0;
+}
+.krds-playground .pg-coach .krds-coach-mark {
+  display: block;
+}
+.krds-playground .pg-coach .coach-balloon {
+  position: relative;
+  transform: none;
+  max-width: 56rem;
+  padding: 2rem;
+}
+.krds-playground .pg-coach .coach-balloon::after {
+  content: none;
+}
+.krds-playground .pg-coach :is(.coach-controls, .btn-wrap) {
+  flex-wrap: wrap;
+}
+.krds-playground .pg-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  margin-top: 2.4rem;
+  gap: 1.6rem;
+}
+.krds-playground .pg-services .structured-item {
+  min-width: 0;
+}
+.krds-playground .pg-services .structured-item .in {
+  padding: 2.4rem;
+}
+.krds-playground .pg-services .card-body .c-text {
+  width: 100%;
+}
+.krds-playground .pg-top {
+  margin-left: auto;
+}
+#pg-search .modal-conts .conts-area {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+#pg-search ul {
+  max-height: 40dvh;
+  overflow: auto;
+}
+#pg-search li a {
+  padding: 1.2rem 0.8rem;
+  border-bottom: 1px solid #80808055;
+  gap: 0.4rem;
+}
+#pg-search li a:hover,
+#pg-search li a:focus {
+  background: #80808020;
+  outline-offset: -0.4rem;
+}
+#pg-search li span {
+  font-size: 1.4rem;
+}
+.krds-playground #krds-header .krds-resize .drop-menu {
+  right: 0;
+  left: auto;
+  transform: none;
+  max-height: calc(var(--pg-height, 100dvh) * 0.65);
+  overflow-y: auto;
+}
+@container playground (max-width: 1023px) {
+  .krds-playground .krds-in-page-navigation-type {
+    display: block;
+    margin-top: 2.4rem;
+  }
+  .krds-playground .krds-in-page-navigation-type .krds-in-page-navigation-area {
+    position: static;
+    width: 100%;
+    gap: 0.8rem;
+  }
+  .krds-playground .krds-in-page-navigation-area .in-page-navigation-list ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .krds-playground .krds-in-page-navigation-area .in-page-navigation-list li {
+    width: auto;
+  }
+}
+@media (max-width: 1023px) {
+  .krds-playground #krds-header .header-container .header-utility {
+    display: flex;
+  }
+  .krds-playground #krds-header .header-utility .utility-list > .pg-home,
+  .krds-playground #krds-header .header-utility .utility-list > .pg-home + li:before {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .krds-playground .pg-notice {
+    padding: 2rem;
+  }
+  .krds-playground .pg-title-row {
+    gap: 0.8rem;
+  }
+  .krds-playground .pg-title {
+    font-size: 2.8rem;
+  }
+  .krds-playground .pg-intro {
+    font-size: 1.7rem;
+    margin-bottom: 2.4rem;
+  }
+  .krds-playground #krds-header .header-container .btn-navi {
+    min-width: 4.4rem;
+    min-height: 4.4rem;
+    padding: 1rem;
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .krds-playground #krds-header .btn-navi.sch span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .krds-playground .pg-stack .file-upload {
+    padding: 2.4rem 1.6rem;
+  }
+}
+@container playground (min-width: 1600px) {
+  .krds-playground .pg-top {
+    position: fixed;
+    bottom: 3rem;
+    right: 3rem;
+    border-radius: 50%;
+    width: 5.6rem;
+    height: 5.6rem;
+    padding: 0;
+    z-index: 5;
+  }
+  .krds-playground .pg-top span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+/* 화면 크기 조정으로 실제 본문 폭이 모바일보다 작아지는 경우 */
+@container playground (max-width: 30rem) {
+  .krds-playground #krds-header .logo .pg-brand {
+    font-size: 1.4rem;
+    white-space: normal;
+    gap: 0.4rem;
+    max-width: 8.5rem;
+  }
+  .krds-playground #krds-header .header-container .header-actions {
+    gap: 0;
+  }
+  .krds-playground #krds-header .header-utility {
+    --krds-header--utility-gap: 0.4rem;
+  }
+  .krds-playground #krds-header .krds-language .ico-global {
+    display: none;
+  }
+  .krds-playground .krds-main-menu-mobile .gnb-wrap .gnb-body .gnb-menu .menu-wrap {
+    width: 36%;
+    min-width: 0;
+  }
+  .krds-playground .krds-main-menu-mobile .gnb-wrap .gnb-body .gnb-menu .menu-wrap .gnb-main-trigger {
+    padding-inline: 0.6rem;
+  }
+  .krds-playground .krds-main-menu-mobile .gnb-wrap .gnb-body .gnb-menu .submenu-wrap {
+    padding-inline: 0.6rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .krds-playground .krds-critical-alerts .critical-ban {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .krds-playground .krds-file-upload.line,
+  .krds-playground .pg-stack .file-upload,
+  .krds-playground .pg-coach .coach-balloon {
+    padding: 1.2rem;
+  }
+  .krds-playground .pg-part,
+  .krds-playground .pg-intro {
+    overflow-wrap: anywhere;
+  }
+}

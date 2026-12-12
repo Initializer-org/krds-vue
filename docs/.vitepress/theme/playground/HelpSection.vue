@@ -1,100 +1,148 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { nextTick, onMounted, ref, watch } from 'vue'
   import {
+    KrdsAccordionGroup,
+    KrdsAccordionItem,
     KrdsButton,
     KrdsCoachMark,
     KrdsContextualHelp,
-    KrdsFormGroup,
-    KrdsFormLabel,
-    KrdsInput,
-    KrdsModal,
-    KrdsTooltip,
-    KrdsTts
+    KrdsPanel,
+    KrdsTooltip
   } from '@krds.ui/vue'
+
+  const panelHost = ref<HTMLElement>()
+  const panelOpen = ref(false)
+  const trigger = () => panelHost.value?.querySelector<HTMLButtonElement>('.btn-help-panel.expand')
+  onMounted(() => {
+    const content = panelHost.value!.querySelector<HTMLElement>('.krds-help-panel')!
+    content.id = 'pg-help-panel'
+    content.setAttribute('role', 'complementary')
+    content.setAttribute('aria-label', '신청서 작성 도움말')
+    trigger()?.setAttribute('aria-label', '신청서 도움말')
+    trigger()?.setAttribute('aria-controls', content.id)
+    trigger()?.setAttribute('aria-expanded', 'false')
+  })
+
+  watch(
+    panelOpen,
+    open => {
+      trigger()?.setAttribute('aria-expanded', String(open))
+      if (open) panelHost.value?.querySelector<HTMLButtonElement>('.fold')?.focus({ preventScroll: true })
+    },
+    { flush: 'post' }
+  )
+
+  function togglePanel(open: boolean) {
+    panelOpen.value = open
+    if (!open) trigger()?.focus()
+  }
+  function closeOutside(event: FocusEvent) {
+    const next = event.relatedTarget
+    if (next instanceof Node && !panelHost.value?.contains(next)) panelOpen.value = false
+  }
 
   const coachStep = ref<number | null>(null)
   const coachSteps = [
-    { id: 1, title: '이전 주소 입력', description: '이전에 살던 곳의 주소를 입력합니다.' },
-    { id: 2, title: '신고 완료', description: '입력한 내용을 확인한 뒤 신고를 완료합니다.' }
+    { id: 1, title: '필수 항목 입력', description: '이름을 입력하고 신청 유형을 선택하세요. 예시에는 가상의 정보를 사용하세요.' },
+    { id: 2, title: '서류 첨부', description: '파일 선택을 누르거나 예시 파일을 끌어 놓으세요. 첨부한 파일은 삭제할 수 있습니다.' },
+    {
+      id: 3,
+      title: '신청 내용 확인',
+      description: '동의 항목을 체크하고 예시 신청하기를 누르세요. 아래 버튼을 누르면 신청서로 이동합니다.'
+    }
   ]
+  const guide = ref<HTMLElement>()
+  watch(
+    coachStep,
+    step => {
+      if (!step) return
+      const heading = guide.value?.querySelector<HTMLElement>('.coach-tit')
+      if (heading) {
+        heading.tabIndex = -1
+        heading.focus()
+      }
+    },
+    { flush: 'post' }
+  )
 
-  const privacyOpen = ref(false)
-
-  const notice = '전입신고는 새로운 거주지로 이사한 날부터 14일 이내에 해야 합니다. 기간 내에 신고하지 않으면 과태료가 부과될 수 있습니다.'
+  async function end(goToForm = false) {
+    if (!coachStep.value) return
+    coachStep.value = null
+    await nextTick()
+    document.getElementById(goToForm ? 'pg-name' : 'pg-start')?.focus()
+  }
+  const openFaq = ref<string>()
+  const toggleFaq = (id: string) => (openFaq.value = openFaq.value === id ? undefined : id)
 </script>
 
 <template>
-  <section class="pg-section" aria-labelledby="pg-tooltip-title">
-    <h3 id="pg-tooltip-title">툴팁과 맥락적 도움말</h3>
-    <p>입력 항목 옆에서 짧은 설명(툴팁)이나 조금 긴 안내(맥락적 도움말)를 제공합니다.</p>
-    <div class="pg-stack">
-      <div class="pg-row">
-        <span>주민등록번호 앞자리</span>
-        <KrdsTooltip type="icon" tooltip-content="생년월일 6자리를 입력합니다.">
-          <span class="sr-only">주민등록번호 앞자리 도움말</span>
-          <i class="svg-icon ico-help"></i>
-        </KrdsTooltip>
-      </div>
-      <div class="pg-row">
-        <span>건강보험료 산정 기준</span>
-        <KrdsContextualHelp tooltip-title="건강보험료 산정 기준">
-          <p>직장가입자는 보수월액에, 지역가입자는 소득과 재산에 보험료율을 곱해 산정합니다.</p>
-          <div class="btn-wrap">
-            <a href="/components/contextual-help" class="krds-btn xsmall link basic"
-              >맥락적 도움말 문서 <i class="svg-icon ico-angle right"></i
-            ></a>
-          </div>
-        </KrdsContextualHelp>
-      </div>
+  <h3 class="sr-only">신청서 도움말</h3>
+  <div class="pg-row">
+    <KrdsTooltip tooltip-content="예시 화면에서는 본인 인증이나 실제 민원 신청을 진행하지 않습니다.">본인 인증 안내</KrdsTooltip>
+    <div class="pg-context">
+      수령 방법
+      <KrdsContextualHelp tooltip-title="수령 방법 안내" position="bottom center">
+        <p>예시 신청서에서 온라인, 우편, 방문 중 한 가지를 선택할 수 있습니다. 실제 서류는 발송되지 않습니다.</p>
+      </KrdsContextualHelp>
     </div>
-  </section>
-
-  <section class="pg-section" aria-labelledby="pg-coach-title">
-    <h3 id="pg-coach-title">전입신고 따라하기</h3>
-    <p>코치마크로 처음 쓰는 사람에게 화면의 순서를 안내합니다.</p>
-    <KrdsButton variant="tertiary" size="small" @click="coachStep = 1">따라하기 시작</KrdsButton>
-    <div class="pg-coach">
-      <KrdsCoachMark
-        v-model="coachStep"
-        :active-step="1"
-        :steps-data="coachSteps"
-        :coach-mark-class="[coachStep === 1 ? 'txt-box' : '']"
-        @close="coachStep = null"
+    <div ref="panelHost" @focusout="closeOutside" @keydown.esc="togglePanel(false)">
+      <KrdsPanel
+        :model-value="panelOpen"
+        @update:model-value="togglePanel"
+        @click="($event.target as Element).id === 'pg-help-panel' && togglePanel(false)"
       >
-        <template #coach-mark-content>
-          <KrdsFormGroup>
-            <KrdsFormLabel for="pg-prev-address">이전 주소</KrdsFormLabel>
-            <KrdsInput id="pg-prev-address" placeholder="예: 서울특별시 종로구 세종대로 209" />
-          </KrdsFormGroup>
-        </template>
-      </KrdsCoachMark>
-      <KrdsCoachMark v-model="coachStep" :active-step="2" :steps-data="coachSteps" class="pg-coach-end" @close="coachStep = null">
-        <template #coach-mark-content>
-          <KrdsButton :class="[coachStep === 2 ? 'coach-btn' : '']">전입신고 완료</KrdsButton>
-        </template>
-      </KrdsCoachMark>
+        <div class="help-conts-area-inner">
+          <div class="conts-area help-conts">
+            <div class="conts-wrap">
+              <h4 class="help-title">작성 전 확인하세요</h4>
+              <p>이름, 신청 유형, 개인정보 수집·이용 동의는 필수입니다. 실제 개인정보 대신 예시를 사용하세요.</p>
+              <p>신청이 되지 않으면 빨간색으로 표시된 항목을 확인하세요. 첨부 파일은 한 개당 10MB까지 선택할 수 있습니다.</p>
+              <ul class="link-list">
+                <li><a href="/components/file-upload" class="krds-btn small link basic">파일 업로드 예제 보기</a></li>
+                <li><a href="/components/panel" class="krds-btn small link basic">도움 패널 문서 보기</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </KrdsPanel>
+    </div>
+  </div>
+
+  <section class="pg-section" aria-labelledby="pg-coach-title" @keydown.esc="end()">
+    <h3 id="pg-coach-title">신청서 작성 따라하기</h3>
+    <KrdsButton
+      id="pg-start"
+      variant="secondary"
+      size="medium"
+      :aria-expanded="coachStep !== null"
+      @click="coachStep = coachStep ? null : 1"
+    >
+      {{ coachStep ? '따라하기 닫기' : '따라하기 시작' }}
+    </KrdsButton>
+    <div v-if="coachStep" ref="guide" class="pg-coach" aria-live="polite">
+      <h4 class="sr-only">신청서 작성 순서</h4>
+      <KrdsCoachMark v-model="coachStep" :active-step="coachStep" :steps-data="coachSteps" @close="end()" />
+      <KrdsButton v-if="coachStep === coachSteps.length" class="pg-coach-finish" size="small" @click="end(true)"
+        >신청서 작성하기</KrdsButton
+      >
     </div>
   </section>
-
-  <section class="pg-section" aria-labelledby="pg-tts-title">
-    <h3 id="pg-tts-title">음성 지원</h3>
-    <p>안내문을 음성으로 읽어 줍니다.</p>
-    <div class="pg-notice">
-      <p>{{ notice }}</p>
-      <KrdsTts :text="notice" label="안내문 듣기" size="small" icon="volume" />
-    </div>
-  </section>
-
-  <section class="pg-section" aria-labelledby="pg-modal-title">
-    <h3 id="pg-modal-title">모달과 도움 패널</h3>
-    <p>모달로 약관 같은 긴 내용을 보여 주고, 화면 오른쪽의 도움말 버튼으로 도움 패널을 엽니다.</p>
-    <KrdsButton variant="secondary" size="medium" @click="privacyOpen = true">개인정보 처리방침 보기</KrdsButton>
-    <KrdsModal v-model="privacyOpen" modal-id="pg-privacy-modal">
-      <template #title>개인정보 처리방침</template>
-      <p>KRDS Vue 예시 누리집은 입력한 정보를 저장하거나 전송하지 않습니다. 이 창은 모달 컴포넌트 예시입니다.</p>
-      <template #footer>
-        <KrdsButton variant="primary" size="medium" @click="privacyOpen = false">확인</KrdsButton>
-      </template>
-    </KrdsModal>
+  <section class="pg-section" aria-labelledby="pg-faq-title">
+    <h3 id="pg-faq-title">자주 묻는 질문</h3>
+    <KrdsAccordionGroup>
+      <KrdsAccordionItem
+        id="pg-demo"
+        title="실제 민원을 신청할 수 있나요?"
+        :heading-level="4"
+        :open-item="openFaq"
+        @toggle="toggleFaq"
+        content="체험용 화면입니다. 입력한 정보와 첨부 파일은 저장하거나 전송하지 않습니다."
+      />
+      <KrdsAccordionItem id="pg-package" title="어떤 패키지를 설치하나요?" :heading-level="4" :open-item="openFaq" @toggle="toggleFaq">
+        <template #content
+          ><code>npm install @krds.ui/vue</code>로 설치합니다. <a href="/guide/getting-started">설치와 스타일 설정 보기</a></template
+        >
+      </KrdsAccordionItem>
+    </KrdsAccordionGroup>
   </section>
 </template>
