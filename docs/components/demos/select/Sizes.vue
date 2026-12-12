@@ -2,9 +2,9 @@
   import { ref } from 'vue'
   import { KrdsFormGroup, KrdsFormLabel, KrdsSelect } from '@krds.ui/vue'
 
-  const large = ref('large')
-  const medium = ref('medium')
-  const small = ref('small')
+  const large = ref<string | number | null>('large')
+  const medium = ref<string | number | null>('medium')
+  const small = ref<string | number | null>('small')
   const options = [
     { value: 'large', label: 'large' },
     { value: 'medium', label: 'medium' },

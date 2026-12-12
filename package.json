@@ -75,6 +75,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "docs:mobile": "node scripts/check-docs-mobile.mjs",
+    "docs:examples": "node scripts/check-docs-examples.mjs",
     "docs:seo": "node scripts/check-docs-seo.mjs"
   },
   "peerDependencies": {
@@ -96,6 +97,7 @@
     "axe-core": "~4.14.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.97.0",
+    "parse5": "8.0.1",
     "playwright": "^1.65.2",
     "sass": "^1.108.2",
     "size-limit": "^14.2.0",

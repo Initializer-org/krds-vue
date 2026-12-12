@@ -79,10 +79,14 @@
     { value: 10, label: '10개' }
   ]
 
-  const sort = ref('relevance')
+  const sort = ref<string | number | null>('relevance')
   const size = ref(5)
   const page = ref(1)
   const selected = ref<unknown[]>([])
+
+  function changeSize(value: string | number | null) {
+    if (typeof value === 'number' && value > 0) size.value = value
+  }
 
   const sorted = computed(() => {
     if (sort.value === 'latest') return [...items].sort((a, b) => b.date.localeCompare(a.date))
@@ -124,7 +128,7 @@
       <ul class="sch-sort">
         <li>
           <strong class="sort-label"><label for="list-size">목록 표시 개수</label></strong>
-          <KrdsSelect id="list-size" v-model="size" sort :options="sizeOptions" />
+          <KrdsSelect id="list-size" :model-value="size" sort :options="sizeOptions" @update:model-value="changeSize" />
         </li>
         <li>
           <strong class="sort-label"><label for="list-sort">정렬기준</label></strong>

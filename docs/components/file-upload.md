@@ -6,6 +6,7 @@ import SingleFile from './demos/file-upload/SingleFile.vue'
 import ImageOnly from './demos/file-upload/ImageOnly.vue'
 import Disabled from './demos/file-upload/Disabled.vue'
 import ReadOnly from './demos/file-upload/ReadOnly.vue'
+import Transfer from './demos/file-upload/Transfer.vue'
 </script>
 
 # 파일 업로드 File upload
@@ -73,6 +74,14 @@ import ReadOnly from './demos/file-upload/ReadOnly.vue'
 ## Vue에서 선택한 파일을 서버에 전송하려면? {#implementation}
 
 `@file-added`에서 받은 `FileInfo`의 `file`을 `FormData`에 추가해 전송합니다. `v-model` 목록에서 같은 ID의 항목만 찾아 요청 결과에 따라 `status`를 `completed` 또는 `error`로 바꿉니다.
+
+### 모의 전송과 파일별 오류 처리
+
+연습용 파일을 선택한 뒤 완료 건수를 확인하세요. ‘모의 전송 실패 재현’을 켜고 다른 파일을 추가하면 새 파일에만 오류가 표시됩니다. 실패한 파일을 삭제하고 체크를 해제한 뒤 다시 선택하세요.
+
+<div class="demo vp-raw"><Transfer /></div>
+
+<<< ./demos/file-upload/Transfer.vue
 
 ## API
 

@@ -2,7 +2,7 @@
   import { ref } from 'vue'
   import { KrdsSelect } from '@krds.ui/vue'
 
-  const sort = ref('latest')
+  const sort = ref<string | number | null>('latest')
   const options = [
     { value: 'latest', label: '최신순' },
     { value: 'popular', label: '인기순' },

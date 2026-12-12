@@ -1,4 +1,4 @@
-import { Teleport, computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, vShow, watch, withDirectives } from 'vue'
+import { Teleport, computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, useId, vShow, watch, withDirectives } from 'vue'
 import type { PropType } from 'vue'
 import type { BaseFormProps, KrdsClassValue, Size } from '@/types'
 import KrdsButton from '@/components/KrdsButton/KrdsButton'
@@ -380,6 +380,7 @@ export default /* @__PURE__ */ defineComponent({
     /**
      * 액션 버튼 설정
      */
+    const calendarId = useId()
     const actionButtons = computed<ActionButton[]>(() => [
       {
         id: 'get-today',
@@ -701,7 +702,7 @@ export default /* @__PURE__ */ defineComponent({
                             h(
                               KrdsButton,
                               {
-                                id: action.id,
+                                id: `${calendarId}-${action.id}`,
                                 key: action.id,
                                 class: action.class,
                                 variant: action.variant,

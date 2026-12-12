@@ -2,14 +2,14 @@
   import { ref } from 'vue'
   import { KrdsButton, KrdsCheckbox, KrdsSelect, KrdsFormGroup, KrdsFormLabel, KrdsInput, KrdsStep, KrdsStepIndicator } from '@krds.ui/vue'
   const step = ref(0)
-  const purpose = ref('')
-  const delivery = ref('온라인')
+  const purpose = ref<string | number>('')
+  const delivery = ref<string | number | null>('온라인')
   const options = ['온라인', '방문'].map(value => ({ value, label: value }))
   const agreed = ref(false)
   const error = ref('')
 
   function next() {
-    if (step.value === 0 && !purpose.value.trim()) {
+    if (step.value === 0 && !String(purpose.value).trim()) {
       error.value = '발급 용도를 입력하세요.'
       return
     }
@@ -46,7 +46,7 @@
     </template>
     <p role="status">
       <span v-if="step === 0">{{ error }}</span>
-      <span v-if="step === 1">발급 용도는 {{ purpose.trim() }}이며 수령 방법은 {{ delivery }}입니다. 이대로 진행할까요?</span>
+      <span v-if="step === 1">발급 용도는 {{ String(purpose).trim() }}이며 수령 방법은 {{ delivery }}입니다. 이대로 진행할까요?</span>
       <span v-if="step === 2">신청 실습이 끝났습니다.</span>
     </p>
     <div>

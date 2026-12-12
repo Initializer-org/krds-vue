@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, postcssIsolateStyles } from 'vitepress'
-import type { HeadConfig, MarkdownRenderer } from 'vitepress'
+import type { MarkdownRenderer } from 'vitepress'
 import { componentGroups, krdsGuides } from './component-groups.ts'
 import { cursorRule, writeAiFiles } from './llms.ts'
 import { pageDescription } from './pages.ts'
@@ -145,13 +145,10 @@ export default defineConfig({
       })
     ]
   },
-  transformHead({ pageData, assets }) {
+  transformHead({ pageData }) {
     // 기본 404는 transformPageData를 거치지 않는 VitePress 가상 페이지다.
     if (pageData.relativePath === '404.md') return [['meta', { name: 'robots', content: 'noindex, follow' }]]
-    // KRDS 글꼴은 CSS를 읽기 전에 미리 받는다.
-    return assets
-      .filter(file => /\/PretendardGOV-[\w.-]+\.woff2$/.test(file))
-      .map((href): HeadConfig => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }])
+    return []
   },
   // 기존 AI 도구용 파일도 최신 문서로 생성한다.
   async buildEnd(siteConfig) {

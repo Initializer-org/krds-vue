@@ -77,7 +77,7 @@ WebStorm 등 JetBrains IDE는 이 설정 대신 패키지에 든 `web-types.json
   import { ref } from 'vue'
   import { KrdsButton, KrdsFormGroup, KrdsFormLabel, KrdsInput } from '@krds.ui/vue'
 
-  const name = ref('')
+  const name = ref<string | number>('')
 </script>
 
 <template>

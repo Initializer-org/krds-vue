@@ -1,0 +1,32 @@
+/* 문서 본문에 쓰인 글자는 작은 파일에서, 나머지 글자는 원본에서 읽는다.
+   갱신은 uv run scripts/subset-docs-fonts.py, 글꼴 라이선스는 /fonts/OFL.txt */
+:root {
+  --krds-typo-font-type: 'KRDS Docs', 'Pretendard GOV';
+}
+
+@font-face {
+  font-family: 'KRDS Docs';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./subsets/KRDSDocs-Regular.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-024F, U+2000-33FF, U+4E00-9FFF, U+AC00-D7A3, U+F900-FAFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'KRDS Docs';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./subsets/KRDSDocs-Medium.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-024F, U+2000-33FF, U+4E00-9FFF, U+AC00-D7A3, U+F900-FAFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'KRDS Docs';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./subsets/KRDSDocs-Bold.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-024F, U+2000-33FF, U+4E00-9FFF, U+AC00-D7A3, U+F900-FAFF, U+FF00-FFEF;
+}

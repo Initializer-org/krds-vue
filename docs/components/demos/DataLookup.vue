@@ -10,7 +10,7 @@
     KrdsStructuredList,
     KrdsTable
   } from '@krds.ui/vue'
-  const query = ref('')
+  const query = ref<string | number>('')
   const rows = ref<{ name: string; method: string }[]>([])
   const page = ref(1)
   const cards = ref(false)
@@ -39,7 +39,7 @@
     status.value = 'loading'
     rows.value = []
     try {
-      rows.value = await findServices(query.value, fail)
+      rows.value = await findServices(String(query.value), fail)
       status.value = 'done'
     } catch {
       status.value = 'error'

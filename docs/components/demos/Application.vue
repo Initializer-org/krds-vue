@@ -2,14 +2,14 @@
   import { ref } from 'vue'
   import { KrdsButton, KrdsFormGroup, KrdsFormLabel, KrdsInput, KrdsRadio } from '@krds.ui/vue'
 
-  const name = ref('')
-  const method = ref('')
+  const name = ref<string | number>('')
+  const method = ref<string | number | boolean>('')
   const review = ref('')
 
   function check() {
-    if (!name.value.trim()) review.value = '신청인 이름을 입력하세요.'
+    if (!String(name.value).trim()) review.value = '신청인 이름을 입력하세요.'
     else if (!method.value) review.value = '본인확인 수단을 선택하세요.'
-    else review.value = `${name.value.trim()} 님이 선택한 수단은 ${method.value}입니다.`
+    else review.value = `${String(name.value).trim()} 님이 선택한 수단은 ${method.value}입니다.`
   }
 </script>
 
