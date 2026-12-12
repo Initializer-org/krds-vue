@@ -24,7 +24,7 @@ import Basic from './demos/radio/Basic.vue'
 
 각 `KrdsRadio`의 `value`와 같은 타입으로 `v-model`을 초기화합니다. 문자열 코드와 숫자가 섞이면 일치하지 않으므로 데이터를 받을 때 형식을 맞추세요.
 
-[실습에서 확인하기 — 로그인 상태와 오류 처리](/guide/login)
+[실습에서 확인하기 — 인증 수단 변경과 확인 결과 초기화](/guide/login)
 
 ## API
 

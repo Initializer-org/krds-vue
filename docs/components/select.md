@@ -45,7 +45,7 @@ import Error from './demos/select/Error.vue'
 
 `:options`의 `value`와 일치하는 코드를 `v-model`에 넣습니다. 화면의 레이블을 저장하면 번역이나 문구 변경 후 일치하지 않을 수 있습니다.
 
-[실습에서 확인하기 — 다단계 신청서와 입력값 유지](/guide/multi-step)
+[실습에서 확인하기 — 수령 방법 선택과 값 유지](/guide/multi-step)
 
 ## API
 

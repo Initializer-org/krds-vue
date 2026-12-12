@@ -38,7 +38,7 @@ import Chip from './demos/checkbox/Chip.vue'
 
 각 `KrdsCheckbox`의 `v-model`을 별도로 두고 `computed`에서 모든 필수 항목이 참인지 확인합니다. 선택 약관은 필수 검증에서 제외하세요.
 
-[실습에서 확인하기 — 다단계 신청서와 입력값 유지](/guide/multi-step)
+[실습에서 확인하기 — 필수 동의 검사와 이전 단계 복귀](/guide/multi-step)
 
 ## API
 

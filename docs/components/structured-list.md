@@ -39,7 +39,7 @@ import SimpleBadge from './demos/structured-list/SimpleBadge.vue'
 
 `v-for`로 각 `KrdsStructuredList`를 만들고 `#cardBtn` 슬롯에서 해당 항목의 ID를 클릭 함수에 전달합니다. 제목과 설명은 `#cardBody`에 둡니다.
 
-[실습에서 확인하기 — 데이터 조회와 재시도](/guide/data-lookup)
+[실습에서 확인하기 — 검색 결과를 카드로 전환하기](/guide/data-lookup)
 
 ## API
 

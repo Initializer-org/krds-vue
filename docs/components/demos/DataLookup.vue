@@ -1,18 +1,41 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
-  import { KrdsButton, KrdsFormGroup, KrdsFormLabel, KrdsInput, KrdsSpinner } from '@krds.ui/vue'
+  import { ref, computed } from 'vue'
+  import {
+    KrdsButton,
+    KrdsFormGroup,
+    KrdsFormLabel,
+    KrdsInput,
+    KrdsPagination,
+    KrdsSpinner,
+    KrdsStructuredList,
+    KrdsTable
+  } from '@krds.ui/vue'
   const query = ref('')
-  const rows = ref<string[]>([])
+  const rows = ref<{ name: string; method: string }[]>([])
+  const page = ref(1)
+  const cards = ref(false)
+  const columns = [
+    { name: 'name', field: 'name', label: '민원명' },
+    { name: 'method', field: 'method', label: '신청 방법' }
+  ]
+  const size = 2
+  const pages = computed(() => Math.ceil(rows.value.length / size))
+  const items = computed(() => rows.value.slice((page.value - 1) * size, page.value * size))
   const status = ref<'idle' | 'loading' | 'done' | 'error'>('idle')
 
-  async function findServices(term: string, fail: boolean) {
+  async function findServices(query: string, fail: boolean) {
     await new Promise(resolve => setTimeout(resolve, 500))
     if (fail) throw new Error('모의 통신 오류')
-    return ['등본 발급', '전입신고', '여권 재발급'].filter(name => name.includes(term.trim()))
+    return [
+      { name: '등본 발급', method: '온라인' },
+      { name: '전입신고', method: '온라인 또는 방문' },
+      { name: '여권 재발급', method: '방문' }
+    ].filter(row => row.name.includes(query.trim()))
   }
 
   async function search(fail = false) {
     if (status.value === 'loading') return
+    page.value = 1
     status.value = 'loading'
     rows.value = []
     try {
@@ -39,8 +62,20 @@
       <span v-if="status === 'error'">조회에 실패했습니다. 다시 조회해 주세요.</span>
       <span v-if="status === 'done'">{{ rows.length ? `검색 결과 ${rows.length}건` : '검색 결과가 없습니다.' }}</span>
     </p>
-    <ul v-if="status === 'done' && rows.length">
-      <li v-for="name in rows" :key="name">{{ name }}</li>
-    </ul>
   </form>
+  <template v-if="status === 'done' && rows.length">
+    <KrdsButton type="button" variant="secondary" @click="cards = !cards">{{ cards ? '표로 보기' : '카드로 보기' }}</KrdsButton>
+    <template v-if="cards">
+      <KrdsStructuredList v-for="item in items" :key="item.name">
+        <template #cardBody
+          ><div class="c-text">
+            <p class="c-tit">{{ item.name }}</p>
+            <p class="c-txt">{{ item.method }}</p>
+          </div></template
+        >
+      </KrdsStructuredList>
+    </template>
+    <KrdsTable v-else caption="조회한 민원과 신청 방법" class="col data" :columns="columns" :rows="items" />
+    <KrdsPagination v-if="pages > 1" v-model="page" :max="pages" />
+  </template>
 </template>

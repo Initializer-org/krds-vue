@@ -123,6 +123,12 @@ jobs:
       - name: Check docs SEO
         run: pnpm docs:seo
 
+      - name: Install Chromium for docs
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check mobile docs and answer links
+        run: pnpm docs:mobile
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:

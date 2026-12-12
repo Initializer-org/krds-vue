@@ -21,12 +21,12 @@
     <div>
       <KrdsCheckArea column>
         <KrdsRadio v-model="selectedWithDescription" value="option1" name="withDesc">
-          라디오버튼
-          <template #description>부가적인 설명이 들어갑니다.</template>
+          온라인 발급
+          <template #description>발급이 끝나면 신청 내역에서 출력합니다.</template>
         </KrdsRadio>
         <KrdsRadio v-model="selectedWithDescription" value="option2" name="withDesc">
-          라디오버튼
-          <template #description>부가적인 설명이 들어갑니다.</template>
+          방문 수령
+          <template #description>신분증을 지참하고 예약한 창구를 방문합니다.</template>
         </KrdsRadio>
       </KrdsCheckArea>
     </div>

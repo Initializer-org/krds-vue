@@ -67,7 +67,7 @@ import CellSlot from './demos/table/CellSlot.vue'
 
 `KrdsTable`의 해당 열 셀 슬롯에서 전달받은 `value`에 따라 `KrdsBadge`의 색과 문구를 정합니다. 원본 `rows`에는 상태 코드를 유지하세요.
 
-[실습에서 확인하기 — 데이터 조회와 재시도](/guide/data-lookup)
+[실습에서 확인하기 — 검색 결과를 표로 표시하기](/guide/data-lookup)
 
 ## API
 

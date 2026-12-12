@@ -2,17 +2,24 @@
   import { ref } from 'vue'
   import { KrdsSideNavigation, type SideNavItem } from '@krds.ui/vue'
 
+  const selected = ref(false)
   const menuItems = ref<SideNavItem[]>([
     { text: '시작하기', href: '/guide/getting-started' },
-    { text: '2Depth-action', onClick: event => event.preventDefault() },
     {
-      text: '2Depth-menu',
+      text: '메뉴 선택 확인',
+      onClick: event => {
+        event.preventDefault()
+        selected.value = true
+      }
+    },
+    {
+      text: '민원 신청',
       expanded: false,
       subItems: [
         {
-          text: '3Depth-menu',
+          text: '온라인 민원',
           expanded: false,
-          popupTitle: '3Depth-title',
+          popupTitle: '온라인 민원 바로가기',
           subItems: [
             { text: '로그인', href: '/guide/login' },
             { text: '조회', href: '/guide/data-lookup' },
@@ -27,5 +34,6 @@
 </script>
 
 <template>
-  <KrdsSideNavigation v-model="menuItems" title="1Depth-title" aria-label="사이드 메뉴" />
+  <KrdsSideNavigation v-model="menuItems" title="민원 서비스 안내" aria-label="사이드 메뉴" />
+  <p role="status">{{ selected ? '메뉴 선택을 확인했습니다.' : '' }}</p>
 </template>

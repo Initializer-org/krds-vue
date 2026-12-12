@@ -18,6 +18,8 @@ import DataLookup from '../components/demos/DataLookup.vue'
 1. `발급`을 조회하면 ‘등본 발급’과 ‘여권 재발급’ 두 건이 나옵니다.
 2. **오류 재현**을 누르면 기존 목록이 사라집니다. 검색어가 유지된 상태에서 **다시 조회**를 눌러 결과를 복원하세요.
 3. `주차`를 조회하면 ‘검색 결과가 없습니다’가 표시됩니다.
+4. 검색어를 지우고 **조회**를 누르면 세 건이 두 페이지로 나뉩니다. [두 번째 페이지](/components/pagination)로 이동해 **카드로 보기**를 누르세요. [표](/components/table)와 [구조화된 목록](/components/structured-list)은 같은 결과와 페이지 번호를 사용합니다.
+5. `발급`을 다시 조회하면 첫 페이지부터 표시됩니다.
 
 <div class="demo vp-raw"><DataLookup /></div>
 

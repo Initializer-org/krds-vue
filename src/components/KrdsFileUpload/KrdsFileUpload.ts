@@ -38,7 +38,7 @@ export interface KrdsFileUploadProps extends BaseFormProps {
   accept?: string
   /** 최대 파일 개수 */
   maxFiles?: number
-  /** 최대 파일 크기 (bytes) */
+  /** 파일 크기 상한 (바이트, 기본 20MB 미만만 허용) */
   maxFileSize?: number
   /** 다중 파일 선택 여부 */
   multiple?: boolean
@@ -104,10 +104,10 @@ export default /* @__PURE__ */ defineComponent({
       type: Number,
       default: 10
     },
-    /** 최대 파일 크기 (bytes) */
+    /** 파일 크기 상한 (바이트, 기본 20MB 미만만 허용) */
     maxFileSize: {
       type: Number,
-      default: 20 * 1024 * 1024 // 20MB
+      default: 20 * 1024 * 1024
     },
     /** 다중 파일 선택 여부 */
     multiple: {

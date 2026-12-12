@@ -4,7 +4,7 @@
 
 <template>
   <div class="page-title-wrap between">
-    <h2 class="h-tit">타이틀</h2>
+    <h2 class="h-tit">전입신고</h2>
     <KrdsStepIndicator :model-value="2">
       <KrdsStep step="1단계" title="유의 사항 확인" />
       <KrdsStep step="2단계" title="신청인 정보" />
