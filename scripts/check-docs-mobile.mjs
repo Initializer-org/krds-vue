@@ -37,6 +37,14 @@ try {
       })
       const { width, viewport } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }))
       assert(width <= viewport, `가로 스크롤 발생 (${width}px)`)
+      if (slug === 'components/button') {
+        const fonts = await page.evaluate(() => [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family))
+        assert(
+          fonts.some(name => name.includes('KRDS Docs')),
+          '문서 전용 글꼴 로드 실패'
+        )
+        assert(!fonts.some(name => name.includes('Pretendard GOV')), '기본 예제에서 원본 글꼴을 중복으로 불러옴')
+      }
       if (anchor) {
         // 제목의 ID만 확인하면 예제 삽입 뒤 답변이 화면 아래로 밀리는 문제를 잡을 수 없다.
         await page.waitForFunction(
@@ -53,6 +61,26 @@ try {
       failures.push(`${url} ${error.message}`)
     }
   }
+
+  // 새 파일이 실패해도 앞서 전송한 파일의 완료 상태가 유지되어야 한다.
+  await page.goto(`${origin}/components/file-upload#implementation`)
+  const transfer = page.locator('main .demo').last()
+  const choose = name =>
+    transfer.locator('input[type="file"]').setInputFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from('demo') })
+  await page.waitForFunction(() => document.querySelector('.doc-tabs[data-enhanced]'))
+  await choose('first.pdf')
+  await transfer.getByText('전송 완료 1개').waitFor()
+  await transfer.getByText('모의 전송 실패 재현', { exact: true }).click()
+  await choose('second.pdf')
+  await transfer.getByText('모의 전송에 실패했습니다.', { exact: false }).waitFor()
+  assert(await transfer.getByText('전송 완료 1개').isVisible())
+
+  await page.goto(`${origin}/components/pagination#implementation`)
+  const lookup = page.locator('main .demo').last()
+  await lookup.getByText('1페이지 · 전입신고, 주민등록등본 발급').waitFor()
+  await lookup.locator('.page-link').filter({ hasText: '2' }).click()
+  await lookup.getByText('2페이지 · 여권 재발급, 지방세 납세증명').waitFor()
+
   assert.equal(failures.length, 0, failures.join('\n'))
   process.stdout.write(`모바일 문서 ${files.length}개 검사 통과\n`)
 } finally {

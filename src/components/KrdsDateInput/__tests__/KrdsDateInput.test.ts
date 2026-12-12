@@ -16,6 +16,13 @@ const withValue = (id: string, value = '', args: Record<string, unknown> = {}) =
 })
 
 describe('KrdsDateInput', () => {
+  it('한 화면의 날짜 입력마다 달력 동작 버튼을 구분한다', () => {
+    const { container } = render({ template: '<div><KrdsDateInput id="start" /><KrdsDateInput id="end" /></div>' })
+    const ids = [...container.querySelectorAll('.calendar-btn-wrap button')].map(button => button.id)
+    expect(ids).toHaveLength(6)
+    expect(new Set(ids).size).toBe(6)
+  })
+
   it('기본: 직접 입력, 달력 열기·닫기, 기간·단일·오늘 선택, 키보드, 바깥 클릭', async () => {
     const { container } = render({
       setup: () => ({ args: { placeholder: 'YYYY.MM.DD' }, dateValue: ref('') }),

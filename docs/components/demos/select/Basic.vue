@@ -2,7 +2,7 @@
   import { ref } from 'vue'
   import { KrdsFormGroup, KrdsFormHint, KrdsFormLabel, KrdsSelect } from '@krds.ui/vue'
 
-  const selected = ref('')
+  const selected = ref<string | number | null>('')
   const options = [
     { value: 'seoul', label: '서울특별시' },
     { value: 'busan', label: '부산광역시' },

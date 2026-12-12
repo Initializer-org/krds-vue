@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { KrdsButton, KrdsButtonGroup, KrdsFormGroup, KrdsFormLabel, KrdsIcon, KrdsInput } from '@krds.ui/vue'
+  const deleteAttrs = { 'data-delete': 'true' }
 </script>
 
 <template>
@@ -29,7 +30,7 @@
     <!-- 삭제 버튼 -->
     <KrdsFormGroup>
       <KrdsFormLabel for="form_delete">레이블</KrdsFormLabel>
-      <KrdsInput id="form_delete" placeholder="내용을 입력하세요" icon data-delete="true">
+      <KrdsInput id="form_delete" placeholder="내용을 입력하세요" icon v-bind="deleteAttrs">
         <KrdsButton type="button" size="medium" icon pure class="btn-delete-input">
           <span class="sr-only">내용 삭제</span>
           <KrdsIcon name="ico-delete-fill" />
@@ -46,7 +47,7 @@
         placeholder="8-12자의 영문자, 숫자, 특수문자 조합"
         model-value="1234567890"
         icon
-        data-delete="true"
+        v-bind="deleteAttrs"
       >
         <KrdsButtonGroup>
           <KrdsButton type="button" size="medium" icon pure class="btn-delete-input">

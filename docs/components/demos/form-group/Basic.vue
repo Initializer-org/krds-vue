@@ -2,7 +2,7 @@
   import { ref } from 'vue'
   import { KrdsFormGroup, KrdsFormHint, KrdsFormLabel, KrdsInput } from '@krds.ui/vue'
 
-  const email = ref('')
+  const email = ref<string | number>('')
 </script>
 
 <template>

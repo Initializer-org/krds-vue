@@ -75,6 +75,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "docs:mobile": "node scripts/check-docs-mobile.mjs",
+    "docs:examples": "node scripts/check-docs-examples.mjs",
     "docs:seo": "node scripts/check-docs-seo.mjs"
   },
   "peerDependencies": {

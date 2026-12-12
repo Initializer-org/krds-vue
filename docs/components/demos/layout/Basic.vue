@@ -10,6 +10,7 @@
     KrdsMasthead,
     KrdsSkipLink
   } from '@krds.ui/vue'
+  const titleAttrs = { 'data-type': 'responsive' }
 </script>
 
 <template>
@@ -173,7 +174,7 @@
         </nav>
         <div class="contents">
           <KrdsBreadcrumb :items="[{ text: '홈' }, { text: '컴포넌트' }]" />
-          <div class="page-title-wrap" data-type="responsive">
+          <div class="page-title-wrap" v-bind="titleAttrs">
             <h1 class="h-tit">page title</h1>
             <div class="krds-drop-wrap h-tit-drop">
               <button type="button" class="h-tit drop-btn" aria-expanded="false">page title</button>

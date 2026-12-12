@@ -10,6 +10,7 @@ import DemoFrame from './DemoFrame.vue'
 import DocTabs from './DocTabs.vue'
 import FrameworkSwitch from './FrameworkSwitch.vue'
 import NotFound from './NotFound.vue'
+import './docs-fonts.css'
 import './style.css'
 
 export default {

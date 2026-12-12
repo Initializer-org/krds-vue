@@ -2,9 +2,9 @@
   import { ref } from 'vue'
   import { KrdsCheckArea, KrdsRadio } from '@krds.ui/vue'
 
-  const selectedValue = ref('option2')
-  const selectedValue2 = ref('option4')
-  const selectedWithDescription = ref('option1')
+  const selectedValue = ref<string | number | boolean>('option2')
+  const selectedValue2 = ref<string | number | boolean>('option4')
+  const selectedWithDescription = ref<string | number | boolean>('option1')
 </script>
 
 <template>

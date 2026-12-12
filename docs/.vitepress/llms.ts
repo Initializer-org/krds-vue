@@ -67,6 +67,20 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
       .map(([name, code]) => `[KRDS ${name}](https://www.krds.go.kr/html/site/component/component_${code}.html)`)
       .join(' · ')
   }
+  // 문서별 기준 URL을 잃는 통합본에서도 질문과 API를 바로 인용할 수 있게 한다.
+  const references = (file: string) => {
+    if (!file.startsWith('components/')) return ''
+    const url = link(file)
+    const hasApi = /^## API$/m.test(readFileSync(resolve(srcDir, file), 'utf-8'))
+    return [
+      `[사용 질문](${url}#usage-tip)`,
+      `[구현 답변](${url}#implementation)`,
+      ...(hasApi ? [`[API](${url}?tab=api)`] : []),
+      sourcesFor(file)
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
   const index = [
     ...overview,
     '',
@@ -83,7 +97,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
       `### ${group.text}`,
       '',
       ...group.pages.map(([name, slug]) =>
-        `- [${name}](${link(`components/${slug}.md`)}): ${pageDescription(resolve(srcDir, `components/${slug}.md`)) ?? ''} ${sourcesFor(`components/${slug}.md`)}`.trimEnd()
+        `- [${name}](${link(`components/${slug}.md`)}): ${pageDescription(resolve(srcDir, `components/${slug}.md`)) ?? ''} ${references(`components/${slug}.md`)}`.trimEnd()
       )
     ])
   ]
@@ -91,7 +105,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
   const full = [
     overview.join('\n'),
     ...[...guides.map(([, file]) => file), ...files].map(
-      file => `원문: ${link(file)}\n${sourcesFor(file)}\n${toPlain(resolve(srcDir, file), meta)}`
+      file => `원문: ${link(file)}\n${references(file)}\n${toPlain(resolve(srcDir, file), meta, link(file))}`
     )
   ]
 
@@ -131,7 +145,7 @@ const apiTables = ({ props, events, slots, types }: ComponentApi) =>
   ].join('\n')
 
 /** 문서 마크다운을 AI가 읽을 평문 마크다운으로: 스크립트·예제 띄우기 태그를 빼고, 예제 파일과 API 표를 펼친다 */
-const toPlain = (file: string, meta: Record<string, ComponentApi>) => {
+const toPlain = (file: string, meta: Record<string, ComponentApi>, url: string) => {
   let inFence = false
   const lines = readFileSync(file, 'utf-8')
     .replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -147,7 +161,16 @@ const toPlain = (file: string, meta: Record<string, ComponentApi>) => {
       if (api) return [meta[api[1]] ? apiTables(meta[api[1]]) : '']
       // 예제를 화면에 띄우는 태그(<div class="demo …">, <DemoFrame />, 그 밖의 문서 전용 컴포넌트)와 ::: 컨테이너 표시는 뺀다
       if (/^\s*<(div class="demo|DemoFrame|[A-Z]\w*[\s/>])/.test(line) || line.startsWith(':::')) return []
-      return [line]
+      // 코드 안의 예시 주소는 보존하고 일반 링크와 내려받기 링크는 원문 기준으로 해석한다.
+      const prose = line.replace(/<code v-pre>(.*?)<\/code>/g, '`$1`')
+      return [
+        prose.replace(/`[^`]*`|\]\(([^)\s]+)\)|href="([^"]+)"/g, (match, markdown?: string, html?: string) => {
+          const href = markdown ?? html
+          if (!href || /^[a-z][a-z\d+.-]*:/i.test(href)) return match
+          const absolute = new URL(href, url).href
+          return markdown ? `](${absolute})` : `href="${absolute}"`
+        })
+      ]
     })
   return lines
     .join('\n')

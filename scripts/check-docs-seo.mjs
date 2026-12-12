@@ -12,7 +12,10 @@ const read = path => readFileSync(resolve(dist, path), 'utf8')
 const decode = text =>
   text
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&#(x[\da-f]+|\d+);/gi, (_, value) =>
+      String.fromCodePoint(Number.parseInt(value.replace(/^x/i, ''), /^x/i.test(value) ? 16 : 10))
+    )
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
@@ -32,6 +35,53 @@ const titles = new Set()
 const descriptions = new Set()
 const aiIndex = read('llms.txt')
 const aiFull = read('llms-full.txt')
+
+// 통합 문서에는 원래 문서의 디렉터리가 없다. 코드 예제를 제외하고 실제 출력 링크를 검사한다.
+for (const doc of [aiIndex, aiFull]) {
+  const prose = doc.replace(/^```.*?\n```$/gms, '').replace(/`[^`\n]*`/g, '')
+  for (const [, markdown, htmlLink] of prose.matchAll(/\]\(([^)\s]+)\)|href="([^"]+)"/g)) {
+    const href = markdown ?? htmlLink
+    assert(/^https?:\/\//.test(href), `AI 문서 절대 주소 누락: ${href}`)
+    const target = new URL(href)
+    if (target.origin !== siteUrl) continue
+    const path = decodeURIComponent(target.pathname).slice(1)
+    const file = path.endsWith('/') || !path ? `${path}index.html` : /\.\w+$/.test(path) ? path : `${path}.html`
+    assert(existsSync(resolve(dist, file)), `AI 링크 대상 누락: ${href}`)
+    if (target.hash) {
+      const id = decodeURIComponent(target.hash.slice(1))
+      const html = read(file)
+      assert(html.includes(`id="${id}"`) || html.includes(`id="${id.normalize('NFKD')}"`), `AI 앵커 누락: ${href}`)
+    }
+    if (target.searchParams.get('tab') === 'api') assert(read(file).includes('id="doc-panel-api"'), `API 탭 누락: ${href}`)
+  }
+}
+
+const plain = text => decode(text.replace(/<[^>]*>/g, '')).replace(/[\s\u200b]+/g, '')
+function checkAnswers(html, url) {
+  const article = aiFull.split(`원문: ${url}\n`)[1]?.split('\n\n---\n\n')[0]
+  assert(article, `${url} AI 본문 누락`)
+  for (const id of ['usage-tip', 'implementation']) {
+    const link = `](${url}#${id})`
+    assert(aiIndex.includes(link) && article.includes(link), `${url}#${id} 직접 링크 누락`)
+    const section = html.split(`<h2 id="${id}"`)[1]
+    const heading = section?.split('</h2>')[0]
+    const question = heading?.slice(heading.indexOf('>') + 1).split('<a ')[0]
+    const answer = section?.match(/<\/h2><p>(.*?)<\/p>/s)?.[1]
+    const part = article.split(`{#${id}}`)
+    assert(question && answer && part.length === 2, `${url}#${id} 질문 또는 답변 누락`)
+    assert.equal(
+      plain(question),
+      part[0].trimEnd().split('\n').at(-1).replace(/^## /, '').replace(/[`\s]/g, ''),
+      `${url}#${id} 질문 불일치`
+    )
+    const paragraph = part[1].trimStart().split('\n\n')[0]
+    const text = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*\s]/g, '')
+    assert.equal(plain(answer), text, `${url}#${id} 답변 불일치`)
+  }
+  const api = html.includes('id="doc-panel-api"')
+  for (const doc of [aiIndex, article]) assert.equal(doc.includes(`](${url}?tab=api)`), api, `${url} API 안내 불일치`)
+}
+
 const indexed = []
 for (const file of files) {
   const html = read(file)
@@ -108,6 +158,7 @@ for (const file of files) {
     assert(!document.mainEntity && !graph.some(node => node['@type'] === 'TechArticle'), '플레이그라운드는 WebPage만 사용')
   }
   if (file.startsWith('components/') && file !== 'components/index.html') {
+    checkAnswers(html, url)
     const implementation = html.match(/<h2 id="implementation"[^>]*>[^<]*\?.*?<\/h2><p>(.*?)<\/p>/s)?.[1]
     assert(implementation?.includes('<code>'), `${file}: 구현 질문과 API를 설명하는 답변 누락`)
     for (const [table] of html.matchAll(/<table\b[^>]*>.*?<\/table>/gs)) {
@@ -183,7 +234,14 @@ assert((faq.match(/<h2\b/g) ?? []).length >= 6, 'FAQ 질문·답변이 정적 HT
 assert(!read('guide/getting-started.html').includes('아직 npm에 배포하지 않았습니다'), '배포 상태 안내가 오래됨')
 for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL(url).pathname))) {
   assert(aiIndex.includes(`](${url})`), `llms.txt에 ${url} 누락`)
-  assert(aiFull.includes(`원문: ${url}\n`), `llms-full.txt에 ${url} 원문 링크 누락`)
+  const article = aiFull.split(`원문: ${url}\n`)[1]?.split('\n\n---\n\n원문: ')[0]
+  assert(article, `llms-full.txt에 ${url} 원문 링크 누락`)
+  // 화면에서 복사하는 코드와 AI에 제공하는 코드가 같은지 본문 순서대로 비교한다.
+  const path = new URL(url).pathname.slice(1)
+  const main = read(`${path}.html`).split('<main')[1].split('</main>')[0]
+  const blocks = [...main.matchAll(/<pre\b[^>]*>(.*?)<\/pre>/gs)].map(([, code]) => plain(code))
+  const examples = [...article.matchAll(/^```[^\n]*\n(.*?)\n```$/gms)].map(([, code]) => code.replace(/\s/g, ''))
+  assert.deepEqual(blocks, examples, `${url} 코드 블록 불일치`)
 }
 assert(aiFull.includes(`${pkg.name}@${pkg.version}`), 'AI 문서 패키지 버전 불일치')
 assert(!/^<<< |<ComponentApi name=/m.test(aiFull), 'AI 문서 예제 또는 API 표가 펼쳐지지 않음')

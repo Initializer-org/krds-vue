@@ -1,5 +1,6 @@
 <script setup>
 import Basic from './demos/pagination/Basic.vue'
+import WatchPage from './demos/pagination/WatchPage.vue'
 </script>
 
 # 페이지네이션 Pagination
@@ -23,6 +24,14 @@ import Basic from './demos/pagination/Basic.vue'
 `v-model`에 연결한 페이지 번호를 `watch`로 관찰합니다. 첫 조회도 여기서 실행한다면 `immediate: true`를 사용하고 마운트 시 중복 호출을 피하세요.
 
 [실습에서 확인하기 — 페이지 이동과 재조회 시 초기화](/guide/data-lookup)
+
+### 페이지 변경과 재조회
+
+페이지를 바꾸면 `watch`가 모의 조회를 실행합니다. 빠르게 다른 페이지를 선택해도 마지막 요청의 결과만 표시합니다.
+
+<div class="demo vp-raw"><WatchPage /></div>
+
+<<< ./demos/pagination/WatchPage.vue
 
 ## API
 
