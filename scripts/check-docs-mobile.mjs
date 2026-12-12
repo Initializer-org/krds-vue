@@ -18,11 +18,12 @@ try {
   page.on('pageerror', error => failures.push(`${page.url()} ${error.message}`))
   await page.goto(origin)
   assert.equal(await page.locator('main h1').count(), 1, '홈 본문 영역 오류')
-  await page.goto(`${origin}/playground`, { waitUntil: 'networkidle' })
-  const title = readFileSync(`${dist}/playground.html`, 'utf8')
-    .match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1]
-    .replace(/<[^>]+>/g, '')
-    .trim()
+  const playground = `${origin}/playground`
+  const initial = await browser.newPage({ javaScriptEnabled: false, viewport: page.viewportSize() })
+  await initial.goto(playground)
+  const title = (await initial.locator('h1').innerText()).trim()
+  await initial.close()
+  await page.goto(playground, { waitUntil: 'networkidle' })
   assert.equal((await page.locator('h1').innerText()).trim(), title, '플레이그라운드 제목이 렌더링 후 바뀜')
   for (const file of files) {
     const slug = file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
