@@ -4,7 +4,7 @@ import Basic from './demos/pagination/Basic.vue'
 
 # 페이지네이션 Pagination
 
-페이지네이션은 많은 양의 콘텐츠를 탐색하기 쉽도록 여러 화면에 나누고, 분할된 화면을 탐색하는 데 사용되는 요소이다.
+`KrdsPagination`의 `v-model`에 현재 페이지를 연결하고 `max`로 마지막 페이지 번호를 지정합니다.
 
 ## 기본
 
@@ -13,6 +13,10 @@ import Basic from './demos/pagination/Basic.vue'
 <div class="demo vp-raw"><Basic /></div>
 
 <<< ./demos/pagination/Basic.vue
+
+## 검색 조건을 바꾸면 현재 페이지는 어떻게 하나요? {#usage-tip}
+
+첫 페이지로 이동하고 새 결과 수로 전체 페이지 수를 다시 계산하세요. [표](/components/table)와 페이지 번호를 같은 조회 결과로 갱신하면 빈 페이지에 남는 일을 막을 수 있습니다.
 
 ## API
 

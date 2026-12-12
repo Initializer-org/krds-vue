@@ -5,7 +5,7 @@ import SimpleBadge from './demos/structured-list/SimpleBadge.vue'
 
 # 구조화 목록 Structured list
 
-구조화 목록은 유사하거나 관련된 콘텐츠 집합을 표현하기 위한 형식으로 목록에 제공된 데이터에 대한 상세 정보 탐색 수단 또는 관련 기능 실행 수단으로 활용된다. 사용자가 콘텐츠를 효율적으로 탐색하고 다음 행동을 빠르게 결정할 수 있도록 목록 내 정보는 상세 페이지에서 제공되는 복잡한 콘텐츠 중 핵심적이거나 흥미를 끌 수 있는 정보를 논리적 흐름에 따라 조직화하여 명확한 위계 구조를 반영해 제공해야 한다.
+`KrdsStructuredList`의 `cardTop`, `cardBody`, `cardBtn` 슬롯을 사용해 민원별 설명과 작업을 카드로 구성합니다.
 
 ## 기본
 
@@ -30,6 +30,10 @@ import SimpleBadge from './demos/structured-list/SimpleBadge.vue'
 <DemoFrame src="/frame/structured-list/table" title="구조화 목록 표형 예제" :height="360" :width="1200" />
 
 <<< ./demos/structured-list/TableType.vue
+
+## 신청 내역은 카드와 표 중 어느 쪽이 좋나요? {#usage-tip}
+
+각 신청의 상세 설명과 작업 버튼을 함께 보여 줄 때는 카드를 사용합니다. 날짜나 금액을 항목끼리 비교하는 것이 중요하다면 [표](/components/table)가 적합합니다.
 
 ## API
 

@@ -6,7 +6,7 @@ import WithPageTitle from './demos/step-indicator/WithPageTitle.vue'
 
 # 단계 표시기 Step indicator
 
-단계 표시기는 서비스 이용을 위해 사용자가 거쳐야 하는 일련의 단계를 시각화하여 표현한 것으로 진행 상태에 대한 피드백을 사용자에게 전달한다.
+`KrdsStepIndicator`의 `modelValue`에 0부터 시작하는 인덱스를 주면 현재 `KrdsStep`과 완료된 단계를 구분할 수 있습니다.
 
 ## 기본
 
@@ -29,6 +29,10 @@ import WithPageTitle from './demos/step-indicator/WithPageTitle.vue'
 <div class="demo vp-raw"><WithPageTitle /></div>
 
 <<< ./demos/step-indicator/WithPageTitle.vue
+
+## 입력 오류가 있어도 다음 단계로 옮겨야 하나요? {#usage-tip}
+
+현재 단계에서 오류를 고칠 수 있게 하고 검증에 성공한 뒤에만 진행 위치를 바꾸세요. 처리 중에는 [스피너](/components/spinner)로 대기 상태를 알려 줍니다.
 
 ## API
 

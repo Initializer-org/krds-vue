@@ -6,7 +6,7 @@ import Chip from './demos/checkbox/Chip.vue'
 
 # 체크박스 Checkbox
 
-체크박스는 사용자가 여러 개의 옵션 중 한 개 이상의 값을 선택할 수 있도록 하는 경우에 사용한다. 즉, 체크박스 옵션의 선택은 상호배타적이므로 한 개의 옵션을 선택하는 것은 다른 옵션의 선택에 영향을 미치지 않는다.
+`KrdsCheckbox`의 `v-model`에 불리언 값을 연결해 약관별 동의 여부를 관리하고 `description` 슬롯으로 조건을 설명합니다.
 
 ## 기본
 
@@ -29,6 +29,10 @@ import Chip from './demos/checkbox/Chip.vue'
 <div class="demo vp-raw"><Chip /></div>
 
 <<< ./demos/checkbox/Chip.vue
+
+## 동의 항목을 하나만 선택하게 하려면 어떻게 하나요? {#usage-tip}
+
+여러 약관에 각각 동의할 때는 체크박스를 사용합니다. ‘동의함’과 ‘동의하지 않음’ 중 하나만 선택해야 하면 [라디오 버튼](/components/radio)으로 묶으세요.
 
 ## API
 

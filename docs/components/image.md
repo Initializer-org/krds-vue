@@ -6,7 +6,7 @@ import Decorative from './demos/image/Decorative.vue'
 
 # 이미지 Image
 
-이미지는 콘텐츠 양식 중 하나로 단일 이미지 또는 이미지 시퀀스로 표현될 수 있다. 이미지를 적절하게 사용하게 되면 사용자는 텍스트보다 효과적으로 정보를 인지할 수 있으며, 텍스트로 표현하기 어려운 정보를 전달할 수 있다.
+`KrdsImage`는 필수 속성 `alt`로 이미지의 의미를 전달하며 대체 텍스트 누락을 Vue 타입 검사에서 확인할 수 있습니다.
 
 ## 기본
 
@@ -40,6 +40,10 @@ import Decorative from './demos/image/Decorative.vue'
 - 컴포넌트는 내용이 적절한지까지 확인하지 못합니다. 이미지와 인접한 글과 같은 내용, 이미지에 없는 정보는 넣지 않습니다.
 - 글자를 이미지로 만들지 말고 마크업 텍스트로 제공합니다.
 - `KrdsImage` 대신 `<img>`를 직접 쓰는 곳까지 검사하려면 eslint-plugin-vuejs-accessibility의 [`alt-text` 규칙](https://vue-a11y.github.io/eslint-plugin-vuejs-accessibility/rules/alt-text.html)을 함께 씁니다.
+
+## 장식용 이미지에도 대체 텍스트가 필요한가요? {#usage-tip}
+
+정보를 추가하지 않는 장식 이미지에는 빈 `alt=""`를 지정합니다. 이미지가 [링크](/components/link)의 유일한 내용이라면 이동할 목적지를 설명합니다.
 
 ## API
 

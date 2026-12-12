@@ -5,7 +5,7 @@ import Variations from './demos/link/Variations.vue'
 
 # 링크 Link
 
-링크는 다른 서비스/애플리케이션, 한 서비스 내의 다른 화면, 한 화면 내의 다른 섹션 등으로 이동하는 데 사용되는 탐색 요소이다.
+`KrdsLink`로 외부 페이지를 새 창에 열면 `target="_blank"`에 맞춰 `rel="noopener noreferrer"`가 자동으로 붙습니다.
 
 ## 기본
 
@@ -20,6 +20,10 @@ import Variations from './demos/link/Variations.vue'
 <div class="demo vp-raw"><Variations /></div>
 
 <<< ./demos/link/Variations.vue
+
+## 다운로드와 화면 전환에도 버튼을 써야 하나요? {#usage-tip}
+
+파일이나 페이지의 주소가 있다면 링크를 사용하고 목적지를 문구에 포함합니다. 저장 요청이나 대화 상자 열기처럼 현재 화면에서 실행할 동작에는 [버튼](/components/button)을 사용합니다.
 
 ## API
 

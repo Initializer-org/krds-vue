@@ -8,7 +8,7 @@ import IconButtons from './demos/input/IconButtons.vue'
 
 # 텍스트 입력 필드 Text input
 
-텍스트 입력 필드는 사용자가 키보드로 글자, 숫자, 기호 등이 조합된 한 줄의 짧은 텍스트를 입력하는 경우에 사용하는 요소이다.
+`KrdsInput`의 `v-model`로 한 줄 입력을 받고 `KrdsFormLabel`의 `for`를 필드 ID에 맞춰 이름을 연결합니다.
 
 ## 기본
 
@@ -47,6 +47,12 @@ import IconButtons from './demos/input/IconButtons.vue'
 <div class="demo vp-raw"><IconButtons /></div>
 
 <<< ./demos/input/IconButtons.vue
+
+## 입력 예시를 레이블 대신 써도 되나요? {#usage-tip}
+
+예시 문구는 입력을 시작하면 사라지므로 필드 이름은 계속 보이게 합니다. 줄바꿈이 필요한 문의 내용은 [텍스트 영역](/components/textarea)에 받습니다.
+
+[민원 신청서에서 본인확인 수단 선택과 입력 검증 연결하기](/guide/application)
 
 ## API
 

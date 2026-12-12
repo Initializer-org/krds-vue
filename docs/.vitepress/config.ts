@@ -46,7 +46,7 @@ const docTabs = (md: MarkdownRenderer) => {
   })
 }
 
-/** 컴포넌트 문서의 설명 문단(KRDS 가이드 문장) 아래에 KRDS 공식 가이드 링크 칩을 넣는다 (component-groups.ts의 krdsGuides) */
+/** 컴포넌트 문서의 설명 문단 아래에 KRDS 공식 가이드 링크 칩을 넣는다 (component-groups.ts의 krdsGuides) */
 const krdsGuideLink = (md: MarkdownRenderer) => {
   md.core.ruler.push('krds-guide-link', state => {
     const guide = krdsGuides[/^components\/(.+)\.md$/.exec(state.env.relativePath ?? '')?.[1] ?? '']
@@ -174,6 +174,7 @@ export default defineConfig({
         text: '가이드',
         items: [
           { text: '시작하기', link: '/guide/getting-started' },
+          { text: '민원 신청서 만들기', link: '/guide/application' },
           { text: 'AI로 개발하기', link: '/guide/ai' },
           { text: '자주 묻는 질문', link: '/guide/faq' },
           { text: '컴포넌트 목록', link: '/components/' }

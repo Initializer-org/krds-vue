@@ -7,7 +7,7 @@ import WithSlot from './demos/tag/WithSlot.vue'
 
 # 태그 Tag
 
-태그는 키워드 또는 레이블을 사용하여 콘텐츠를 분류하는 수단이다. 콘텐츠 항목에 직접 관련 분류 체계, 데이터 속성을 표시하거나, 목록에서 특정 분류 체계, 데이터 속성을 가진 항목이 선택되었음을 보여주기 위한 태그 그룹으로 사용된다.
+`KrdsTag`의 `remove` 이벤트에서 선택한 검색 조건을 제거하고 태그 목록을 갱신합니다.
 
 ## 기본
 
@@ -40,6 +40,10 @@ import WithSlot from './demos/tag/WithSlot.vue'
 <div class="demo vp-raw"><WithSlot /></div>
 
 <<< ./demos/tag/WithSlot.vue
+
+## 검색 조건 태그를 지워도 결과가 그대로라면 무엇을 확인하나요? {#usage-tip}
+
+태그를 지울 때 실제 필터 값도 초기화하고 결과를 다시 조회하세요. [체크박스](/components/checkbox)와 태그가 같은 상태를 참조하면 두 표시가 어긋나지 않습니다.
 
 ## API
 

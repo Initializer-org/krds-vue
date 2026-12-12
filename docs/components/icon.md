@@ -5,7 +5,7 @@ import Gallery from './demos/icon/Gallery.vue'
 
 # 아이콘 Icon
 
-KRDS SVG 아이콘을 표시하는 컴포넌트이다. name 속성에 아이콘 클래스명(ico-\*)을 지정하며, 실제 그래픽은 스타일 시트의 svg-icon 마스크로 렌더링된다.
+`KrdsIcon`으로 KRDS 아이콘을 표시합니다. 아이콘이 의미를 전달할 때는 부모 요소에 대체 문구를 제공합니다.
 
 ## 기본
 
@@ -20,6 +20,10 @@ KRDS SVG 아이콘을 표시하는 컴포넌트이다. name 속성에 아이콘 
 <div class="demo vp-raw"><Gallery /></div>
 
 <<< ./demos/icon/Gallery.vue
+
+## 아이콘만 있는 버튼에 이름을 어떻게 붙이나요? {#usage-tip}
+
+돋보기 모양만으로 동작을 전달하기 어렵습니다. [버튼](/components/button)에 ‘검색’처럼 동작을 설명하는 접근 가능한 이름을 주고 장식 아이콘은 중복해서 읽히지 않게 합니다.
 
 ## API
 

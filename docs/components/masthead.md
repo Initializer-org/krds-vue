@@ -4,13 +4,19 @@ import Basic from './demos/masthead/Basic.vue'
 
 # 공식 배너 Masthead
 
-공식 배너는 사용자가 대한민국 정부 조직 및 관련 기관에서 운영 및 관리하는 디지털 정부서비스임을 식별할 수 있도록 제공하는 정보 배너이다.
+`KrdsMasthead`의 기본 슬롯에 공식 안내 문구를 넣어 정부 서비스임을 페이지 상단에 표시합니다.
 
 ## 기본
+
+페이지의 공통 레이아웃에서 헤더 위에 한 번만 배치합니다.
 
 <div class="demo vp-raw"><Basic /></div>
 
 <<< ./demos/masthead/Basic.vue
+
+## 공식 배너에 기관별 안내를 넣어도 되나요? {#usage-tip}
+
+공식 배너는 정부 서비스임을 알리는 용도로 사용합니다. 실제 운영 주체는 [운영기관 식별자](/components/identifier)에 별도로 표시하고 예제 문구는 해당하는 서비스에만 적용하세요.
 
 ## API
 

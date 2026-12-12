@@ -5,7 +5,7 @@ import Vertical from './demos/quantity-toggle/Vertical.vue'
 
 # 수량 토글 Quantity toggle
 
-수량 토글은 사용자가 수량 옵션을 늘리거나 줄이는 데 사용되며, 한정된 범위 내에서 수량 선택을 위해 사용한다.
+`KrdsQuantityToggle`의 `v-model`로 인원수를 받고 `min`과 `max`를 지정해 증감 범위를 정합니다.
 
 ## 기본
 
@@ -28,6 +28,10 @@ import Vertical from './demos/quantity-toggle/Vertical.vue'
 - 수량 값은 [WAI-ARIA spinbutton](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/)입니다. <kbd>Tab</kbd>으로 수량 값에 초점을 옮긴 뒤 <kbd>↑</kbd>/<kbd>↓</kbd>로 1씩, <kbd>Home</kbd>/<kbd>End</kbd>로 최솟값/최댓값을 고릅니다.
 - −/+ 버튼은 키보드 조작과 기능이 겹쳐 탭 순서에서 빠지고, 누르면 초점이 수량 값으로 옮겨져 화면낭독기가 바뀐 값을 읽습니다.
 - 레이블은 생략하지 않습니다. 화면에서 숨겨야 하면 `hide-label`을 지정합니다(화면낭독기는 읽음).
+
+## 수량이 허용 범위를 벗어나면 어떻게 하나요? {#usage-tip}
+
+최솟값과 최댓값을 설정하고 현재 신청 가능한 수량도 글자로 표시하세요. 1개씩 조정하기보다 넓은 범위에서 대략적인 값을 고를 때는 [슬라이더](/components/range-slider)가 편리합니다.
 
 ## API
 
