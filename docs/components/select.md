@@ -41,6 +41,12 @@ import Error from './demos/select/Error.vue'
 
 옵션이 적고 비교가 중요하다면 [라디오 버튼](/components/radio)으로 모두 표시합니다. 지역 목록처럼 항목이 많아 공간을 차지할 때 선택 상자를 씁니다.
 
+## Vue에서 기존 신청서의 선택 값을 복원하려면? {#implementation}
+
+`:options`의 `value`와 일치하는 코드를 `v-model`에 넣습니다. 화면의 레이블을 저장하면 번역이나 문구 변경 후 일치하지 않을 수 있습니다.
+
+[실습에서 확인하기 — 다단계 신청서와 입력값 유지](/guide/multi-step)
+
 ## API
 
 ## KrdsSelect

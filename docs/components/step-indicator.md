@@ -34,6 +34,12 @@ import WithPageTitle from './demos/step-indicator/WithPageTitle.vue'
 
 현재 단계에서 오류를 고칠 수 있게 하고 검증에 성공한 뒤에만 진행 위치를 바꾸세요. 처리 중에는 [스피너](/components/spinner)로 대기 상태를 알려 줍니다.
 
+## Vue에서 첫 단계와 두 번째 단계를 어떻게 구분하나요? {#implementation}
+
+`:model-value`에 첫 단계는 `0`, 두 번째는 `1`을 전달합니다. 단계 이동은 이전·다음 버튼에서 값을 갱신합니다.
+
+[실습에서 확인하기 — 다단계 신청서와 입력값 유지](/guide/multi-step)
+
 ## API
 
 ## KrdsStepIndicator

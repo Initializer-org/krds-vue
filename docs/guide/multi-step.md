@@ -1,0 +1,30 @@
+---
+title: 다단계 신청서 만들기
+description: 'KRDS Vue 실습 예제입니다. 이전 단계로 돌아가도 입력값을 유지하려면? 실행 가능한 코드로 확인하세요.'
+---
+
+<script setup>
+import MultiStep from '../components/demos/MultiStep.vue'
+</script>
+
+# 다단계 신청서 만들기
+
+입력값을 `v-if`로 전환하는 영역 바깥의 `ref`에 보관합니다. `KrdsStepIndicator`의 `:model-value`와 본문 조건에 같은 단계 번호를 사용합니다.
+
+## 이전 단계로 돌아가도 입력값을 유지하려면?
+
+[민원 신청서](/guide/application)의 입력 검증을 단계별 화면으로 확장합니다. 실제 신청이나 전송은 이루어지지 않습니다.
+
+1. 빈 상태에서 **다음**을 누르면 입력 단계에 머뭅니다.
+2. 발급 용도에 `기관 제출`을 입력하고 다음 단계로 이동하세요. **이전**을 눌러도 입력값이 유지됩니다.
+3. 용도를 수정한 뒤 다시 **다음**과 **신청 확인**을 누르세요. 완료 화면에서 **다시 시작**을 누르면 입력값이 초기화됩니다.
+
+<div class="demo vp-raw"><MultiStep /></div>
+
+## Vue 예제 코드
+
+<<< ../components/demos/MultiStep.vue
+
+## 서버 저장에 실패해도 완료 단계를 보여 주나요?
+
+실제 신청에서는 서버가 접수를 확인한 뒤에만 [단계 표시기](/components/step-indicator)를 완료로 바꿉니다. 실패하면 확인 단계에 머물고 [입력 내용](/components/input)을 유지하세요. [데이터 조회 예제](/guide/data-lookup)처럼 대기와 오류를 구분하면 재시도할 수 있습니다.

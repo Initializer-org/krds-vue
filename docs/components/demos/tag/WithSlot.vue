@@ -12,6 +12,6 @@
 <template>
   <KrdsTagGroup size="medium">
     <KrdsTag v-for="tag in tags" :key="tag" @remove="handleRemove(tag)">{{ tag }}</KrdsTag>
-    <KrdsTag link href="#">링크 태그</KrdsTag>
+    <KrdsTag link href="/components/link">링크</KrdsTag>
   </KrdsTagGroup>
 </template>

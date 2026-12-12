@@ -33,6 +33,10 @@ import Vertical from './demos/quantity-toggle/Vertical.vue'
 
 최솟값과 최댓값을 설정하고 현재 신청 가능한 수량도 글자로 표시하세요. 1개씩 조정하기보다 넓은 범위에서 대략적인 값을 고를 때는 [슬라이더](/components/range-slider)가 편리합니다.
 
+## Vue에서 남은 좌석보다 많이 선택하지 못하게 하려면? {#implementation}
+
+`:max`를 남은 좌석 수에 연결합니다. 좌석이 줄어들면 `v-model` 값도 새 상한 이내로 조정하고 매진되면 선택을 중단하세요.
+
 ## API
 
 ## KrdsQuantityToggle

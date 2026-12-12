@@ -1,5 +1,5 @@
 ---
-title: KRDS Vue 자주 묻는 질문
+title: 자주 묻는 질문
 description: 'KRDS Vue의 공식 프로젝트와의 관계, 설치 패키지명, Vue 지원 범위, Nuxt SSR, 전역 타입, 스타일과 접근성 검증 범위를 설명합니다.'
 ---
 

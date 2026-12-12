@@ -54,6 +54,12 @@ import IconButtons from './demos/input/IconButtons.vue'
 
 [민원 신청서에서 본인확인 수단 선택과 입력 검증 연결하기](/guide/application)
 
+## Vue에서 값은 제출하되 수정을 막으려면? {#implementation}
+
+`KrdsInput`에 `readonly`를 주고 `v-model`을 유지합니다. 폼에서 값을 함께 보내야 하는 경우 입력을 비활성화하는 `disabled`와 구분하세요.
+
+[실습에서 확인하기 — 로그인 상태와 오류 처리](/guide/login)
+
 ## API
 
 ## KrdsInput

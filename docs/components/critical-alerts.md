@@ -27,6 +27,10 @@ import Types from './demos/critical-alerts/Types.vue'
 
 중단되는 서비스와 시간을 본문 첫머리에 적고 대체 접수 방법은 [링크](/components/link)로 연결합니다. 링크를 열지 않아도 영향 범위를 알 수 있어야 합니다.
 
+## Vue에서 상세 링크 문구가 모바일에서 안 보이는 이유는 무엇인가요? {#implementation}
+
+`link-href`가 있어도 좁은 화면에서는 `link-text`가 생략될 수 있습니다. 중단 시간과 영향을 공지 본문에도 포함하세요.
+
 ## API
 
 ## KrdsCriticalAlerts

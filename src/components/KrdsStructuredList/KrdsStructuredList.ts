@@ -19,9 +19,13 @@ export default /* @__PURE__ */ defineComponent({
     }
   },
   slots: Object as SlotsType<{
+    /** 카드 상단의 분류와 상태 배지 */
     cardTop?: () => VNode[]
+    /** 항목 제목과 상세 설명을 포함하는 본문 */
     cardBody?: () => VNode[]
+    /** 카드 하단에 표시할 부가 정보나 태그 */
     cardBtm?: () => VNode[]
+    /** 각 항목에 대한 상세 보기나 신청 버튼 */
     cardBtn?: () => VNode[]
   }>,
   setup(props, { slots }) {

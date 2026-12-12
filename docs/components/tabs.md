@@ -50,6 +50,10 @@ import Controlled from './demos/tabs/Controlled.vue'
 
 선택한 탭에 대응하는 패널이 실제로 렌더링되는지, 식별자가 정확히 일치하는지 확인하세요. 여러 내용을 동시에 펼쳐 보려면 [아코디언](/components/accordion)을 사용합니다.
 
+## Vue에서 동적으로 탭과 패널을 만들려면? {#implementation}
+
+탭 배열을 `v-for`로 순회하며 `#[tab.id]`로 슬롯 이름을 지정합니다. `:key`도 같은 고유 ID를 사용하세요.
+
 ## API
 
 ## KrdsTabs

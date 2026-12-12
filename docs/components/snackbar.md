@@ -23,6 +23,10 @@
 
 삭제한 항목을 복원할 수 있는 동안 ‘실행 취소’ 동작을 제공합니다. 조치가 필요 없는 짧은 완료 안내에는 [토스트](/components/toast)를 사용합니다.
 
+## Vue에서 실행 취소 버튼을 복원 함수에 연결하려면? {#implementation}
+
+`useSnackbar()`로 받은 객체의 `show`에 `action: '실행 취소'`와 `onAction: restore`를 전달합니다. 복원할 항목은 작업 전에 보관하세요.
+
 ## API
 
 ## KrdsSnackbar

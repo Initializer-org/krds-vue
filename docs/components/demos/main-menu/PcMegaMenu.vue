@@ -3,89 +3,89 @@
 
   const items: MainMenuItem[] = [
     {
-      text: '정보서비스',
+      text: '시작하기',
       subItems: [
         {
           text: '민원신청',
           title: '민원신청',
-          titleLink: { href: '#', text: '바로가기' },
+          titleLink: { href: '/guide/application', text: '신청 예제' },
           layout: 'between',
           banner: true,
           items: [
-            { text: '증명서 발급', href: '#' },
-            { text: '전입신고', href: '#' },
-            { text: '여권 재발급', href: '#' },
-            { text: '주민등록 등본', href: '#', selected: true }
+            { text: '로그인', href: '/guide/login' },
+            { text: '신청서', href: '/guide/application' },
+            { text: '조회', href: '/guide/data-lookup' },
+            { text: '단계 이동', href: '/guide/multi-step', selected: true }
           ]
         },
         {
-          text: '생활지원',
-          title: '생활지원',
+          text: '개발 가이드',
+          title: '개발 가이드',
           items: [
-            { text: '주거 지원', href: '#' },
-            { text: '교육 지원', href: '#' },
-            { text: '의료 지원', href: '#' }
+            { text: '질문 모음', href: '/guide/faq' },
+            { text: '설치', href: '/guide/getting-started' },
+            { text: 'AI 문서', href: '/guide/ai' }
           ]
         },
         {
-          text: '고용정보',
-          title: '고용정보',
+          text: '입력 요소',
+          title: '입력 요소',
           items: [
             {
-              text: '채용 공고',
-              href: '#',
+              text: '입력 필드',
+              href: '/components/input',
               description: '메뉴명과 메뉴에 관한 간략한 설명이 표시되는 스타일입니다.',
               external: true
             },
             {
-              text: '직업 훈련',
-              href: '#',
+              text: '선택 상자',
+              href: '/components/select',
               description: '메뉴명과 메뉴에 관한 간략한 설명이 표시되는 스타일입니다.',
               selected: true
             }
           ]
         },
-        { text: '통합검색 바로가기', href: '#' },
+        { text: '날짜 입력', href: '/components/date-input' },
         { text: '외부 서비스', href: 'https://www.krds.go.kr', external: true }
       ]
     },
     {
-      text: '정책정보',
+      text: '컴포넌트',
       subItems: [
         {
-          text: '정책자료',
-          title: '정책자료',
+          text: '데이터',
+          title: '데이터',
           layout: 'between',
           items: [
-            { text: '보도자료', href: '#' },
-            { text: '입법예고', href: '#' },
-            { text: '연구보고서', href: '#' }
+            { text: '첨부', href: '/components/file-upload' },
+            { text: '표', href: '/components/table' },
+            { text: '목록', href: '/components/structured-list' }
           ]
         },
         {
-          text: '통계정보',
-          title: '통계정보',
+          text: '화면 구성',
+          title: '화면 구성',
           items: [
-            { text: '국가통계', href: '#' },
-            { text: '지역통계', href: '#' }
+            { text: '탭', href: '/components/tabs' },
+            { text: '모달', href: '/components/modal' }
           ]
         }
       ]
     },
     {
-      text: '알림소식',
-      title: '알림소식',
+      text: '바로가기',
+      title: '바로가기',
       layout: 'between',
       items: [
-        { text: '공지사항', href: '#' },
-        { text: '보도자료', href: '#' },
-        { text: '행사안내', href: '#' },
-        { text: '채용정보', href: '#' },
-        { text: '입찰공고', href: '#' },
-        { text: '고시공고', href: '#' }
+        { text: '페이지 이동', href: '/components/pagination' },
+        { text: '로그인', href: '/guide/login' },
+        { text: '신청서', href: '/guide/application' },
+        { text: '조회', href: '/guide/data-lookup' },
+        { text: '단계 이동', href: '/guide/multi-step' },
+        { text: '질문 모음', href: '/guide/faq' }
       ]
     },
-    { text: '기관소개', href: '#' }
+    { text: '설치', href: '/guide/getting-started' }
   ]
 </script>
 

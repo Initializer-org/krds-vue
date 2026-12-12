@@ -20,6 +20,12 @@ import Basic from './demos/radio/Basic.vue'
 
 [민원 신청서에서 본인확인 수단 선택과 입력 검증 연결하기](/guide/application)
 
+## Vue에서 서버가 보낸 코드로 항목을 미리 선택하려면? {#implementation}
+
+각 `KrdsRadio`의 `value`와 같은 타입으로 `v-model`을 초기화합니다. 문자열 코드와 숫자가 섞이면 일치하지 않으므로 데이터를 받을 때 형식을 맞추세요.
+
+[실습에서 확인하기 — 로그인 상태와 오류 처리](/guide/login)
+
 ## API
 
 ## KrdsRadio

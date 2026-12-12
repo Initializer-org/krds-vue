@@ -22,6 +22,10 @@
 
 최대 크기에서 [헤더](/components/header)의 메뉴가 잘리거나 하단 버튼이 본문을 가리지 않는지 확인합니다. 키보드로 기본 크기 복원도 가능해야 합니다.
 
+## Vue에서 현재 배율을 다른 화면과 공유하려면? {#implementation}
+
+`KrdsResizeScale` 타입의 값을 `v-model`과 연결해 공통 상태에 보관합니다. 다시 진입했을 때 같은 값을 전달하세요.
+
 ## API
 
 ## KrdsResize

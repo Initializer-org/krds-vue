@@ -20,7 +20,9 @@
       <template #utility>
         <ul class="utility-list">
           <li>
-            <a href="#" class="krds-btn small text" target="_blank" title="새 창 열기"> 메뉴명 <i class="svg-icon ico-go"></i> </a>
+            <a href="https://www.krds.go.kr/" class="krds-btn small text" target="_blank" title="새 창 열기">
+              KRDS <i class="svg-icon ico-go"></i>
+            </a>
           </li>
           <li>
             <div class="krds-drop-wrap">
@@ -28,8 +30,8 @@
               <div class="drop-menu">
                 <div class="drop-in">
                   <ul class="drop-list">
-                    <li><a href="#" class="item-link">메뉴명</a></li>
-                    <li><a href="#" class="item-link">메뉴명</a></li>
+                    <li><a href="/guide/multi-step" class="item-link">단계 이동</a></li>
+                    <li><a href="/guide/faq" class="item-link">질문 모음</a></li>
                   </ul>
                 </div>
               </div>
@@ -40,13 +42,13 @@
 
       <template #branding>
         <h2 class="logo">
-          <a href="#">
+          <a href="/">
             <span class="sr-only">KRDS - Korea Design System</span>
           </a>
         </h2>
         <div class="header-actions">
           <button type="button" class="btn-navi sch" title="통합검색 레이어">통합검색</button>
-          <a href="#" class="btn-navi login">로그인</a>
+          <a href="/guide/login" class="btn-navi login">로그인</a>
           <button type="button" class="btn-navi join">회원가입</button>
           <button type="button" class="btn-navi all" aria-controls="mobile-nav">전체메뉴</button>
         </div>
@@ -55,9 +57,9 @@
       <template #navigation>
         <KrdsMainMenu
           :items="[
-            { text: '1Depth', subItems: [{ text: '2Depth-menu', items: [{ text: '3Depth-menu', href: '#' }] }] },
-            { text: '1Depth', subItems: [{ text: '2Depth-menu', items: [{ text: '3Depth-menu', href: '#' }] }] },
-            { text: '링크(anchor)', href: '#' }
+            { text: '1Depth', subItems: [{ text: '2Depth-menu', items: [{ text: '로그인', href: '/guide/login' }] }] },
+            { text: '1Depth', subItems: [{ text: '2Depth-menu', items: [{ text: '신청서', href: '/guide/application' }] }] },
+            { text: '조회', href: '/guide/data-lookup' }
           ]"
         />
       </template>
@@ -87,17 +89,17 @@
                     <div class="lnb-submenu-lv2" id="lnbmenu-o4g3re9">
                       <button type="button" class="lnb-btn-tit">3Depth-title</button>
                       <ul>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
+                        <li><a href="/guide/getting-started" class="lnb-btn">설치</a></li>
+                        <li><a href="/guide/ai" class="lnb-btn">AI 문서</a></li>
+                        <li><a href="/components/input" class="lnb-btn">입력 필드</a></li>
+                        <li><a href="/components/select" class="lnb-btn">선택 상자</a></li>
+                        <li><a href="/components/date-input" class="lnb-btn">날짜 입력</a></li>
                       </ul>
                     </div>
                     <!-- //lnb-submenu-lv2 -->
                   </li>
-                  <li class="lnb-subitem"><a href="#" class="lnb-btn lnb-link">3Depth-link</a></li>
-                  <li class="lnb-subitem"><a href="./sample_sub_02.html" class="lnb-btn lnb-link">3Depth-link</a></li>
+                  <li class="lnb-subitem"><a href="/components/file-upload" class="lnb-btn lnb-link">첨부</a></li>
+                  <li class="lnb-subitem"><a href="/components/table" class="lnb-btn lnb-link">표</a></li>
                 </ul>
               </div>
               <!-- //lnb-submenu -->
@@ -121,15 +123,15 @@
                     <div class="lnb-submenu-lv2" id="lnbmenu-j6hmfzo">
                       <button type="button" class="lnb-btn-tit">3Depth-title</button>
                       <ul>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
+                        <li><a href="/components/structured-list" class="lnb-btn">목록</a></li>
+                        <li><a href="/components/tabs" class="lnb-btn">탭</a></li>
+                        <li><a href="/components/modal" class="lnb-btn">모달</a></li>
                       </ul>
                     </div>
                     <!-- //lnb-submenu-lv2 -->
                   </li>
-                  <li class="lnb-subitem"><a href="#" class="lnb-btn lnb-link">3Depth-link</a></li>
-                  <li class="lnb-subitem"><a href="#" class="lnb-btn lnb-link">3Depth-link</a></li>
+                  <li class="lnb-subitem"><a href="/components/pagination" class="lnb-btn lnb-link">페이지 이동</a></li>
+                  <li class="lnb-subitem"><a href="/guide/login" class="lnb-btn lnb-link">로그인</a></li>
                 </ul>
               </div>
               <!-- //lnb-submenu -->
@@ -153,15 +155,15 @@
                     <div class="lnb-submenu-lv2" id="lnbmenu-uk7pakf">
                       <button type="button" class="lnb-btn-tit">3Depth-title</button>
                       <ul>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
-                        <li><a href="#" class="lnb-btn">4Depth</a></li>
+                        <li><a href="/guide/application" class="lnb-btn">신청서</a></li>
+                        <li><a href="/guide/data-lookup" class="lnb-btn">조회</a></li>
+                        <li><a href="/guide/multi-step" class="lnb-btn">단계 이동</a></li>
                       </ul>
                     </div>
                     <!-- //lnb-submenu-lv2 -->
                   </li>
-                  <li class="lnb-subitem"><a href="#" class="lnb-btn lnb-link">3Depth-link</a></li>
-                  <li class="lnb-subitem"><a href="#" class="lnb-btn lnb-link">3Depth-link</a></li>
+                  <li class="lnb-subitem"><a href="/guide/faq" class="lnb-btn lnb-link">질문 모음</a></li>
+                  <li class="lnb-subitem"><a href="/guide/getting-started" class="lnb-btn lnb-link">설치</a></li>
                 </ul>
               </div>
               <!-- //lnb-submenu -->
@@ -179,13 +181,13 @@
                 <div class="drop-in">
                   <ul class="drop-list">
                     <li>
-                      <a href="#" class="item-link">서비스 소개<span class="sr-only"></span></a>
+                      <a href="/guide/ai" class="item-link">AI 문서</a>
                     </li>
                     <li>
-                      <a href="#" class="item-link">국내에서 외국발간자료 신청<span class="sr-only"></span></a>
+                      <a href="/components/input" class="item-link">입력 필드</a>
                     </li>
                     <li>
-                      <a href="#" class="item-link">해외에서 국내발간자료 신청<span class="sr-only"></span></a>
+                      <a href="/components/select" class="item-link">선택 상자</a>
                     </li>
                   </ul>
                 </div>
@@ -223,23 +225,23 @@
             <KrdsButton text size="medium">직원검색 <i class="svg-icon ico-angle right"></i></KrdsButton>
           </div>
           <div class="link-sns">
-            <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+            <a href="https://www.instagram.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
               <span class="sr-only">인스타그램</span>
               <i class="svg-icon ico-instagram"></i>
             </a>
-            <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+            <a href="https://www.youtube.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
               <span class="sr-only">유튜브</span>
               <i class="svg-icon ico-youtube"></i>
             </a>
-            <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+            <a href="https://x.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
               <span class="sr-only">X</span>
               <i class="svg-icon ico-sns-x"></i>
             </a>
-            <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+            <a href="https://www.facebook.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
               <span class="sr-only">페이스북</span>
               <i class="svg-icon ico-facebook"></i>
             </a>
-            <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+            <a href="https://blog.naver.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
               <span class="sr-only">블로그</span>
               <i class="svg-icon ico-blog"></i>
             </a>
@@ -250,9 +252,9 @@
       <template #bottom>
         <div class="f-btm-text">
           <div class="f-menu">
-            <a href="#" class="point">개인정보처리방침</a>
-            <a href="#">저작권 정책</a>
-            <a href="#">웹 접근성 품질인증 마크 획득</a>
+            <a href="/guide/getting-started" class="point">시작하기</a>
+            <a href="/guide/faq">자주 묻는 질문</a>
+            <a href="/guide/ai">AI 개발 지침</a>
           </div>
           <p class="f-copy">© 2023 National Health Insurance Service. All rights reserved.</p>
         </div>

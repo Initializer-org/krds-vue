@@ -18,6 +18,10 @@ import Basic from './demos/identifier/Basic.vue'
 
 운영 책임이 있는 기관의 정식 명칭을 씁니다. 문의 주소와 담당 부서는 [푸터](/components/footer)에 적어 누구에게 연락해야 하는지 알려 주세요.
 
+## Vue에서 기관명이 바뀌면 문구를 어떻게 갱신하나요? {#implementation}
+
+기본 슬롯에 `{{ agency }}`를 포함한 문장을 넣고 기관 설정에서 값을 가져옵니다. 이름을 불러오기 전에는 빈 기관명이 읽히지 않게 `v-if`를 사용하세요.
+
 ## API
 
 ## KrdsIdentifier

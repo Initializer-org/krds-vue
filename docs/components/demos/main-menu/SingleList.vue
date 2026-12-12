@@ -3,19 +3,19 @@
 
   const items: MainMenuItem[] = [
     {
-      text: '알림소식',
-      title: '알림소식',
+      text: '바로가기',
+      title: '바로가기',
       layout: 'between',
       items: [
-        { text: '공지사항', href: '#' },
-        { text: '보도자료', href: '#' },
-        { text: '행사안내', href: '#' },
-        { text: '채용정보', href: '#' },
-        { text: '입찰공고', href: '#' },
-        { text: '고시공고', href: '#' }
+        { text: '로그인', href: '/guide/login' },
+        { text: '신청서', href: '/guide/application' },
+        { text: '조회', href: '/guide/data-lookup' },
+        { text: '단계 이동', href: '/guide/multi-step' },
+        { text: '질문 모음', href: '/guide/faq' },
+        { text: '설치', href: '/guide/getting-started' }
       ]
     },
-    { text: '기관소개', href: '#' }
+    { text: 'AI 문서', href: '/guide/ai' }
   ]
 </script>
 

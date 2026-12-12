@@ -82,7 +82,8 @@ export default /* @__PURE__ */ defineComponent({
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
   slots: Object as SlotsType<{
-    action?: () => VNode[] // Named slot without props
+    /** 목차에서 바로 실행할 주요 작업 버튼 */
+    action?: () => VNode[]
   }>,
   setup(props, { emit, slots }) {
     const activeItem = ref<string>('')

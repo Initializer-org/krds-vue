@@ -4,48 +4,48 @@
 
   const items: MainMenuItem[] = [
     {
-      text: '정보서비스',
+      text: '시작하기',
       subItems: [
-        { text: '민원신청', href: '#' },
-        { text: '생활지원', href: '#', selected: true },
+        { text: '로그인', href: '/guide/login' },
+        { text: '신청서', href: '/guide/application', selected: true },
         {
-          text: '고용정보',
+          text: '연관 예제',
           items: [
-            { text: '채용 공고', href: '#' },
+            { text: '조회', href: '/guide/data-lookup' },
             {
-              text: '직업 훈련',
-              href: '#',
-              panelTitle: '직업 훈련',
+              text: '단계 이동',
+              href: '/guide/multi-step',
+              panelTitle: '단계 이동',
               items: [
-                { text: '국비 지원 과정', href: '#' },
-                { text: '재직자 과정', href: '#' },
-                { text: '온라인 과정', href: '#' }
+                { text: '질문 모음', href: '/guide/faq' },
+                { text: '설치', href: '/guide/getting-started' },
+                { text: 'AI 문서', href: '/guide/ai' }
               ]
             },
-            { text: '고용 통계', href: '#' }
+            { text: '입력 필드', href: '/components/input' }
           ]
         }
       ]
     },
     {
-      text: '정책정보',
+      text: '컴포넌트',
       subItems: [
-        { text: '정책자료', href: '#' },
-        { text: '통계정보', href: '#' }
+        { text: '선택 상자', href: '/components/select' },
+        { text: '날짜 입력', href: '/components/date-input' }
       ]
     },
     {
-      text: '알림소식',
+      text: '파일과 표',
       subItems: [
-        { text: '공지사항', href: '#' },
-        { text: '보도자료', href: '#' }
+        { text: '첨부', href: '/components/file-upload' },
+        { text: '표', href: '/components/table' }
       ]
     },
     {
-      text: '기관소개',
+      text: '목록과 탭',
       subItems: [
-        { text: '인사말', href: '#' },
-        { text: '조직도', href: '#' }
+        { text: '목록', href: '/components/structured-list' },
+        { text: '탭', href: '/components/tabs' }
       ]
     }
   ]
@@ -61,11 +61,11 @@
     <KrdsMainMenu v-model:open="isOpen" variant="mobile" :items="items">
       <template #header>
         <div class="gnb-login">
-          <button type="button" class="krds-btn large text">로그인을 해주세요</button>
+          <a href="/guide/login" class="krds-btn large text">로그인 실습</a>
         </div>
       </template>
       <template #bottom>
-        <a href="#" class="krds-btn small text">개인정보처리방침</a>
+        <a href="/guide/faq" class="krds-btn small text">자주 묻는 질문</a>
       </template>
     </KrdsMainMenu>
   </div>

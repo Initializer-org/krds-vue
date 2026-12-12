@@ -1,0 +1,30 @@
+---
+title: 데이터 조회와 재시도
+description: 'KRDS Vue 실습 예제입니다. 검색 결과가 없을 때와 요청이 실패했을 때를 어떻게 구분하나요? 실행 가능한 코드로 확인하세요.'
+---
+
+<script setup>
+import DataLookup from '../components/demos/DataLookup.vue'
+</script>
+
+# 데이터 조회와 재시도
+
+`ref`로 조회 상태와 결과 배열을 따로 관리합니다. `v-if`로 조회 중일 때만 `KrdsSpinner`를 표시하고 성공한 경우에만 배열 길이를 확인합니다.
+
+## 검색 결과가 없을 때와 요청이 실패했을 때를 어떻게 구분하나요?
+
+여기서는 로컬 예제 데이터 세 건을 조회합니다. `findServices`의 지연은 네트워크 대기를 재현합니다.
+
+1. `발급`을 조회하면 ‘등본 발급’과 ‘여권 재발급’ 두 건이 나옵니다.
+2. **오류 재현**을 누르면 기존 목록이 사라집니다. 검색어가 유지된 상태에서 **다시 조회**를 눌러 결과를 복원하세요.
+3. `주차`를 조회하면 ‘검색 결과가 없습니다’가 표시됩니다.
+
+<div class="demo vp-raw"><DataLookup /></div>
+
+## Vue 예제 코드
+
+<<< ../components/demos/DataLookup.vue
+
+## 실제 API에 연결할 때도 재시도할 수 있나요?
+
+`findServices`를 실제 조회 함수로 교체하고 응답 실패 시 오류를 던지면 같은 동작을 사용합니다. 요청 중에는 [스피너](/components/spinner)를 표시합니다. 결과가 많으면 [표](/components/table)로 보여 주고 검색어가 달라질 때 [페이지 번호](/components/pagination)를 초기화하세요.

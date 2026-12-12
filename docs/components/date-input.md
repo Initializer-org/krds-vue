@@ -66,6 +66,10 @@ import TeleportDemo from './demos/date-input/Teleport.vue'
 
 두 값이 유효한 날짜인지 먼저 확인한 뒤 순서를 비교하세요. 역순이면 입력한 값을 남겨 두고 [입력 필드](/components/input) 아래에 ‘종료일을 시작일 이후로 선택하세요’라고 안내합니다.
 
+## Vue에서 하루와 기간 선택을 어떻게 구분하나요? {#implementation}
+
+`v-model`에 들어온 값을 확인하세요. 단일 날짜는 `YYYY.MM.DD`이고 기간은 두 날짜 사이에 물결표가 들어갑니다. 직접 입력한 값도 같은 형식인지 검증하세요.
+
 ## API
 
 ## KrdsDateInput

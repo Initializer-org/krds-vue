@@ -52,6 +52,12 @@ import IconOnly from './demos/button/IconOnly.vue'
 
 [민원 신청서에서 본인확인 수단 선택과 입력 검증 연결하기](/guide/application)
 
+## Vue에서 저장 요청을 두 번 보내지 않으려면? {#implementation}
+
+`:disabled="saving"`으로 버튼을 잠그고 `@submit.prevent` 처리 함수에서도 `saving`을 확인합니다. 요청이 끝나면 `finally`에서 잠금을 해제합니다.
+
+[실습에서 확인하기 — 로그인 상태와 오류 처리](/guide/login)
+
 ## API
 
 ## KrdsButton

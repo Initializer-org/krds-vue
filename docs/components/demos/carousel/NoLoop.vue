@@ -9,7 +9,7 @@
         <div class="text">
           <p class="tit">타이틀 영역 {{ index }}</p>
           <p class="txt">컨텐츠 영역 컨텐츠 영역 {{ index }}</p>
-          <a href="#" class="krds-btn primary">버튼 영역</a>
+          <a href="/guide/application" class="krds-btn primary">신청서 예제</a>
         </div>
         <div class="im">
           <svg width="243" height="178" viewBox="0 0 243 178" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="예시">

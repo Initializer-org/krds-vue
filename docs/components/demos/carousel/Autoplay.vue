@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <KrdsCarousel variant="banner" aria-label="자동 재생 캐러셀 예제" autoplay :autoplay-delay="3000" more-href="#">
+  <KrdsCarousel variant="banner" aria-label="자동 재생 캐러셀 예제" autoplay :autoplay-delay="3000" more-href="/components/">
     <div v-for="index in 3" :key="index" class="in">
       <div class="text">
         <p class="cate">서브타이틀 {{ index }}</p>

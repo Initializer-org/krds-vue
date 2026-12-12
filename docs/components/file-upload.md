@@ -70,6 +70,10 @@ import ReadOnly from './demos/file-upload/ReadOnly.vue'
 
 파일 선택과 서버 저장은 별도 단계입니다. 전송 중에는 [스피너](/components/spinner)를 표시하고 서버가 저장을 확인한 파일만 완료로 표시하세요. 실패한 파일은 다시 선택하거나 재시도할 수 있게 합니다.
 
+## Vue에서 선택한 파일을 서버에 전송하려면? {#implementation}
+
+`@file-added`에서 받은 `FileInfo`의 `file`을 `FormData`에 추가해 전송합니다. `v-model` 목록에서 같은 ID의 항목만 찾아 요청 결과에 따라 `status`를 `completed` 또는 `error`로 바꿉니다.
+
 ## API
 
 ## KrdsFileUpload

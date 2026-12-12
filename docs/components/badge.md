@@ -34,6 +34,10 @@ import NumberBadge from './demos/badge/NumberBadge.vue'
 
 색이 보이지 않아도 구분되도록 ‘접수’, ‘검토 중’, ‘반려’를 글자로 적으세요. [표](/components/table)에서는 상태 열에 배치하면 여러 건을 비교하기 쉽습니다.
 
+## Vue에서 처리 결과에 따라 배지 색을 바꾸려면? {#implementation}
+
+`:color`에 상태별 색상 값을 바인딩하고 기본 슬롯에는 사용자가 읽을 상태명을 출력합니다. 배경까지 채우려면 `type="bg-light"`를 사용합니다.
+
 ## API
 
 ## KrdsBadge

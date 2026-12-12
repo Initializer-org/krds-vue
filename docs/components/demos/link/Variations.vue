@@ -4,20 +4,20 @@
 
 <template>
   <div style="display: flex; flex-direction: column; gap: 20px">
-    <KrdsLink href="#!" size="medium" pure>
-      <span class="underline">가상클래스 상태 시 컬러 유지</span>
+    <KrdsLink href="/guide/getting-started" size="medium" pure>
+      <span class="underline">설치 방법</span>
     </KrdsLink>
 
-    <KrdsLink href="#!" size="large" basic target="_blank" title="새 창 열림">
-      <span class="underline">본문 텍스트 컬러 링크</span> <i class="svg-icon ico-go"></i>
+    <KrdsLink href="/guide/application" size="large" basic target="_blank" title="새 창 열림">
+      <span class="underline">민원 신청서 예제</span> <i class="svg-icon ico-go"></i>
     </KrdsLink>
 
-    <KrdsLink href="#!" size="large" basic>
-      <span class="underline hidden-underline">가상클래스 상태 시 밑줄</span>
+    <KrdsLink href="/guide/faq" size="large" basic>
+      <span class="underline hidden-underline">자주 묻는 질문</span>
     </KrdsLink>
 
-    <KrdsLink href="#!" size="large" basic>
-      <span>밑줄 없음</span>
+    <KrdsLink href="/guide/ai" size="large" basic>
+      <span>AI로 개발하기</span>
     </KrdsLink>
   </div>
 </template>

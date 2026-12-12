@@ -27,6 +27,10 @@ import External from './demos/language-switcher/External.vue'
 
 언어 선택 후 번역 리소스를 바꾸거나 대응하는 언어별 경로로 이동하는 처리는 앱에서 합니다. [헤더](/components/header)와 본문, 문서의 `lang` 값도 함께 갱신하세요.
 
+## Vue에서 선택한 언어로 앱 언어를 바꾸려면? {#implementation}
+
+`v-model`에 연결한 언어 코드를 `watch`로 관찰합니다. 번역 리소스를 불러온 뒤 같은 코드로 앱의 로케일과 문서 언어를 갱신합니다.
+
 ## API
 
 ## KrdsLanguageSwitcher

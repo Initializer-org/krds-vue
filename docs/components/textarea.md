@@ -18,6 +18,10 @@ import Basic from './demos/textarea/Basic.vue'
 
 작성한 내용은 유지하고 허용 길이와 초과한 글자 수를 알려 주세요. 이름처럼 한 줄이면 충분한 항목은 [입력 필드](/components/input)를 사용합니다.
 
+## Vue에서 글자 수를 숨기면서 길이를 제한하려면? {#implementation}
+
+`KrdsTextarea`에 `:show-count="false"`와 `:maxlength="500"`을 함께 지정합니다. 최대 길이는 입력 전에도 읽을 수 있게 안내하세요.
+
 ## API
 
 ## KrdsTextarea

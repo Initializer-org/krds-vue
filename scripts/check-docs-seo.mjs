@@ -30,6 +30,8 @@ assert(!/^Disallow:\s*\/frame\//m.test(robots), 'frame noindex를 읽을 수 있
 
 const titles = new Set()
 const descriptions = new Set()
+const aiIndex = read('llms.txt')
+const aiFull = read('llms-full.txt')
 const indexed = []
 for (const file of files) {
   const html = read(file)
@@ -56,6 +58,9 @@ for (const file of files) {
   const description = descriptionsOnPage[0].content
   assert(title && !titles.has(title), `${file}: 제목 누락 또는 중복`)
   assert(description && !descriptions.has(description), `${file}: 설명 누락 또는 중복`)
+  if (file.startsWith('guide/')) {
+    assert.equal(title.split('KRDS Vue').length, 2, `${file}: 가이드 제목에 프로젝트 이름을 한 번만 표시하세요`)
+  }
   titles.add(title)
   descriptions.add(description)
   assert(/<html[^>]+lang="ko-KR"/.test(html), `${file}: 문서 언어 누락`)
@@ -103,6 +108,15 @@ for (const file of files) {
     assert(!document.mainEntity && !graph.some(node => node['@type'] === 'TechArticle'), '플레이그라운드는 WebPage만 사용')
   }
   if (file.startsWith('components/') && file !== 'components/index.html') {
+    const implementation = html.match(/<h2 id="implementation"[^>]*>[^<]*\?.*?<\/h2><p>(.*?)<\/p>/s)?.[1]
+    assert(implementation?.includes('<code>'), `${file}: 구현 질문과 API를 설명하는 답변 누락`)
+    for (const [table] of html.matchAll(/<table\b[^>]*>.*?<\/table>/gs)) {
+      if (!table.includes('<th>설명</th>')) continue
+      for (const [index, match] of [...table.matchAll(/<tr><td>(.*?)<\/tr>/gs)].entries()) {
+        const description = match[1].split('</td>').at(-2) ?? ''
+        assert(/>[^<>]*[\p{L}\p{N}]/u.test(description), `${file}: API 표 ${index + 1}행 설명 누락`)
+      }
+    }
     const tip = html.match(/<h2 id="usage-tip"[^>]*>[^<]*\?.*?<\/h2><p>(.*?)<\/p>/s)?.[1] ?? ''
     assert(
       elements(tip, 'a').some(a => a.href?.startsWith('/components/') && new URL(a.href, siteUrl).pathname !== new URL(url).pathname),
@@ -118,6 +132,10 @@ for (const file of files) {
   }
   // 페이지 내부 링크의 목적지와 명시적인 앵커를 빌드 산출물에서 확인한다.
   for (const link of elements(html, 'a')) {
+    assert(!['#!', '#;', '#lnb-link'].includes(link.href), `${file}: 예제 링크 확인 필요 ${link.href}`)
+    if (link.href?.startsWith('https://www.krds.go.kr/html/site/component/')) {
+      assert(aiIndex.includes(link.href) && aiFull.includes(link.href), `${file}: AI 문서에 KRDS 원문 누락`)
+    }
     if (!link.href?.startsWith('/') || link.href.startsWith('//')) continue
     const target = new URL(link.href, siteUrl)
     const pathname = decodeURIComponent(target.pathname).slice(1)
@@ -137,8 +155,6 @@ assert(/id="doc-panel-api"/.test(button) && /<table\b/.test(button), 'API 표가
 const faq = read('guide/faq.html')
 assert((faq.match(/<h2\b/g) ?? []).length >= 6, 'FAQ 질문·답변이 정적 HTML에 없음')
 assert(!read('guide/getting-started.html').includes('아직 npm에 배포하지 않았습니다'), '배포 상태 안내가 오래됨')
-const aiIndex = read('llms.txt')
-const aiFull = read('llms-full.txt')
 for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL(url).pathname))) {
   assert(aiIndex.includes(`](${url})`), `llms.txt에 ${url} 누락`)
   assert(aiFull.includes(`원문: ${url}\n`), `llms-full.txt에 ${url} 원문 링크 누락`)
@@ -146,6 +162,14 @@ for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL
 assert(aiFull.includes(`${pkg.name}@${pkg.version}`), 'AI 문서 패키지 버전 불일치')
 assert(!/^<<< |<ComponentApi name=/m.test(aiFull), 'AI 문서 예제 또는 API 표가 펼쳐지지 않음')
 assert(aiFull.includes('| variant |'), 'AI 문서 API 표 누락')
+for (const [slug, text] of [
+  ['login', '로그인 실습 완료'],
+  ['data-lookup', '검색 결과가 없습니다'],
+  ['multi-step', '신청 실습이 끝났습니다']
+]) {
+  const article = aiFull.split(`원문: ${siteUrl}/guide/${slug}\n`)[1]?.split('\n\n---\n\n')[0]
+  assert(article?.includes(text), `${slug}: AI 문서에 실습 코드 누락`)
+}
 const application = aiFull.split(`원문: ${siteUrl}/guide/application\n`)[1]?.split('\n\n---\n\n')[0]
 assert(application?.includes('본인확인 수단을 선택하세요.'), 'AI 문서에 민원 신청 예제 코드 누락')
 assert(aiFull.includes(pkg.peerDependencies.vue), 'AI 문서 Vue 지원 범위 불일치')

@@ -27,6 +27,10 @@ import HintTypes from './demos/form-group/HintTypes.vue'
 
 ‘잘못된 값’보다 ‘연락처는 숫자 11자리로 입력하세요’처럼 고칠 방법을 적습니다. 오류를 해당 [입력 필드](/components/input)와 연결해 다시 찾기 쉽게 합니다.
 
+## Vue에서 반복 입력란의 레이블이 첫 칸만 가리키는 이유는 무엇인가요? {#implementation}
+
+`v-for`의 각 항목에 고유한 `id`를 생성합니다. 같은 항목 안의 `KrdsFormLabel`에는 그 값을 `:for`로, `KrdsInput`에는 `:id`로 전달합니다.
+
 ## API
 
 ## KrdsFormGroup

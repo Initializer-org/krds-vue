@@ -22,6 +22,10 @@
 
 고정 [헤더](/components/header)의 높이와 본문 시작 위치를 함께 확인하세요. 본문 제목으로 이동할 때는 `scroll-margin-top`에 필요한 여백을 지정합니다.
 
+## Vue에서 스크롤해도 헤더를 유지하려면? {#implementation}
+
+`KrdsLayout`에 `:enable-scroll-detection="false"`를 지정해 스크롤 방향 감지를 끕니다. 헤더 위치를 직접 제어하는 화면에서 사용하세요.
+
 ## API
 
 ## KrdsLayout

@@ -36,6 +36,10 @@ import Box from './demos/tooltip/Box.vue'
 
 툴팁에는 짧은 설명만 두세요. 링크나 버튼을 눌러야 한다면 사용자가 안쪽으로 초점을 옮길 수 있는 [상황별 도움말](/components/contextual-help)을 사용합니다.
 
+## Vue에서 아이콘 버튼으로 설명을 열려면? {#implementation}
+
+`KrdsTooltip`에 `type="icon"`과 `tooltip-content`를 지정합니다. 아이콘만 표시할 때는 슬롯에 `sr-only` 문구도 넣으세요.
+
 ## API
 
 ## KrdsTooltip

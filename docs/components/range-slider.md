@@ -40,6 +40,10 @@ import ValueEnd from './demos/range-slider/ValueEnd.vue'
 
 글자 크기나 밝기처럼 결과를 보며 조절할 때 유용합니다. 정확한 금액을 지정해야 한다면 [입력 필드](/components/input)를 함께 두고 양쪽 값을 동기화하세요.
 
+## Vue에서 숫자에 단위를 붙여 읽어 주려면? {#implementation}
+
+`:value-text`에 `v => v + '%'` 같은 함수를 전달합니다. `v-model`에는 숫자를 유지하고 설명에만 단위를 붙이세요.
+
 ## API
 
 ## KrdsRangeSlider

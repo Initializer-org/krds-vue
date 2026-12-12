@@ -5,17 +5,15 @@
 <template>
   <KrdsStructuredList>
     <template #cardTop>
-      <KrdsBadge type="bg-light" color="primary">뱃지</KrdsBadge>
+      <KrdsBadge type="bg-light" color="primary">실습</KrdsBadge>
     </template>
     <template #cardBody>
-      <a href="#" class="c-text">
-        <p class="c-tit"><span class="span">타이틀 영역</span></p>
-        <p class="c-txt">
-          간단한 설명이 들어가는 영역입니다. 최대 3줄까지 작성합니다. 간단한 설명이 들어가는 영역입니다. 간단한 설명이 들어가는 영역입니다.
-        </p>
+      <a href="/guide/application" class="c-text">
+        <p class="c-tit"><span class="span">민원 신청서 예제</span></p>
+        <p class="c-txt">본인확인 수단을 고르고 신청 내용을 검토하는 과정을 실습합니다.</p>
         <p class="c-date">
-          <strong class="key">신청 기간</strong>
-          <span class="value">2023.00.00-2024.00.00</span>
+          <strong class="key">실습 환경</strong>
+          <span class="value">웹 브라우저</span>
         </p>
       </a>
       <div class="c-btn">
@@ -23,8 +21,8 @@
       </div>
     </template>
     <template #cardBtm>
-      <span class="tag">태그</span>
-      <span class="tag">태그</span>
+      <span class="tag">신청서</span>
+      <span class="tag">입력 검증</span>
     </template>
     <template #cardBtn>
       <KrdsButton variant="tertiary" size="medium" class="text"> <KrdsIcon name="ico-share" /> 공유하기 </KrdsButton>

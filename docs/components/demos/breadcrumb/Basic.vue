@@ -1,11 +1,7 @@
 <script setup lang="ts">
   import { KrdsBreadcrumb, type BreadcrumbItem } from '@krds.ui/vue'
 
-  const items: BreadcrumbItem[] = [
-    { text: '홈', href: '#', onClick: e => e.preventDefault() },
-    { text: '서비스 신청', href: '#', onClick: e => e.preventDefault() },
-    { text: '서비스 신청2' }
-  ]
+  const items: BreadcrumbItem[] = [{ text: '홈', href: '/' }, { text: '컴포넌트', href: '/components/' }, { text: '브레드크럼' }]
 </script>
 
 <template>
