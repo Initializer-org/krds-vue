@@ -112,12 +112,9 @@ for (const file of files) {
     assert(implementation?.includes('<code>'), `${file}: 구현 질문과 API를 설명하는 답변 누락`)
     for (const [table] of html.matchAll(/<table\b[^>]*>.*?<\/table>/gs)) {
       if (!table.includes('<th>설명</th>')) continue
-      for (const [, row] of table.matchAll(/<tr><td>(.*?)<\/tr>/gs)) {
-        const cells = row
-          .split('</td>')
-          .slice(0, -1)
-          .map(cell => decode(cell.replace(/<[^>]*>/g, '')).trim())
-        assert(cells.at(-1) && cells.at(-1) !== '-', `${file}: ${cells[0]} 설명 누락`)
+      for (const [index, match] of [...table.matchAll(/<tr><td>(.*?)<\/tr>/gs)].entries()) {
+        const description = match[1].split('</td>').at(-2) ?? ''
+        assert(/>[^<>]*[\p{L}\p{N}]/u.test(description), `${file}: API 표 ${index + 1}행 설명 누락`)
       }
     }
     const tip = html.match(/<h2 id="usage-tip"[^>]*>[^<]*\?.*?<\/h2><p>(.*?)<\/p>/s)?.[1] ?? ''
