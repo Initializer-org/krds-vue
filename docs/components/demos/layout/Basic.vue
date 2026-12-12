@@ -26,7 +26,7 @@
           </li>
           <li>
             <div class="krds-drop-wrap">
-              <button type="button" class="krds-btn small text drop-btn">메뉴명 <i class="svg-icon ico-toggle"></i></button>
+              <button type="button" class="krds-btn small text drop-btn">이용 안내 <i class="svg-icon ico-toggle"></i></button>
               <div class="drop-menu">
                 <div class="drop-in">
                   <ul class="drop-list">
@@ -57,8 +57,8 @@
       <template #navigation>
         <KrdsMainMenu
           :items="[
-            { text: '1Depth', subItems: [{ text: '2Depth-menu', items: [{ text: '로그인', href: '/guide/login' }] }] },
-            { text: '1Depth', subItems: [{ text: '2Depth-menu', items: [{ text: '신청서', href: '/guide/application' }] }] },
+            { text: '회원 서비스', subItems: [{ text: '본인 인증', items: [{ text: '로그인', href: '/guide/login' }] }] },
+            { text: '민원 서비스', subItems: [{ text: '신청 준비', items: [{ text: '신청서', href: '/guide/application' }] }] },
             { text: '조회', href: '/guide/data-lookup' }
           ]"
         />
@@ -67,11 +67,11 @@
     <div id="container">
       <div class="inner in-between">
         <nav class="krds-side-navigation">
-          <h2 class="lnb-tit">1Depth-title</h2>
+          <h2 class="lnb-tit">민원 서비스 안내</h2>
           <!-- lnb-list -->
           <ul class="lnb-list">
             <li class="lnb-item">
-              <button type="button" class="lnb-btn lnb-toggle" aria-controls="lnbmenu-e7xeix1" aria-expanded="false">2Depth-menu</button>
+              <button type="button" class="lnb-btn lnb-toggle" aria-controls="lnbmenu-e7xeix1" aria-expanded="false">개발 시작</button>
               <!-- lnb-submenu -->
               <div class="lnb-submenu">
                 <ul id="lnbmenu-e7xeix1">
@@ -83,11 +83,11 @@
                       aria-expanded="false"
                       aria-haspopup="true"
                     >
-                      3Depth-menu
+                      설치와 입력 요소
                     </button>
                     <!-- lnb-submenu-lv2 -->
                     <div class="lnb-submenu-lv2" id="lnbmenu-o4g3re9">
-                      <button type="button" class="lnb-btn-tit">3Depth-title</button>
+                      <button type="button" class="lnb-btn-tit">설치와 입력 요소 바로가기</button>
                       <ul>
                         <li><a href="/guide/getting-started" class="lnb-btn">설치</a></li>
                         <li><a href="/guide/ai" class="lnb-btn">AI 문서</a></li>
@@ -105,7 +105,7 @@
               <!-- //lnb-submenu -->
             </li>
             <li class="lnb-item">
-              <button type="button" class="lnb-btn lnb-toggle" aria-controls="lnbmenu-jxx21y4" aria-expanded="false">2Depth-menu</button>
+              <button type="button" class="lnb-btn lnb-toggle" aria-controls="lnbmenu-jxx21y4" aria-expanded="false">화면 구성</button>
               <!-- lnb-submenu -->
               <div class="lnb-submenu">
                 <ul id="lnbmenu-jxx21y4">
@@ -117,11 +117,11 @@
                       aria-expanded="false"
                       aria-haspopup="true"
                     >
-                      3Depth-menu
+                      데이터와 화면 전환
                     </button>
                     <!-- lnb-submenu-lv2 -->
                     <div class="lnb-submenu-lv2" id="lnbmenu-j6hmfzo">
-                      <button type="button" class="lnb-btn-tit">3Depth-title</button>
+                      <button type="button" class="lnb-btn-tit">데이터와 화면 전환 바로가기</button>
                       <ul>
                         <li><a href="/components/structured-list" class="lnb-btn">목록</a></li>
                         <li><a href="/components/tabs" class="lnb-btn">탭</a></li>
@@ -137,7 +137,7 @@
               <!-- //lnb-submenu -->
             </li>
             <li class="lnb-item">
-              <button type="button" class="lnb-btn lnb-toggle" aria-controls="lnbmenu-7fsvaio" aria-expanded="false">2Depth-menu</button>
+              <button type="button" class="lnb-btn lnb-toggle" aria-controls="lnbmenu-7fsvaio" aria-expanded="false">민원 실습</button>
               <!-- lnb-submenu -->
               <div class="lnb-submenu">
                 <ul id="lnbmenu-7fsvaio">
@@ -149,11 +149,11 @@
                       aria-expanded="false"
                       aria-haspopup="true"
                     >
-                      3Depth-menu
+                      신청과 조회
                     </button>
                     <!-- lnb-submenu-lv2 -->
                     <div class="lnb-submenu-lv2" id="lnbmenu-uk7pakf">
-                      <button type="button" class="lnb-btn-tit">3Depth-title</button>
+                      <button type="button" class="lnb-btn-tit">신청과 조회 바로가기</button>
                       <ul>
                         <li><a href="/guide/application" class="lnb-btn">신청서</a></li>
                         <li><a href="/guide/data-lookup" class="lnb-btn">조회</a></li>

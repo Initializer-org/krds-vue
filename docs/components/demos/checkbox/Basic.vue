@@ -24,12 +24,12 @@
     <div>
       <KrdsCheckArea column>
         <KrdsCheckbox v-model="description1">
-          체크박스
-          <template #description>부가적인 설명이 들어갑니다.</template>
+          문자 알림
+          <template #description>처리 결과를 휴대전화로 받습니다.</template>
         </KrdsCheckbox>
         <KrdsCheckbox v-model="description2">
-          체크박스
-          <template #description>부가적인 설명이 들어갑니다.</template>
+          이메일 알림
+          <template #description>신청 내역을 등록한 이메일로 받습니다.</template>
         </KrdsCheckbox>
       </KrdsCheckArea>
     </div>

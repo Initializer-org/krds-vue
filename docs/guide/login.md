@@ -17,7 +17,8 @@ import Login from '../components/demos/Login.vue'
 
 1. 빈 칸으로 **로그인 실습**을 눌러 필수 입력 안내를 확인하세요.
 2. `guest`를 입력해 오류를 확인하고, 이어서 `demo`를 입력하세요.
-3. 버튼을 누르거나 Enter를 누르면 잠시 입력이 잠기고 완료 문구가 표시됩니다.
+3. 버튼을 누르거나 Enter를 누르면 요청이 끝날 때까지 입력과 [인증 수단 선택](/components/radio)이 잠깁니다.
+4. 완료 후 **간편인증**으로 바꾸면 이전 결과가 지워집니다. 다시 제출하면 새 인증 수단이 완료 문구에 표시됩니다.
 
 <div class="demo vp-raw"><Login /></div>
 

@@ -74,5 +74,11 @@
         </tbody>
       </table>
     </template>
+    <template v-if="api.types">
+      <h3>관련 타입</h3>
+      <div class="language-ts">
+        <pre tabindex="0"><code>{{ api.types }}</code></pre>
+      </div>
+    </template>
   </template>
 </template>

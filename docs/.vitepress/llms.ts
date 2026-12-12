@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { componentGroups, krdsGuides } from './component-groups.ts'
 import { pageDescription } from './pages.ts'
@@ -29,7 +29,6 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
     string,
     ComponentApi
   >
-  const aliases = typeAliases(resolve(root, 'src'))
 
   const link = (file: string) => `${siteUrl}/${file.replace(/\.md$/, '')}`
   const guides = [
@@ -92,7 +91,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
   const full = [
     overview.join('\n'),
     ...[...guides.map(([, file]) => file), ...files].map(
-      file => `원문: ${link(file)}\n${sourcesFor(file)}\n${toPlain(resolve(srcDir, file), meta, aliases)}`
+      file => `원문: ${link(file)}\n${sourcesFor(file)}\n${toPlain(resolve(srcDir, file), meta)}`
     )
   ]
 
@@ -103,23 +102,8 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
 
 const cell = (text = '') => text.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ') || '-'
 
-/** 문자열 값으로만 된 타입 별칭 (예: type Size = 'small' | 'medium'). API 표에 별칭 이름만 있으면 값을 알 수 없어 함께 적는다 */
-const typeAliases = (srcRoot: string) => {
-  const aliases: Record<string, string> = {}
-  for (const entry of readdirSync(srcRoot, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.ts')) continue
-    const source = readFileSync(resolve(entry.parentPath, entry.name), 'utf-8')
-    for (const [, name, value] of source.matchAll(/^(?:export )?type (\w+) = ('[^'\n]*'(?:\s*\|\s*'[^'\n]*')*)$/gm)) {
-      aliases[name] = value
-    }
-  }
-  return aliases
-}
-const withAliases = (type: string, aliases: Record<string, string>) =>
-  type.replace(/\b[A-Z]\w*\b/g, name => (aliases[name] ? `${name} (${aliases[name]})` : name))
-
 /** <ComponentApi name="X" />를 Props·Events·Slots 표로 */
-const apiTables = ({ props, events, slots }: ComponentApi, aliases: Record<string, string>) =>
+const apiTables = ({ props, events, slots, types }: ComponentApi) =>
   [
     '### Props',
     '',
@@ -127,10 +111,7 @@ const apiTables = ({ props, events, slots }: ComponentApi, aliases: Record<strin
       ? [
           '| 이름 | 타입 | 기본값 | 설명 |',
           '| --- | --- | --- | --- |',
-          ...props.map(
-            p =>
-              `| ${p.name}${p.required ? ' (필수)' : ''} | ${cell(withAliases(p.type, aliases))} | ${cell(p.default)} | ${cell(p.description)} |`
-          )
+          ...props.map(p => `| ${p.name}${p.required ? ' (필수)' : ''} | ${cell(p.type)} | ${cell(p.default)} | ${cell(p.description)} |`)
         ]
       : ['없음']),
     ...(events.length
@@ -145,11 +126,12 @@ const apiTables = ({ props, events, slots }: ComponentApi, aliases: Record<strin
       : []),
     ...(slots.length
       ? ['', '### Slots', '', '| 이름 | 설명 |', '| --- | --- |', ...slots.map(s => `| ${s.name} | ${cell(s.description)} |`)]
-      : [])
+      : []),
+    ...(types ? ['', '### 관련 타입', '', '```ts', types, '```'] : [])
   ].join('\n')
 
 /** 문서 마크다운을 AI가 읽을 평문 마크다운으로: 스크립트·예제 띄우기 태그를 빼고, 예제 파일과 API 표를 펼친다 */
-const toPlain = (file: string, meta: Record<string, ComponentApi>, aliases: Record<string, string>) => {
+const toPlain = (file: string, meta: Record<string, ComponentApi>) => {
   let inFence = false
   const lines = readFileSync(file, 'utf-8')
     .replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -162,7 +144,7 @@ const toPlain = (file: string, meta: Record<string, ComponentApi>, aliases: Reco
       const snippet = line.match(/^<<< (\.{1,2}\/\S+\.vue)$/)
       if (snippet) return ['```vue', readFileSync(resolve(dirname(file), snippet[1]), 'utf-8').trimEnd(), '```']
       const api = line.match(/^<ComponentApi name="(\w+)" \/>$/)
-      if (api) return [meta[api[1]] ? apiTables(meta[api[1]], aliases) : '']
+      if (api) return [meta[api[1]] ? apiTables(meta[api[1]]) : '']
       // 예제를 화면에 띄우는 태그(<div class="demo …">, <DemoFrame />, 그 밖의 문서 전용 컴포넌트)와 ::: 컨테이너 표시는 뺀다
       if (/^\s*<(div class="demo|DemoFrame|[A-Z]\w*[\s/>])/.test(line) || line.startsWith(':::')) return []
       return [line]

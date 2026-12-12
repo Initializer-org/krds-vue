@@ -70,7 +70,15 @@
 
 /* KRDS 모바일 표 래퍼는 폭을 100vw 기준으로 잡아 예제 상자 여백만큼 화면 밖으로 넘친다. 상자 안에서 가로 스크롤되도록 제한 */
 .demo .krds-table-wrap {
+  position: relative;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+}
+
+.demo .krds-check-area {
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 /* 검색창은 바깥 상자(.search-bar:focus-within)로 포커스를 표시하므로 KRDS 포커스 링이 상자 테두리를 덮지 않게 한다 */

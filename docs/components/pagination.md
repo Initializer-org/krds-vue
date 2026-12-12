@@ -22,7 +22,7 @@ import Basic from './demos/pagination/Basic.vue'
 
 `v-model`에 연결한 페이지 번호를 `watch`로 관찰합니다. 첫 조회도 여기서 실행한다면 `immediate: true`를 사용하고 마운트 시 중복 호출을 피하세요.
 
-[실습에서 확인하기 — 데이터 조회와 재시도](/guide/data-lookup)
+[실습에서 확인하기 — 페이지 이동과 재조회 시 초기화](/guide/data-lookup)
 
 ## API
 

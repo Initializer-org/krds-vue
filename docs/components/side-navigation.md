@@ -10,17 +10,17 @@ import Multiple from './demos/side-navigation/Multiple.vue'
 
 ## 기본
 
-`v-model`로 메뉴 아이템 배열을 전달합니다. 2Depth의 `subItems`는 펼침 목록으로, 3Depth의 `subItems`는 4Depth 팝업으로 렌더링되며 `expanded`로 초기 펼침 상태를 지정합니다.
+`v-model`로 메뉴 배열을 전달하고 `expanded`로 처음에 열어 둘 항목을 지정합니다. 예제에서 2단계 ‘민원 신청’을 펼치면 하위 목록이 나타납니다. 그 안의 3단계 ‘온라인 민원’을 누르면 `subItems`에 담긴 로그인, 신청서, 조회 링크가 팝업으로 열립니다.
 
-4Depth 팝업을 열면 팝업 제목으로 초점이 옮겨 가고, 제목을 눌러 닫으면 팝업을 연 버튼으로 초점이 돌아옵니다. Tab으로 팝업을 벗어나거나 팝업 밖을 누르면 팝업이 닫히고, 초점은 옮겨 간 곳에 그대로 둡니다.
+4단계 팝업을 열면 팝업 제목으로 초점이 옮겨 가고, 제목을 눌러 닫으면 팝업을 연 버튼으로 초점이 돌아옵니다. Tab으로 팝업을 벗어나거나 팝업 밖을 누르면 팝업이 닫히고, 초점은 옮겨 간 곳에 그대로 둡니다.
 
 <div class="demo vp-raw"><Basic /></div>
 
 <<< ./demos/side-navigation/Basic.vue
 
-## 2Depth 링크
+## 하위 메뉴가 없는 링크 {#_2depth-링크}
 
-`subItems`가 없는 2Depth 항목은 링크로 렌더링되고, `onClick`으로 클릭 동작을 지정할 수 있습니다.
+`subItems`가 없는 2단계 항목은 링크로 렌더링되고, `onClick`으로 클릭 동작을 지정할 수 있습니다.
 
 <div class="demo vp-raw"><TwoDepthLink /></div>
 

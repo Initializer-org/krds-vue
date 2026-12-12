@@ -34,13 +34,13 @@
             {
               text: '입력 필드',
               href: '/components/input',
-              description: '메뉴명과 메뉴에 관한 간략한 설명이 표시되는 스타일입니다.',
+              description: '신청인 이름 등 한 줄 텍스트를 입력합니다.',
               external: true
             },
             {
               text: '선택 상자',
               href: '/components/select',
-              description: '메뉴명과 메뉴에 관한 간략한 설명이 표시되는 스타일입니다.',
+              description: '여러 수령 방법 중 하나를 고릅니다.',
               selected: true
             }
           ]
@@ -93,7 +93,7 @@
   <KrdsMainMenu :items="items" :backdrop="false">
     <template #banner>
       <span class="krds-badge bg-secondary">신규 서비스</span>
-      <button type="button" class="krds-btn medium text">메뉴명 <i class="svg-icon ico-angle right"></i></button>
+      <button type="button" class="krds-btn medium text">민원 서비스 <i class="svg-icon ico-angle right"></i></button>
     </template>
   </KrdsMainMenu>
 </template>

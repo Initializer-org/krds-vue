@@ -4,13 +4,13 @@
 
   const createItems = (): SideNavItem[] => [
     {
-      text: '2Depth-menu',
+      text: '민원 신청',
       expanded: true,
       subItems: [
         {
-          text: '3Depth-menu',
+          text: '온라인 민원',
           expanded: false,
-          popupTitle: '3Depth-title',
+          popupTitle: '온라인 민원 바로가기',
           subItems: [
             { text: '로그인', href: '/guide/login' },
             { text: '신청서', href: '/guide/application' },
@@ -22,13 +22,13 @@
       ]
     },
     {
-      text: '2Depth-menu',
+      text: '개발 가이드',
       expanded: false,
       subItems: [
         {
-          text: '3Depth-menu',
+          text: '기본 설정과 입력',
           expanded: false,
-          popupTitle: '3Depth-title',
+          popupTitle: '기본 설정과 입력 바로가기',
           subItems: [
             { text: '설치', href: '/guide/getting-started' },
             { text: 'AI 문서', href: '/guide/ai' },
@@ -40,13 +40,13 @@
       ]
     },
     {
-      text: '2Depth-menu',
+      text: '화면 구성',
       expanded: false,
       subItems: [
         {
-          text: '3Depth-menu',
+          text: '파일과 데이터',
           expanded: false,
-          popupTitle: '3Depth-title',
+          popupTitle: '파일과 데이터 바로가기',
           subItems: [
             { text: '첨부', href: '/components/file-upload' },
             { text: '표', href: '/components/table' },
@@ -65,7 +65,7 @@
 
 <template>
   <div style="display: flex; gap: 2rem">
-    <KrdsSideNavigation v-model="first" title="1Depth-title" aria-label="첫 번째 사이드 메뉴" style="flex: 1" />
-    <KrdsSideNavigation v-model="second" title="1Depth-title" aria-label="두 번째 사이드 메뉴" style="flex: 1" />
+    <KrdsSideNavigation v-model="first" title="민원 서비스 안내" aria-label="첫 번째 사이드 메뉴" style="flex: 1" />
+    <KrdsSideNavigation v-model="second" title="민원 서비스 안내" aria-label="두 번째 사이드 메뉴" style="flex: 1" />
   </div>
 </template>
