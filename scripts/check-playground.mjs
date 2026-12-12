@@ -62,10 +62,44 @@ try {
     if (width >= 1024) assert.ok(layout.menuRight <= layout.contentLeft, `${width}px: LNB가 본문을 침범함`)
     else assert.equal(layout.menuDisplay, 'none')
     assert.ok(layout.pageWidth <= width, `${width}px: 페이지 가로 넘침`)
+    const tableFits = await page
+      .locator('.pg-table')
+      .evaluate(
+        wrapper =>
+          wrapper.querySelector('table').clientWidth <= wrapper.clientWidth &&
+          [...wrapper.querySelectorAll('tbody td')].every(cell => cell.scrollWidth <= cell.clientWidth)
+      )
+    assert.ok(tableFits, `${width}px: 민원 내역 표 또는 셀 가로 넘침`)
+    const cards = await page.locator('.pg-services .structured-item').evaluateAll(items =>
+      items.map(item => {
+        const box = item.getBoundingClientRect()
+        const text = item.querySelector('.c-text')
+        const lines = item.querySelectorAll('.c-tit .span, .c-txt')
+        const readable =
+          lines.length === 2 &&
+          text.clientWidth > box.width / 2 &&
+          [...lines].every(line => line.scrollHeight <= line.clientHeight + 1 && line.scrollWidth <= line.clientWidth + 1)
+        return { top: box.top, readable }
+      })
+    )
+    assert.equal(cards.length, 2)
+    assert.ok(
+      cards.every(card => card.readable),
+      `${width}px: 서비스 카드 글자가 잘림`
+    )
+    assert.equal(cards[0].top === cards[1].top, width >= 768, `${width}px: 서비스 카드 열 수 오류`)
+    assert.ok(
+      await page.locator('.pg-footer-logo').evaluate(el => el.clientWidth > 50 && el.scrollWidth <= el.clientWidth),
+      `${width}px: 푸터 로고 잘림`
+    )
   }
+  const button = name => page.getByRole('button', { name, exact: true })
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await button('본문 처음으로').click()
+  await page.waitForFunction(() => window.scrollY === 0 && document.activeElement?.id === 'container')
   await page.setViewportSize({ width: 1200, height: 900 })
 
-  const button = name => page.getByRole('button', { name, exact: true })
   const header = page.getByRole('banner')
   const link = (area, name) => area.getByRole('link', { name, exact: true })
   const npmUrl = 'https://www.npmjs.com/package/@krds.ui/vue'
@@ -182,6 +216,11 @@ try {
   await button('전체메뉴').click()
   assert.equal(await link(header, 'npm 패키지').getAttribute('href'), npmUrl)
   assert.equal(await link(header, '설치와 사용법').getAttribute('href'), '/guide/getting-started')
+  const masthead = header.getByRole('link', { name: /공식 배너/ })
+  await masthead.waitFor({ state: 'hidden' })
+  await link(header, '아이덴티티').click()
+  await masthead.waitFor({ state: 'visible' })
+  assert.equal(await masthead.getAttribute('href'), '/components/masthead')
   await checkAccessibility('모바일 전체메뉴')
   await button('전체메뉴 닫기').click()
   await page.waitForFunction(() => document.querySelector('[aria-controls="mobile-nav"]').getAttribute('aria-expanded') === 'false')

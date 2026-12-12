@@ -57,7 +57,9 @@
     </div>
     <div class="pg-row" role="status">
       <p>현재 단계: {{ current + 1 }} / {{ steps.length }}</p>
-      <KrdsBadge type="bg-light" :color="current === steps.length - 1 ? 'success' : 'information'">{{ steps[current] }}</KrdsBadge>
+      <KrdsBadge type="bg-light" size="medium" :color="current === steps.length - 1 ? 'success' : 'information'">{{
+        steps[current]
+      }}</KrdsBadge>
     </div>
   </section>
 

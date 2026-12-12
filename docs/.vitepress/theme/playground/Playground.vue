@@ -112,10 +112,10 @@
               target="_blank"
               rel="noopener"
               title="새 창 열림"
-              >GitHub <i class="svg-icon ico-go"></i
+              >GitHub <i class="svg-icon ico-angle right" aria-hidden="true"></i
             ></a>
             <a :href="npmUrl" class="krds-btn medium text" target="_blank" rel="noopener" title="새 창 열림"
-              >npm 패키지 <i class="svg-icon ico-go"></i
+              >npm 패키지 <i class="svg-icon ico-angle right" aria-hidden="true"></i
             ></a>
           </div>
         </div>

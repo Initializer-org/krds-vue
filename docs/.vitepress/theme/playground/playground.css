@@ -9,8 +9,9 @@ body:has(.krds-playground) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.krds-playground .contents {
+.krds-playground #container .in-between > .contents {
   min-width: 0;
+  padding-bottom: 8rem;
 }
 .krds-playground .pg-intro {
   margin: 1.6rem 0 3.2rem;
@@ -79,21 +80,34 @@ body:has(.krds-playground) {
   margin-bottom: 2.4rem;
 }
 .krds-playground .pg-table .krds-table-wrap .tbl {
-  min-width: 30rem;
-  table-layout: auto;
+  width: 100%;
+  min-width: 28.8rem;
+  table-layout: fixed;
 }
-.krds-playground .pg-table .tbl :is(th, td) {
-  padding-inline: 0.8rem;
+.krds-playground .pg-table .tbl :is(th, td):first-child {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .krds-playground .pg-table .tbl :is(th, td):nth-child(n + 2) {
   white-space: nowrap;
 }
-.krds-playground .pg-part:last-child {
-  margin-bottom: 8rem;
+.krds-playground .pg-table thead th:nth-child(2) {
+  width: 28%;
 }
-.krds-playground .pg-legend {
-  margin-bottom: 1.2rem;
-  font-weight: 700;
+.krds-playground .pg-table thead th:last-child {
+  width: 20%;
+}
+@container playground (max-width: 52rem) {
+  .krds-playground .pg-table .krds-table-wrap {
+    --krds-table--data-thead-th-padding-sides: 0.8rem;
+    --krds-table--data-tbody-padding-sides: 0.8rem;
+  }
+  .krds-playground .pg-table thead th:nth-child(2) {
+    width: 11rem;
+  }
+  .krds-playground .pg-table thead th:last-child {
+    width: 8rem;
+  }
 }
 [data-krds-mode='high-contrast'] .krds-playground .pg-part > h2 {
   border-color: var(--krds-high-contrast-color-border-gray-dark);
@@ -116,6 +130,10 @@ body:has(.krds-playground) {
   }
 }
 
+/* 헤더 바깥의 테두리는 주 메뉴 구분선과 겹친다. */
+.krds-playground #krds-header.sample {
+  border-bottom: 0;
+}
 /* 심벌과 서비스 이름을 함께 표시하며 KRDS 기본 배경 로고는 사용하지 않는다. */
 .krds-playground #krds-header .logo .pg-brand,
 .krds-playground #krds-header .header-container .btn-navi {
@@ -213,6 +231,10 @@ body:has(.krds-playground) {
   width: 3.2rem;
   height: 3.2rem;
 }
+.krds-playground #krds-footer .f-btm-text {
+  flex-wrap: wrap;
+  gap: var(--krds-gap-5);
+}
 .krds-playground .pg-title-row,
 .krds-playground .pg-notice,
 .krds-playground .pg-snackbar,
@@ -280,6 +302,19 @@ body:has(.krds-playground) {
 }
 .krds-playground .pg-stack .krds-check-area {
   flex-wrap: wrap;
+}
+.krds-playground .pg-stack .pg-legend {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 0 0.8rem !important;
+  clip: auto !important;
+  font-size: var(--krds-pc-font-size-body-medium);
+  font-weight: 400;
+  color: var(--krds-light-color-text-subtle);
+}
+[data-krds-mode='high-contrast'] .krds-playground .pg-stack .pg-legend {
+  color: var(--krds-high-contrast-color-text-subtle);
 }
 .krds-playground .krds-in-page-navigation-type {
   display: none;
@@ -350,6 +385,11 @@ body:has(.krds-playground) {
   max-width: 56rem;
   padding: 2rem;
 }
+.krds-playground .pg-coach .coach-balloon .coach-tit {
+  font-size: var(--krds-pc-font-size-heading-xsmall);
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
 .krds-playground .pg-coach .coach-balloon::after {
   content: none;
 }
@@ -362,22 +402,29 @@ body:has(.krds-playground) {
   margin-top: 2.4rem;
   gap: 1.6rem;
 }
-.krds-playground .pg-services .structured-item {
+/* 목록 하나가 카드 하나를 렌더링하므로 열 수는 바깥 그리드에서만 정한다. */
+.krds-playground .pg-services > .krds-structured-list {
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
-.krds-playground .pg-services .structured-item .in {
-  padding: 2.4rem;
+.krds-playground .pg-services .structured-item {
+  min-width: 0;
+  padding: clamp(2rem, 4cqi, 3.2rem);
 }
 .krds-playground .pg-services .card-body .c-text {
   width: 100%;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.krds-playground .pg-services .card-body .c-text :is(.c-txt, .c-tit .span) {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  -webkit-line-clamp: unset;
 }
 .krds-playground .pg-top {
   margin-left: auto;
-}
-#pg-search .modal-conts .conts-area {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
 }
 #pg-search ul {
   max-height: 40dvh;
@@ -472,7 +519,8 @@ body:has(.krds-playground) {
     width: 5.6rem;
     height: 5.6rem;
     padding: 0;
-    z-index: 5;
+    /* KRDS 푸터(z-index 50) 위에서도 클릭할 수 있어야 한다. */
+    z-index: 51;
   }
   .krds-playground .pg-top span {
     position: absolute;

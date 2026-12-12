@@ -137,7 +137,7 @@
       </div>
 
       <KrdsToggleSwitch v-model="form.notify" label="처리 결과 알림 받기" />
-      <div>
+      <div class="form-group">
         <KrdsCheckbox
           id="pg-agree"
           v-model="form.agree"
