@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.1.2](https://github.com/Initializer-org/krds-vue/compare/@krds.ui/vue-v1.1.1...@krds.ui/vue-v1.1.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* 달력 ID 중복을 해결하고 Vue 문서 답변 링크와 예제 검증 개선 ([#360](https://github.com/Initializer-org/krds-vue/issues/360)) ([b387a61](https://github.com/Initializer-org/krds-vue/commit/b387a614abd5a9ae44277e9890f3c092e945012f))
+
+
+### Chores
+
+* **deps-dev:** bump the npm group with 2 updates ([#355](https://github.com/Initializer-org/krds-vue/issues/355)) ([51a0106](https://github.com/Initializer-org/krds-vue/commit/51a010660e6d4e7784cecbef5c843604720143df))
+
+
+### Documentation
+
+* Vue 컴포넌트별 사용 질문과 민원 신청서 예제 추가 ([#357](https://github.com/Initializer-org/krds-vue/issues/357)) ([0215b79](https://github.com/Initializer-org/krds-vue/commit/0215b79fde944ee90e50f3ba6dba3aef1c003cf7))
+* Vue 플레이그라운드 카드와 모바일 화면 구성 통일 ([90cbe6b](https://github.com/Initializer-org/krds-vue/commit/90cbe6b9d329c77e4ceca310ba3e89afb6492bca))
+* Vue 플레이그라운드 탐색과 민원 신청 예제 개선 ([62a6d32](https://github.com/Initializer-org/krds-vue/commit/62a6d32b510f1eba2243915845a002cf399dc4ee))
+* 모바일 예제와 민원 실습을 개선하고 API 항목 타입과 기본값 명시 ([#359](https://github.com/Initializer-org/krds-vue/issues/359)) ([21bd288](https://github.com/Initializer-org/krds-vue/commit/21bd28894f64e00e1b945847311b2c4eee30961b))
+* 컴포넌트별 구현 질문과 API 설명 보강 및 실습 가이드 추가 ([#358](https://github.com/Initializer-org/krds-vue/issues/358)) ([7e8e681](https://github.com/Initializer-org/krds-vue/commit/7e8e681231345f845dfed4bb0935da4fa46a834d))
+
 ## [1.1.1](https://github.com/Initializer-org/krds-vue/compare/@krds.ui/vue-v1.1.0...@krds.ui/vue-v1.1.1) (2026-12-10)
 
 
