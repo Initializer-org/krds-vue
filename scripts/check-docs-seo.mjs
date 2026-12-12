@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
+import { parseFragment } from 'parse5'
 
 const root = resolve(import.meta.dirname, '..')
 const dist = resolve(root, 'docs/.vitepress/dist')
@@ -56,7 +57,13 @@ for (const doc of [aiIndex, aiFull]) {
   }
 }
 
-const plain = text => decode(text.replace(/<[^>]*>/g, '')).replace(/[\s\u200b]+/g, '')
+// 코드 예제의 &lt;...&gt;는 텍스트로 보존하고 실제 태그와 주석은 비교에서 제외한다.
+function textContent(node) {
+  if (node.nodeName === '#text') return node.value
+  if (node.nodeName === 'script' || node.nodeName === 'style') return ''
+  return node.childNodes?.map(textContent).join('') ?? ''
+}
+const plain = html => textContent(parseFragment(html)).replace(/[\s\u200b]+/g, '')
 function checkAnswers(html, url) {
   const article = aiFull.split(`원문: ${url}\n`)[1]?.split('\n\n---\n\n')[0]
   assert(article, `${url} AI 본문 누락`)
@@ -268,7 +275,7 @@ for (const file of ['llms.txt', 'llms-full.txt', 'ai/guidelines.md', 'ai/krds-vu
 for (const file of ['index.html', 'guide/getting-started.html', 'guide/faq.html']) {
   const html = read(file)
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1] ?? ''
-  const text = decode(body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ''))
+  const text = textContent(parseFragment(body))
   assert(text.includes(`npm install ${pkg.name}`), `${file}: 본문에 정확한 npm 설치 명령 누락`)
   assert(
     elements(body, 'a').some(link => link.href === `https://www.npmjs.com/package/${pkg.name}`),

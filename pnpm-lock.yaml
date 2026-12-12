@@ -216,6 +216,9 @@ importers:
       oxlint:
         specifier: ^1.97.0
         version: 1.97.0
+      parse5:
+        specifier: 8.0.1
+        version: 8.0.1
       playwright:
         specifier: ^1.65.2
         version: 1.65.2
@@ -4201,8 +4204,7 @@ snapshots:
 
   entities@7.0.1: {}
 
-  entities@8.0.0:
-    optional: true
+  entities@8.0.0: {}
 
   es-define-property@1.0.1: {}
 
@@ -4764,7 +4766,6 @@ snapshots:
   parse5@8.0.1:
     dependencies:
       entities: 8.0.0
-    optional: true
 
   path-browserify@1.0.1: {}
 
