@@ -4,6 +4,7 @@ import { defineConfig, postcssIsolateStyles } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import { componentGroups, krdsGuides } from './component-groups.ts'
 import { cursorRule, writeAiFiles } from './llms.ts'
+import { includedLastUpdated } from './last-updated.ts'
 import { pageDescription } from './pages.ts'
 import { documentationHead, documentationTitle } from './seo.ts'
 
@@ -78,6 +79,22 @@ export default defineConfig({
   srcExclude: ['public/**'],
   markdown: {
     config: md => {
+      // 짧은 질문 ID를 도입하기 전에 공유된 VitePress 한글 주소도 유지한다.
+      md.core.ruler.push('guide-question-alias', state => {
+        if (!/^guide\/(ai|application|login|data-lookup|multi-step)\.md$/.test(state.env.relativePath ?? '')) return
+        state.tokens.forEach((token, index) => {
+          if (token.type !== 'heading_open' || token.tag !== 'h2') return
+          const inline = state.tokens[index + 1]
+          const question = inline.content.replace(/ \{#[\w-]+\}$/, '')
+          if (!question.endsWith('?')) return
+          const id = question.slice(0, -1).normalize('NFKD').toLowerCase().replace(/\s+/g, '-')
+          inline.children?.unshift(
+            Object.assign(new state.Token('html_inline', '', 0), {
+              content: `<span id="${md.utils.escapeHtml(id)}" aria-hidden="true"></span>`
+            })
+          )
+        })
+      })
       krdsGuideLink(md)
       docTabs(md)
     }
@@ -121,6 +138,7 @@ export default defineConfig({
   ],
   // frontmatter.head에 저장해야 SPA 화면 이동에서도 canonical과 JSON-LD가 함께 갱신된다.
   transformPageData(pageData, { siteConfig }) {
+    pageData.lastUpdated = includedLastUpdated(siteConfig.srcDir, pageData.relativePath, pageData.lastUpdated)
     if (!pageData.frontmatter.description && !pageData.relativePath.startsWith('frame/')) {
       const description = pageDescription(resolve(siteConfig.srcDir, pageData.relativePath))
       if (description)

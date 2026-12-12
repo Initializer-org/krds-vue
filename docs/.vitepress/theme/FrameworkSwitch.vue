@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import { useRoute } from 'vitepress'
+  import pages from '../framework-pages.json'
   import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
   /**
-   * KRDS Vue · React · Angular 문서 전환. 보던 경로를 그대로 들고 상대 사이트로 간다.
+   * KRDS Vue · React · Angular 문서 전환. 대응 문서가 있을 때만 같은 경로로 이동한다.
    * 고르는 순간 이동하는 <select>는 키보드로 항목을 훑기만 해도 페이지가 바뀌므로(WCAG 3.2.2) 버튼 + 링크 목록으로 만든다.
    *
    * 상단 메뉴 첫 항목(config.ts nav)으로 넣어 화면 순서와 Tab 순서가 같고, 모든 페이지에서 같은 자리에 있다. VitePress가 넘기는 props에 따라
@@ -26,9 +27,18 @@
   const button = ref<HTMLButtonElement>()
 
   const currentText = computed(() => frameworks.find(framework => framework.key === props.current)!.text)
-  /** cleanUrls 경로 그대로 (/components/button), 해시는 사이트마다 제목 id가 달라 버린다 */
-  const hrefOf = (framework: (typeof frameworks)[number]) =>
-    framework.key === props.current ? route.path : `${framework.url}${route.path.replace(/\.html$/, '')}`
+  const links = computed(() => {
+    const path = route.path.replace(/\.html$/, '').replace(/\/index$/, '/')
+    return frameworks.map(framework => {
+      const current = framework.key === props.current
+      const missing = !current && !pages[framework.key].includes(path)
+      const component = path.startsWith('/components/')
+      const fallback = component ? '/components/' : '/'
+      const href = current ? route.path : framework.url + (missing ? fallback : path)
+      const note = missing ? (component ? '미지원 · 목록 보기' : '해당 문서 없음 · 홈') : ''
+      return { ...framework, href, note }
+    })
+  })
 
   const close = (focusButton = false) => {
     open.value = false
@@ -57,13 +67,13 @@
   <div v-if="menu || screenMenu" class="framework-switch-group" :class="{ screen: screenMenu }">
     <p class="framework-switch-title">프레임워크</p>
     <a
-      v-for="framework in frameworks"
+      v-for="framework in links"
       :key="framework.key"
       class="framework-switch-link"
-      :href="hrefOf(framework)"
+      :href="framework.href"
       :aria-current="framework.key === current ? 'page' : undefined"
     >
-      KRDS {{ framework.text }}
+      KRDS {{ framework.text }}<span v-if="framework.note" class="framework-switch-note">{{ framework.note }}</span>
     </a>
   </div>
   <div v-else ref="root" class="framework-switch" :class="{ mobile }" @keydown="onKeydown" @focusout="onFocusout">
@@ -72,14 +82,23 @@
       <span class="vpi-chevron-down framework-switch-icon" aria-hidden="true"></span>
     </button>
     <ul v-show="open" :id="menuId" class="framework-switch-menu">
-      <li v-for="framework in frameworks" :key="framework.key">
-        <a :href="hrefOf(framework)" :aria-current="framework.key === current ? 'page' : undefined">KRDS {{ framework.text }}</a>
+      <li v-for="framework in links" :key="framework.key">
+        <a :href="framework.href" :aria-current="framework.key === current ? 'page' : undefined"
+          >KRDS {{ framework.text }}<span v-if="framework.note" class="framework-switch-note">{{ framework.note }}</span></a
+        >
       </li>
     </ul>
   </div>
 </template>
 
 <style scoped>
+  .framework-switch-note {
+    display: block;
+    padding-bottom: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--vp-c-text-2);
+  }
   /* 상단 메뉴 줄 높이에 맞춰 세로 가운데 */
   .framework-switch {
     position: relative;

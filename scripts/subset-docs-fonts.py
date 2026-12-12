@@ -18,6 +18,7 @@ target.mkdir(exist_ok=True)
 
 # 동적으로 입력하거나 새로 추가한 글자는 원본 Pretendard GOV로 폴백한다.
 text = set(range(32, 127))
+text.add(0x2022)  # 비밀번호 마스킹과 CSS 목록 기호(•)
 paths = check_output(['git', 'ls-files', '-co', '--exclude-standard', '-z', '--', 'docs', 'src'], cwd=root)
 for name in paths.decode().split('\0'):
     path = root / name

@@ -34,6 +34,9 @@ assert(!/^Disallow:\s*\/frame\//m.test(robots), 'frame noindex를 읽을 수 있
 
 const titles = new Set()
 const descriptions = new Set()
+const modified = new Map(
+  [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(([, url, time]) => [decode(url), time])
+)
 const aiIndex = read('llms.txt')
 const aiFull = read('llms-full.txt')
 
@@ -121,7 +124,8 @@ for (const file of files) {
   titles.add(title)
   descriptions.add(description)
   assert(/<html[^>]+lang="ko-KR"/.test(html), `${file}: 문서 언어 누락`)
-  assert(/<h1\b/.test(html), `${file}: 정적 HTML에 제목 누락`)
+  assert.equal(elements(html, 'h1').length, 1, `${file}: 정적 HTML 제목 개수 오류`)
+  if (file === 'index.html') assert.equal(elements(html, 'main').length, 1, '홈 본문 영역 누락')
   for (const [key, expected] of Object.entries({
     'og:url': url,
     'og:title': title,
@@ -137,6 +141,9 @@ for (const file of files) {
   const graph = schema[0]['@graph']
   assert(Array.isArray(graph), `${file}: 페이지별 schema graph 누락`)
   const document = graph.find(node => node['@id'] === `${url}#document`)
+  assert.equal(document?.dateModified, modified.get(url), `${file}: 사이트맵과 문서 수정일 불일치`)
+  const article = graph.find(node => node['@type'] === 'TechArticle')
+  if (article) assert.equal(article.dateModified, document.dateModified, `${file}: 본문 수정일 불일치`)
   assert.equal(document?.url, url, `${file}: 문서 schema URL 불일치`)
   assert.equal(document.description, description, `${file}: 문서 schema 설명 불일치`)
   assert(
@@ -246,6 +253,34 @@ for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL
   // 화면에서 복사하는 코드와 AI에 제공하는 코드가 같은지 본문 순서대로 비교한다.
   const path = new URL(url).pathname.slice(1)
   const main = read(`${path}.html`).split('<main')[1].split('</main>')[0]
+  if (path.startsWith('guide/')) {
+    const questions = [...main.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/gs)].filter(([, , heading]) => plain(heading).endsWith('?'))
+    const firstAnswer = { 'guide/application': 'trim()', 'guide/login': 'pending', 'guide/data-lookup': 'done', 'guide/multi-step': 'ref' }[
+      path
+    ]
+    if (firstAnswer) assert(questions.length, `${url} 실습 질문 누락`)
+    for (const [index, match] of questions.entries()) {
+      const [, id, heading] = match
+      assert.match(id, /^[a-z][a-z0-9-]+$/)
+      const ref = `](${url}#${id})`
+      assert(aiIndex.includes(ref) && article.includes(ref), `${url}#${id} 가이드 질문 링크 누락`)
+      const answer = main.slice(match.index + match[0].length).match(/^\s*<p>(.*?)<\/p>/s)?.[1]
+      assert(answer && plain(answer), `${url}#${id} 첫 답변 누락`)
+      if (firstAnswer && !index) assert(plain(answer).includes(firstAnswer), `${url} 실습 핵심 답변 누락`)
+      const parts = article.split(`{#${id}}`)
+      assert.equal(parts.length, 2)
+      assert.equal(plain(heading), parts[0].trimEnd().split('\n').at(-1).replace(/^## /, '').replace(/[`\s]/g, ''))
+      const paragraph = parts[1].trimStart().split('\n\n')[0]
+      assert.equal(
+        plain(answer),
+        paragraph
+          .replace(/<\/?a\b[^>]*>/g, '')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/[`*\s]/g, ''),
+        `${url}#${id} AI 답변 불일치`
+      )
+    }
+  }
   const blocks = [...main.matchAll(/<pre\b[^>]*>(.*?)<\/pre>/gs)].map(([, code]) => plain(code))
   const examples = [...article.matchAll(/^```[^\n]*\n(.*?)\n```$/gms)].map(([, code]) => code.replace(/\s/g, ''))
   assert.deepEqual(blocks, examples, `${url} 코드 블록 불일치`)

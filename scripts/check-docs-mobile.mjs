@@ -16,6 +16,14 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   page.setDefaultTimeout(10_000)
   page.on('pageerror', error => failures.push(`${page.url()} ${error.message}`))
+  await page.goto(origin)
+  assert.equal(await page.locator('main h1').count(), 1, '홈 본문 영역 오류')
+  await page.goto(`${origin}/playground`, { waitUntil: 'networkidle' })
+  const title = readFileSync(`${dist}/playground.html`, 'utf8')
+    .match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1]
+    .replace(/<[^>]+>/g, '')
+    .trim()
+  assert.equal((await page.locator('h1').innerText()).trim(), title, '플레이그라운드 제목이 렌더링 후 바뀜')
   for (const file of files) {
     const slug = file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
     const anchor = readFileSync(`${dist}/${file}`, 'utf8').includes('id="implementation"')
@@ -37,7 +45,7 @@ try {
       })
       const { width, viewport } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }))
       assert(width <= viewport, `가로 스크롤 발생 (${width}px)`)
-      if (slug === 'components/button') {
+      if (['components/button', 'components/input', 'components/side-navigation'].includes(slug)) {
         const fonts = await page.evaluate(() => [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family))
         assert(
           fonts.some(name => name.includes('KRDS Docs')),
@@ -56,6 +64,14 @@ try {
           null,
           { timeout: 3000 }
         )
+      }
+      if (slug === 'components/carousel' || slug === 'components/button') {
+        await page.locator('.framework-switch-button:visible').click()
+        const target = page.locator('.framework-switch-menu:visible a[href^="https://react.krds.initializer.org/"]')
+        const missing = slug === 'components/carousel'
+        assert.equal(await target.getAttribute('href'), 'https://react.krds.initializer.org/components/' + (missing ? '' : 'button'))
+        assert.equal((await target.innerText()).includes('미지원'), missing)
+        await page.keyboard.press('Escape')
       }
     } catch (error) {
       failures.push(`${url} ${error.message}`)
