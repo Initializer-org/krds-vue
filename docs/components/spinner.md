@@ -36,6 +36,12 @@ import InputLoading from './demos/spinner/InputLoading.vue'
 
 요청이 진행되는 동안만 스피너를 보여 줍니다. 응답이 비었다면 [표](/components/table) 영역에 ‘검색 결과가 없습니다’를, 요청이 실패했다면 재시도 방법을 표시하세요.
 
+## Vue에서 조회 중인 영역에만 표시하려면? {#implementation}
+
+대상 영역 안에 `<KrdsSpinner v-if="loading" label="조회 중" />`을 둡니다. 요청의 `finally`에서 `loading`을 해제하세요.
+
+[실습에서 확인하기 — 데이터 조회와 재시도](/guide/data-lookup)
+
 ## API
 
 ## KrdsSpinner

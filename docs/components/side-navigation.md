@@ -38,6 +38,10 @@ import Multiple from './demos/side-navigation/Multiple.vue'
 
 현재 경로에 해당하는 항목만 선택 상태로 표시하고 상위 그룹은 펼쳐 둡니다. 사이트 전체에서의 위치는 [브레드크럼](/components/breadcrumb)으로 보여 주세요.
 
+## Vue에서 하위 메뉴를 처음부터 열려면? {#implementation}
+
+`v-model` 배열에서 `subItems`를 가진 상위 항목에 `expanded: true`를 지정합니다. 현재 경로의 상위 항목만 펼치면 긴 메뉴를 줄일 수 있습니다.
+
 ## API
 
 ## KrdsSideNavigation

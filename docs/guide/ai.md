@@ -1,5 +1,5 @@
 ---
-title: KRDS Vue AI 도구용 문서와 개발 지침
+title: AI 도구용 문서와 개발 지침
 description: 'KRDS Vue의 AI 개발 지침, llms.txt 문서 목차, 예제와 API를 담은 llms-full.txt 및 문서별 원문 링크를 안내합니다.'
 ---
 

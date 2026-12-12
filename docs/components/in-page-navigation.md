@@ -14,6 +14,10 @@
 
 목차의 `#process`와 본문 제목의 `id="process"`처럼 철자와 대소문자를 맞추고 중복 ID를 제거하세요. 페이지 간 이동에는 [사이드 메뉴](/components/side-navigation)를 사용합니다.
 
+## Vue에서 목차 아래에 신청 버튼을 넣으려면? {#implementation}
+
+`KrdsInPageNavigation`의 `#action` 슬롯에 `KrdsButton`을 배치합니다. `items`에는 본문으로 이동할 섹션만 남겨 두세요.
+
 ## API
 
 ## KrdsInPageNavigation

@@ -22,6 +22,10 @@
 
 대상 ID가 실제 본문에 한 번만 있는지 확인하세요. 링크를 [헤더](/components/header) 앞에 두고 Tab과 Enter 키로 실행한 뒤 다음 초점이 본문에 오는지 점검합니다.
 
+## Vue에서 본문과 주 메뉴로 각각 건너뛰려면? {#implementation}
+
+`KrdsSkipLink`의 `:links`에 `href`와 `label`을 가진 항목 두 개를 전달합니다. 각각의 이동 대상 ID를 화면에 하나씩 둡니다.
+
 ## API
 
 ## KrdsSkipLink

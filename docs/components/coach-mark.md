@@ -18,6 +18,10 @@ import Basic from './demos/coach-mark/Basic.vue'
 
 ‘사용법 다시 보기’ 버튼에서 첫 단계로 돌아가도록 연결하세요. 입력 중 자주 확인하는 조건은 해당 필드 옆 [도움말](/components/contextual-help)에도 제공합니다.
 
+## Vue에서 안내를 처음부터 다시 시작하려면? {#implementation}
+
+여러 `KrdsCoachMark`에 연결한 공통 `v-model`을 첫 항목의 `active-step` 값으로 되돌립니다. 종료 시에는 어떤 단계와도 일치하지 않는 `null`로 바꿉니다.
+
 ## API
 
 ## KrdsCoachMark

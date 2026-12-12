@@ -3,7 +3,7 @@
   import { KrdsSideNavigation, type SideNavItem } from '@krds.ui/vue'
 
   const menuItems = ref<SideNavItem[]>([
-    { text: '2Depth-link', href: '#lnb-link' },
+    { text: '시작하기', href: '/guide/getting-started' },
     { text: '2Depth-action', onClick: event => event.preventDefault() },
     {
       text: '2Depth-menu',
@@ -14,13 +14,13 @@
           expanded: false,
           popupTitle: '3Depth-title',
           subItems: [
-            { text: '4Depth', href: '#' },
-            { text: '4Depth', href: '#' },
-            { text: '4Depth', href: '#' }
+            { text: '로그인', href: '/guide/login' },
+            { text: '조회', href: '/guide/data-lookup' },
+            { text: '다단계 신청', href: '/guide/multi-step' }
           ]
         },
-        { text: '3Depth-link', href: '#' },
-        { text: '3Depth-link', href: '#' }
+        { text: '자주 묻는 질문', href: '/guide/faq' },
+        { text: 'AI로 개발하기', href: '/guide/ai' }
       ]
     }
   ])

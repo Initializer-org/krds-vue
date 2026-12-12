@@ -30,6 +30,10 @@
 
 단계를 따라가며 참고할 설명은 패널에 둡니다. 사용자가 확인 후에만 다음 작업으로 넘어가야 한다면 [모달](/components/modal)을 선택합니다.
 
+## Vue에서 도움 패널을 다른 버튼으로 열려면? {#implementation}
+
+`KrdsPanel`의 `v-model`을 `ref(false)`와 연결합니다. 도움을 요청하는 버튼의 `@click`에서 같은 값을 `true`로 변경하세요.
+
 ## API
 
 ## KrdsPanel

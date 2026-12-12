@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <KrdsCriticalAlerts type="danger" message="긴급 공지 내용 표시" link-href="#" link-text="자세히 보기" />
+  <KrdsCriticalAlerts type="danger" message="긴급 공지 내용 표시" link-href="/guide/faq" link-text="자주 묻는 질문" />
 </template>

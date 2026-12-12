@@ -27,6 +27,10 @@ import Ordered from './demos/text-list/Ordered.vue'
 
 순서가 없는 준비물은 글머리표로, 순서대로 따라야 하는 절차는 번호로 표시합니다. 사용자가 지금 어느 절차에 있는지도 보여 줘야 하면 [단계 표시기](/components/step-indicator)를 사용하세요.
 
+## Vue에서 절차를 순서 목록으로 만들려면? {#implementation}
+
+`KrdsTextList`의 `type="ol"`로 문서 구조를 지정하고 `variant`에서 번호 스타일을 고릅니다. 각 절차는 `li`로 작성하세요.
+
 ## API
 
 ## KrdsTextList

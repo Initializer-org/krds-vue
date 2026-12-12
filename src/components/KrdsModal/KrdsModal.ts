@@ -71,8 +71,11 @@ export default /* @__PURE__ */ defineComponent({
   /* eslint-enable @typescript-eslint/no-unused-vars */
   /* eslint-disable @typescript-eslint/no-explicit-any -- Vue SlotsType requires `any` for h() children compatibility */
   slots: Object as SlotsType<{
+    /** 대화 상자의 목적을 알리는 제목 */
     title?: () => any
+    /** 사용자가 확인하거나 입력할 대화 상자 본문 */
     default?: () => any
+    /** 확인이나 취소 버튼을 배치하는 하단 영역 */
     footer?: () => any
   }>,
   /* eslint-enable @typescript-eslint/no-explicit-any */

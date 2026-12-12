@@ -31,23 +31,23 @@
           <KrdsButton text size="medium">직원검색 <i class="svg-icon ico-angle right"></i></KrdsButton>
         </div>
         <div class="link-sns">
-          <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+          <a href="https://www.instagram.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
             <span class="sr-only">인스타그램</span>
             <i class="svg-icon ico-instagram"></i>
           </a>
-          <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+          <a href="https://www.youtube.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
             <span class="sr-only">유튜브</span>
             <i class="svg-icon ico-youtube"></i>
           </a>
-          <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+          <a href="https://x.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
             <span class="sr-only">X</span>
             <i class="svg-icon ico-sns-x"></i>
           </a>
-          <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+          <a href="https://www.facebook.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
             <span class="sr-only">페이스북</span>
             <i class="svg-icon ico-facebook"></i>
           </a>
-          <a href="#" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
+          <a href="https://blog.naver.com/" class="krds-btn xlarge icon border" target="_blank" title="새 창 열기">
             <span class="sr-only">블로그</span>
             <i class="svg-icon ico-blog"></i>
           </a>
@@ -58,9 +58,9 @@
     <template #bottom>
       <div class="f-btm-text">
         <div class="f-menu">
-          <a href="#" class="point">개인정보처리방침</a>
-          <a href="#">저작권 정책</a>
-          <a href="#">웹 접근성 품질인증 마크 획득</a>
+          <a href="/guide/getting-started" class="point">시작하기</a>
+          <a href="/guide/faq">자주 묻는 질문</a>
+          <a href="/guide/ai">AI 개발 지침</a>
         </div>
         <p class="f-copy">© 2023 National Health Insurance Service. All rights reserved.</p>
       </div>

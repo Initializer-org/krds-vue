@@ -36,6 +36,10 @@ import HelpIcon from './demos/contextual-help/HelpIcon.vue'
 
 필수 형식과 제한은 [입력 필드](/components/input) 근처에 항상 보여 주세요. 용어의 뜻이나 제출 기관을 찾는 방법처럼 필요한 사람만 읽을 내용은 도움말에 넣습니다.
 
+## Vue에서 필드마다 다른 도움말 제목을 주려면? {#implementation}
+
+`KrdsContextualHelp`의 `:tooltip-title`에 필드 이름을 전달합니다. 상세 설명과 참고 링크는 해당 인스턴스의 내용으로 넣습니다.
+
 ## API
 
 ## KrdsContextualHelp

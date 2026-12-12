@@ -31,6 +31,10 @@ import Line from './demos/accordion/Line.vue'
 
 신청 자격처럼 먼저 읽을 항목만 열어 두고 나머지는 제목만 보여 주세요. 보충 설명 하나만 접을 때는 [디스클로저](/components/disclosure)가 간단합니다.
 
+## Vue에서 같은 항목을 다시 눌러 닫으려면? {#implementation}
+
+`@toggle`로 받은 ID가 현재 `open-item`과 같으면 열린 값을 비우고, 다르면 새 ID를 저장합니다.
+
 ## API
 
 ## KrdsAccordionGroup

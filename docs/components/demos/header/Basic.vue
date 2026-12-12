@@ -9,15 +9,15 @@
         {
           text: '2Depth-menu',
           items: [
-            { text: '3Depth-menu', href: '#' },
-            { text: '3Depth-menu', href: '#' }
+            { text: '로그인', href: '/guide/login' },
+            { text: '신청서', href: '/guide/application' }
           ]
         },
         {
           text: '2Depth-menu',
           items: [
-            { text: '3Depth-menu', href: '#' },
-            { text: '3Depth-menu', href: '#' }
+            { text: '조회', href: '/guide/data-lookup' },
+            { text: '단계 이동', href: '/guide/multi-step' }
           ]
         }
       ]
@@ -28,13 +28,13 @@
         {
           text: '2Depth-menu',
           items: [
-            { text: '3Depth-menu', href: '#' },
-            { text: '3Depth-menu', href: '#' }
+            { text: '질문 모음', href: '/guide/faq' },
+            { text: '설치', href: '/guide/getting-started' }
           ]
         }
       ]
     },
-    { text: '링크(anchor)', href: '#' }
+    { text: 'AI 문서', href: '/guide/ai' }
   ]
 
   const mobileOpen = ref(false)
@@ -45,7 +45,9 @@
     <template #utility>
       <ul class="utility-list">
         <li>
-          <a href="#" class="krds-btn small text" target="_blank" title="새 창 열기"> 메뉴명 <i class="svg-icon ico-go"></i> </a>
+          <a href="https://www.krds.go.kr/" class="krds-btn small text" target="_blank" title="새 창 열기">
+            KRDS <i class="svg-icon ico-go"></i>
+          </a>
         </li>
         <li>
           <div class="krds-drop-wrap">
@@ -53,8 +55,8 @@
             <div class="drop-menu">
               <div class="drop-in">
                 <ul class="drop-list">
-                  <li><a href="#" class="item-link">메뉴명</a></li>
-                  <li><a href="#" class="item-link">메뉴명</a></li>
+                  <li><a href="/components/input" class="item-link">입력 필드</a></li>
+                  <li><a href="/components/select" class="item-link">선택 상자</a></li>
                 </ul>
               </div>
             </div>
@@ -65,13 +67,13 @@
 
     <template #branding>
       <h2 class="logo">
-        <a href="#">
+        <a href="/">
           <span class="sr-only">KRDS - Korea Design System</span>
         </a>
       </h2>
       <div class="header-actions">
         <button type="button" class="btn-navi sch" title="통합검색 레이어">통합검색</button>
-        <a href="#" class="btn-navi login">로그인</a>
+        <a href="/guide/login" class="btn-navi login">로그인</a>
         <button type="button" class="btn-navi join">회원가입</button>
         <button type="button" class="btn-navi all" aria-controls="mobile-nav" :aria-expanded="mobileOpen" @click="mobileOpen = true">
           전체메뉴

@@ -175,6 +175,9 @@ export default defineConfig({
         items: [
           { text: '시작하기', link: '/guide/getting-started' },
           { text: '민원 신청서 만들기', link: '/guide/application' },
+          { text: '로그인 폼과 오류 처리', link: '/guide/login' },
+          { text: '데이터 조회와 재시도', link: '/guide/data-lookup' },
+          { text: '다단계 신청서 만들기', link: '/guide/multi-step' },
           { text: 'AI로 개발하기', link: '/guide/ai' },
           { text: '자주 묻는 질문', link: '/guide/faq' },
           { text: '컴포넌트 목록', link: '/components/' }

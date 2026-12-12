@@ -45,6 +45,10 @@ import WithSlot from './demos/tag/WithSlot.vue'
 
 태그를 지울 때 실제 필터 값도 초기화하고 결과를 다시 조회하세요. [체크박스](/components/checkbox)와 태그가 같은 상태를 참조하면 두 표시가 어긋나지 않습니다.
 
+## Vue에서 삭제한 태그가 다시 보이면 어떻게 하나요? {#implementation}
+
+`@remove`에서 `ref`에 저장한 원본 배열을 `filter`로 갱신합니다. `v-for`에는 태그 ID를 키로 지정하세요.
+
 ## API
 
 ## KrdsTag

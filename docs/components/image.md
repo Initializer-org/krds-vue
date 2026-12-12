@@ -45,6 +45,10 @@ import Decorative from './demos/image/Decorative.vue'
 
 정보를 추가하지 않는 장식 이미지에는 빈 `alt=""`를 지정합니다. 이미지가 [링크](/components/link)의 유일한 내용이라면 이동할 목적지를 설명합니다.
 
+## Vue에서 장식 이미지와 설명이 빠진 이미지를 어떻게 구분하나요? {#implementation}
+
+`KrdsImage`의 `alt`는 필수입니다. 장식 이미지에는 명시적으로 `alt=""`를 주면 누락과 구분되며 `vue-tsc`로 미지정 항목을 찾을 수 있습니다.
+
 ## API
 
 ## KrdsImage

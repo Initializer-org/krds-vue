@@ -39,6 +39,10 @@ PC 메가 메뉴는 1024px 이상 화면에서만 표시됩니다. 미리보기�
 
 PC 메가 메뉴는 너비가 1024px 이상일 때 표시됩니다. 좁은 화면에서는 [헤더](/components/header)의 메뉴 열기 버튼과 모바일 메뉴를 연결하고 열림 상태를 확인하세요.
 
+## Vue에서 모바일 메뉴를 외부 버튼으로 열려면? {#implementation}
+
+`variant="mobile"`로 지정하고 `v-model:open`에 불리언 값을 연결합니다. 헤더의 메뉴 버튼에서 이 값을 `true`로 설정하세요.
+
 ## API
 
 ## KrdsMainMenu

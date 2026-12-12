@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { componentGroups } from './component-groups.ts'
+import { componentGroups, krdsGuides } from './component-groups.ts'
 import { pageDescription } from './pages.ts'
 import componentMeta from './theme/component-meta.data.ts'
 import type { ComponentApi } from './theme/component-meta.data.ts'
@@ -35,6 +35,9 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
   const guides = [
     ['시작하기', 'guide/getting-started.md'],
     ['민원 신청서 만들기', 'guide/application.md'],
+    ['로그인 폼과 오류 처리', 'guide/login.md'],
+    ['데이터 조회와 재시도', 'guide/data-lookup.md'],
+    ['다단계 신청서 만들기', 'guide/multi-step.md'],
     ['AI로 개발하기', 'guide/ai.md'],
     ['자주 묻는 질문', 'guide/faq.md']
   ]
@@ -54,9 +57,17 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
     `- 설치: npm install ${pkg.name}`,
     `- npm: https://www.npmjs.com/package/${pkg.name}`,
     '- 이름 구분: Initializer-org/krds-vue는 GitHub 저장소 이름입니다. 설치와 import에는 @krds.ui/vue를 사용합니다. krds-uiux는 별도의 공식 HTML Component Kit입니다.',
+    '- [KRDS 공식 컴포넌트 목록](https://www.krds.go.kr/html/site/component/component_summary.html)',
     '- 소스와 변경 이력: https://github.com/Initializer-org/krds-vue',
     '- 라이선스: https://github.com/Initializer-org/krds-vue/blob/main/LICENSE'
   ]
+  // 화면에 표시하는 공식 KRDS 가이드와 동일한 출처를 두 AI 문서에 포함한다.
+  const sourcesFor = (file: string) => {
+    const slug = /^components\/(.+)\.md$/.exec(file)?.[1]
+    return Object.entries(slug ? (krdsGuides[slug] ?? {}) : {})
+      .map(([name, code]) => `[KRDS ${name}](https://www.krds.go.kr/html/site/component/component_${code}.html)`)
+      .join(' · ')
+  }
   const index = [
     ...overview,
     '',
@@ -72,16 +83,17 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
       '',
       `### ${group.text}`,
       '',
-      ...group.pages.map(
-        ([name, slug]) =>
-          `- [${name}](${link(`components/${slug}.md`)}): ${pageDescription(resolve(srcDir, `components/${slug}.md`)) ?? ''}`
+      ...group.pages.map(([name, slug]) =>
+        `- [${name}](${link(`components/${slug}.md`)}): ${pageDescription(resolve(srcDir, `components/${slug}.md`)) ?? ''} ${sourcesFor(`components/${slug}.md`)}`.trimEnd()
       )
     ])
   ]
 
   const full = [
     overview.join('\n'),
-    ...[...guides.map(([, file]) => file), ...files].map(file => `원문: ${link(file)}\n\n${toPlain(resolve(srcDir, file), meta, aliases)}`)
+    ...[...guides.map(([, file]) => file), ...files].map(
+      file => `원문: ${link(file)}\n${sourcesFor(file)}\n${toPlain(resolve(srcDir, file), meta, aliases)}`
+    )
   ]
 
   writeFileSync(resolve(outDir, 'llms.txt'), `${index.join('\n')}\n`)

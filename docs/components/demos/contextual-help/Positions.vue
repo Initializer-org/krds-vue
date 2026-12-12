@@ -12,7 +12,7 @@
           아이콘 버튼을 통해 사용자가 요청하는 경우에만 화면에 표시된다.
         </p>
         <div class="btn-wrap">
-          <a href="#;" class="krds-btn xsmall link basic">바로가기 <i class="svg-icon ico-angle right"></i></a>
+          <a href="/guide/application" class="krds-btn xsmall link basic">신청서 예제 보기 <i class="svg-icon ico-angle right"></i></a>
         </div>
       </KrdsContextualHelp>
     </div>
@@ -24,7 +24,7 @@
           아이콘 버튼을 통해 사용자가 요청하는 경우에만 화면에 표시된다.
         </p>
         <div class="btn-wrap">
-          <a href="#;" class="krds-btn xsmall link basic">바로가기 <i class="svg-icon ico-angle right"></i></a>
+          <a href="/guide/application" class="krds-btn xsmall link basic">신청서 예제 보기 <i class="svg-icon ico-angle right"></i></a>
         </div>
       </KrdsContextualHelp>
     </div>
@@ -36,7 +36,7 @@
           아이콘 버튼을 통해 사용자가 요청하는 경우에만 화면에 표시된다.
         </p>
         <div class="btn-wrap">
-          <a href="#;" class="krds-btn xsmall link basic">바로가기 <i class="svg-icon ico-angle right"></i></a>
+          <a href="/guide/application" class="krds-btn xsmall link basic">신청서 예제 보기 <i class="svg-icon ico-angle right"></i></a>
         </div>
       </KrdsContextualHelp>
     </div>
@@ -48,7 +48,7 @@
           아이콘 버튼을 통해 사용자가 요청하는 경우에만 화면에 표시된다.
         </p>
         <div class="btn-wrap">
-          <a href="#;" class="krds-btn xsmall link basic">바로가기 <i class="svg-icon ico-angle right"></i></a>
+          <a href="/guide/application" class="krds-btn xsmall link basic">신청서 예제 보기 <i class="svg-icon ico-angle right"></i></a>
         </div>
       </KrdsContextualHelp>
     </div>
@@ -60,7 +60,7 @@
           아이콘 버튼을 통해 사용자가 요청하는 경우에만 화면에 표시된다.
         </p>
         <div class="btn-wrap">
-          <a href="#;" class="krds-btn xsmall link basic">바로가기 <i class="svg-icon ico-angle right"></i></a>
+          <a href="/guide/application" class="krds-btn xsmall link basic">신청서 예제 보기 <i class="svg-icon ico-angle right"></i></a>
         </div>
       </KrdsContextualHelp>
     </div>
@@ -72,7 +72,7 @@
           아이콘 버튼을 통해 사용자가 요청하는 경우에만 화면에 표시된다.
         </p>
         <div class="btn-wrap">
-          <a href="#;" class="krds-btn xsmall link basic">바로가기 <i class="svg-icon ico-angle right"></i></a>
+          <a href="/guide/application" class="krds-btn xsmall link basic">신청서 예제 보기 <i class="svg-icon ico-angle right"></i></a>
         </div>
       </KrdsContextualHelp>
     </div>

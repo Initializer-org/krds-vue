@@ -74,8 +74,10 @@ export default /* @__PURE__ */ defineComponent({
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
   slots: Object as SlotsType<{
-    default?: () => VNode[] // Default slot with props
-    description?: () => VNode[] // Named slot without props
+    /** 라디오 버튼 옆에 표시할 선택지 이름 */
+    default?: () => VNode[]
+    /** 선택지의 적용 대상이나 조건에 대한 설명 */
+    description?: () => VNode[]
   }>,
   setup(props, { emit, attrs, slots }) {
     const generatedInputId = `radio-${useId()}`

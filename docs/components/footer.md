@@ -16,6 +16,10 @@
 
 하단에 기관명, 주소, 실제 연락 가능한 전화번호를 함께 적습니다. 사이트 운영 주체를 짧게 강조하려면 [운영기관 식별자](/components/identifier)를 함께 사용하세요.
 
+## Vue에서 페이지마다 다른 연락처를 넣으려면? {#implementation}
+
+공통 `KrdsFooter`의 `#content`에 담당 부서와 연락처를 바인딩합니다. 로고와 하단 정책 링크는 `#logo`와 `#bottom`에 유지합니다.
+
 ## API
 
 ## KrdsFooter

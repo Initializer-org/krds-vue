@@ -18,6 +18,10 @@ import Basic from './demos/disclosure/Basic.vue'
 
 접수 기한과 필수 서류는 항상 표시하고 예외 사례만 접어 두세요. 여러 질문을 한 목록으로 묶으려면 [아코디언](/components/accordion)을 사용합니다.
 
+## Vue에서 오류가 있는 추가 항목을 자동으로 펼치려면? {#implementation}
+
+추가 필드 검증이 실패하면 `v-model` 값을 `true`로 바꿉니다. `await nextTick()` 뒤에 첫 오류 필드로 초점을 옮기세요.
+
 ## API
 
 ## KrdsDisclosure

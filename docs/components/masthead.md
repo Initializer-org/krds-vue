@@ -18,6 +18,10 @@ import Basic from './demos/masthead/Basic.vue'
 
 공식 배너는 정부 서비스임을 알리는 용도로 사용합니다. 실제 운영 주체는 [운영기관 식별자](/components/identifier)에 별도로 표시하고 예제 문구는 해당하는 서비스에만 적용하세요.
 
+## Vue 레이아웃에서 배너가 반복되면 어떻게 하나요? {#implementation}
+
+라우트별 컴포넌트에서 `KrdsMasthead`를 제거하고 `RouterView` 밖의 공통 레이아웃에서 한 번만 렌더링합니다.
+
 ## API
 
 ## KrdsMasthead

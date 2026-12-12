@@ -18,6 +18,12 @@ import Basic from './demos/pagination/Basic.vue'
 
 첫 페이지로 이동하고 새 결과 수로 전체 페이지 수를 다시 계산하세요. [표](/components/table)와 페이지 번호를 같은 조회 결과로 갱신하면 빈 페이지에 남는 일을 막을 수 있습니다.
 
+## Vue에서 페이지 번호로 조회를 다시 실행하려면? {#implementation}
+
+`v-model`에 연결한 페이지 번호를 `watch`로 관찰합니다. 첫 조회도 여기서 실행한다면 `immediate: true`를 사용하고 마운트 시 중복 호출을 피하세요.
+
+[실습에서 확인하기 — 데이터 조회와 재시도](/guide/data-lookup)
+
 ## API
 
 ## KrdsPagination

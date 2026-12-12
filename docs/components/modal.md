@@ -55,6 +55,10 @@ import Persistent from './demos/modal/Persistent.vue'
 
 기본적으로 창을 열었던 [버튼](/components/button)으로 돌아갑니다. 삭제 후 버튼까지 사라진다면 다음 항목이나 목록 제목으로 초점을 옮겨 사용자가 작업을 이어가게 하세요.
 
+## Vue에서 저장 성공 후에만 닫으려면? {#implementation}
+
+`KrdsModal`의 `v-model`에 연결한 값을 저장이 성공했을 때만 `false`로 바꿉니다. 실패하면 창을 유지하고 본문에 오류를 표시하세요.
+
 ## API
 
 ## KrdsModal

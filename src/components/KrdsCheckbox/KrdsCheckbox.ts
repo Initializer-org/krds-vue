@@ -62,8 +62,10 @@ export default /* @__PURE__ */ defineComponent({
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
   slots: Object as SlotsType<{
-    default?: () => VNode[] // Default slot with props
-    description?: () => VNode[] // Description slot without props
+    /** 체크박스 옆에 표시할 선택 항목 이름 */
+    default?: () => VNode[]
+    /** 선택 조건이나 약관에 대한 보충 설명 */
+    description?: () => VNode[]
   }>,
   setup(props, { emit, attrs, slots }) {
     const generatedInputId = `checkbox-${useId()}`

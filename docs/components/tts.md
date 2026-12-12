@@ -48,6 +48,10 @@ import Disabled from './demos/tts/Disabled.vue'
 
 읽어 주기는 지정한 문장만 재생합니다. 아이콘의 이름이나 조작 안내는 [숨긴 콘텐츠](/components/sr-only) 등으로 별도 제공해 키보드와 화면 낭독기로도 확인할 수 있게 합니다.
 
+## Vue에서 화면의 최신 문장을 읽게 하려면? {#implementation}
+
+화면과 `KrdsTts`의 `:text`에 같은 `computed` 값을 연결합니다. 버튼 레이블은 문장과 구분해 ‘안내 듣기’처럼 짧게 씁니다.
+
 ## API
 
 ## KrdsTts

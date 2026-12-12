@@ -18,6 +18,10 @@ import Basic from './demos/breadcrumb/Basic.vue'
 
 마지막에는 현재 페이지 이름을 두고 상위 경로만 이동할 수 있게 합니다. 같은 페이지의 소제목으로 이동하려면 [본문 내 탐색](/components/in-page-navigation)을 사용합니다.
 
+## Vue에서 홈 아이콘만 숨길 수 있나요? {#implementation}
+
+`:show-home-icon="false"`로 아이콘을 숨기고 `items`의 첫 항목에 ‘홈’ 문구와 이동 주소를 남깁니다.
+
 ## API
 
 ## KrdsBreadcrumb

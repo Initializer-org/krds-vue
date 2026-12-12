@@ -54,6 +54,10 @@ import Fraction from './demos/carousel/Fraction.vue'
 
 자동으로 넘어가면 내용을 놓칠 수 있습니다. 서비스 중단처럼 즉시 알아야 할 소식은 [긴급 공지](/components/critical-alerts)로 화면에 계속 표시하세요.
 
+## Vue에서 배너 순서를 바꿀 때 슬라이드를 어떻게 식별하나요? {#implementation}
+
+`v-for`의 `:key`에 배너 ID를 사용합니다. 배열 순번 대신 항목별 고유 키를 두면 재정렬해도 같은 항목을 구분할 수 있습니다.
+
 ## API
 
 ## KrdsCarousel

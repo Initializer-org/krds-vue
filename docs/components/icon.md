@@ -25,6 +25,10 @@ import Gallery from './demos/icon/Gallery.vue'
 
 돋보기 모양만으로 동작을 전달하기 어렵습니다. [버튼](/components/button)에 ‘검색’처럼 동작을 설명하는 접근 가능한 이름을 주고 장식 아이콘은 중복해서 읽히지 않게 합니다.
 
+## Vue에서 데이터로 아이콘을 바꾸려면? {#implementation}
+
+`<KrdsIcon :name="iconName" />`으로 연결하고 `iconName`에는 `ico-help`처럼 아이콘 목록의 이름을 사용하세요.
+
 ## API
 
 ## KrdsIcon

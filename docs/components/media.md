@@ -56,6 +56,10 @@ import Audio from './demos/media/Audio.vue'
 
 말소리와 중요한 효과음을 자막으로 제공하고 영상에서만 보이는 절차는 [텍스트 목록](/components/text-list)으로도 정리하세요. 재생 전에는 영상 주제를 알 수 있도록 제목을 붙입니다.
 
+## Vue에서 자막과 영상 설명을 함께 제공하려면? {#implementation}
+
+`KrdsMedia`의 `captions`에 자막 파일 주소를 넣고 `#transcript` 슬롯에 영상에서 보이는 변화와 소리를 글로 적습니다.
+
 ## API
 
 ## KrdsMedia

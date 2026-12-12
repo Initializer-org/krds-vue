@@ -22,6 +22,10 @@
 
 공통 헤더 앞에 [건너뛰기 링크](/components/skip-link)를 두면 키보드로 바로 본문에 갈 수 있습니다. 이동 대상은 각 페이지에 하나만 둡니다.
 
+## Vue에서 PC 메뉴를 어떤 슬롯에 넣나요? {#implementation}
+
+`KrdsHeader`의 `#navigation`에 `KrdsMainMenu`를 배치합니다. 기관 로고는 `#branding`, 언어 설정 같은 보조 기능은 `#utility`로 구분합니다.
+
 ## API
 
 ## KrdsHeader
