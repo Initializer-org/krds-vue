@@ -37,11 +37,16 @@ const descriptions = new Set()
 const modified = new Map(
   [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(([, url, time]) => [decode(url), time])
 )
+const searchIndex = globSync('assets/**/@localSearchIndex*.js', { cwd: dist }).map(read).join('\n')
+assert(searchIndex, '문서 검색 색인 누락')
 const aiIndex = read('llms.txt')
 const aiFull = read('llms-full.txt')
 
 // 통합 문서에는 원래 문서의 디렉터리가 없다. 코드 예제를 제외하고 실제 출력 링크를 검사한다.
-for (const doc of [aiIndex, aiFull]) {
+const rules = read('ai/guidelines.md')
+assert(rules.includes(`${pkg.name}@${pkg.version}`), 'AI 지침 패키지 버전 오류')
+assert(read('ai/krds-vue.mdc').endsWith(rules), 'Cursor 지침 본문 불일치')
+for (const doc of [aiIndex, aiFull, rules]) {
   const prose = doc.replace(/^```.*?\n```$/gms, '').replace(/`[^`\n]*`/g, '')
   for (const [, markdown, htmlLink] of prose.matchAll(/\]\(([^)\s]+)\)|href="([^"]+)"/g)) {
     const href = markdown ?? htmlLink
@@ -92,6 +97,7 @@ function checkAnswers(html, url) {
   for (const doc of [aiIndex, article]) assert.equal(doc.includes(`](${url}?tab=api)`), api, `${url} API 안내 불일치`)
 }
 
+const contentLinks = new Map()
 const indexed = []
 for (const file of files) {
   const html = read(file)
@@ -109,6 +115,14 @@ for (const file of files) {
   }
 
   indexed.push(url)
+  const mainHtml = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1]
+  assert(mainHtml, `${file}: 본문 영역 누락`)
+  const links = elements(mainHtml, 'a')
+    .filter(link => link.href && !link.href.startsWith('#'))
+    .map(link => new URL(link.href, url))
+    .filter(target => target.origin === siteUrl)
+    .map(target => target.origin + target.pathname)
+  contentLinks.set(url, links)
   assert(!noindex, `${file}: 문서가 noindex 상태`)
   assert.equal(canonical.length, 1, `${file}: canonical은 하나여야 함`)
   assert.equal(canonical[0].href, url, `${file}: canonical URL 불일치`)
@@ -118,6 +132,9 @@ for (const file of files) {
   const description = descriptionsOnPage[0].content
   assert(title && !titles.has(title), `${file}: 제목 누락 또는 중복`)
   assert(description && !descriptions.has(description), `${file}: 설명 누락 또는 중복`)
+  if (['guide/login.html', 'guide/data-lookup.html', 'guide/multi-step.html'].includes(file)) {
+    assert(!description.includes('?') && /pending|done|StepIndicator/.test(description), `${file}: 설명에 구현 방법이 필요합니다`)
+  }
   if (file.startsWith('guide/')) {
     assert.equal(title.split('KRDS Vue').length, 2, `${file}: 가이드 제목에 프로젝트 이름을 한 번만 표시하세요`)
   }
@@ -126,8 +143,17 @@ for (const file of files) {
   assert(/<html[^>]+lang="ko-KR"/.test(html), `${file}: 문서 언어 누락`)
   assert.equal(elements(html, 'h1').length, 1, `${file}: 정적 HTML 제목 개수 오류`)
   if (file === 'index.html') assert.equal(elements(html, 'main').length, 1, '홈 본문 영역 누락')
+  const card = /^(components|guide)\//.test(file) && !file.endsWith('/index.html')
+  const imageFile = card ? 'og/' + file.replace(/\.html$/, '.png') : 'og-image.png'
+  const image = `${siteUrl}/${imageFile}`
+  const png = readFileSync(resolve(dist, imageFile))
+  assert.equal(png.subarray(1, 4).toString(), 'PNG', imageFile)
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], imageFile)
   for (const [key, expected] of Object.entries({
     'og:url': url,
+    'og:image': image,
+    'twitter:image': image,
+    ...(card && { 'og:image:alt': title, 'twitter:image:alt': title }),
     'og:title': title,
     'og:description': description,
     'twitter:title': title,
@@ -145,6 +171,8 @@ for (const file of files) {
   const article = graph.find(node => node['@type'] === 'TechArticle')
   if (article) assert.equal(article.dateModified, document.dateModified, `${file}: 본문 수정일 불일치`)
   assert.equal(document?.url, url, `${file}: 문서 schema URL 불일치`)
+  assert.equal(document.image, image)
+  if (article) assert.equal(article.image, image)
   assert.equal(document.description, description, `${file}: 문서 schema 설명 불일치`)
   assert(
     graph.some(node => node['@type'] === 'WebSite'),
@@ -173,11 +201,25 @@ for (const file of files) {
   }
   if (file.startsWith('components/') && file !== 'components/index.html') {
     checkAnswers(html, url)
+    const apiRows = [...(html.split('id="doc-panel-api"')[1] ?? '').split('</main>')[0].matchAll(/<tr\b([^>]*)><td>(.*?)<\/tr>/gs)]
+    const rowIds = new Set()
+    for (const [, attributes, cells] of apiRows) {
+      const id = attrs(attributes).id
+      assert(id?.startsWith('api-') && !rowIds.has(id), `${file}: API 항목 ID 누락 또는 중복 ${id}`)
+      rowIds.add(id)
+      assert(searchIndex.includes(`${new URL(url).pathname}#${id}`), `${file}: 검색 색인 누락 ${id}`)
+      const target = `${url}?tab=api#${id}`
+      assert(
+        elements(cells, 'a').some(a => a.href && new URL(a.href, url).href === target),
+        `${target} 복사 링크 누락`
+      )
+      assert(aiFull.includes(`](${target})`), `${target} AI 링크 누락`)
+    }
     const implementation = html.match(/<h2 id="implementation"[^>]*>[^<]*\?.*?<\/h2><p>(.*?)<\/p>/s)?.[1]
     assert(implementation?.includes('<code>'), `${file}: 구현 질문과 API를 설명하는 답변 누락`)
     for (const [table] of html.matchAll(/<table\b[^>]*>.*?<\/table>/gs)) {
       if (!table.includes('<th>설명</th>')) continue
-      for (const [index, match] of [...table.matchAll(/<tr><td>(.*?)<\/tr>/gs)].entries()) {
+      for (const [index, match] of [...table.matchAll(/<tr\b[^>]*><td>(.*?)<\/tr>/gs)].entries()) {
         const description = match[1].split('</td>').at(-2) ?? ''
         assert(/>[^<>]*[\p{L}\p{N}]/u.test(description), `${file}: API 표 ${index + 1}행 설명 누락`)
       }
@@ -201,8 +243,8 @@ for (const file of files) {
     if (link.href?.startsWith('https://www.krds.go.kr/html/site/component/')) {
       assert(aiIndex.includes(link.href) && aiFull.includes(link.href), `${file}: AI 문서에 KRDS 원문 누락`)
     }
-    if (!link.href?.startsWith('/') || link.href.startsWith('//')) continue
-    const target = new URL(link.href, siteUrl)
+    if (!link.href || !/^(?:\/(?!\/)|\.{1,2}\/|\?)/.test(link.href)) continue
+    const target = new URL(link.href, url)
     const pathname = decodeURIComponent(target.pathname).slice(1)
     const targetFile = pathname.endsWith('/') || !pathname ? `${pathname}index.html` : `${pathname}.html`
     if (/\.[a-z0-9]+$/i.test(pathname)) continue
@@ -215,6 +257,14 @@ for (const file of files) {
   }
 }
 assert.deepEqual([...sitemap].sort(), indexed.sort(), 'sitemap과 색인 대상 HTML이 다름')
+// 사이드바나 JS 실행 없이도 홈 본문과 그 다음 페이지에서 모든 문서를 찾을 수 있어야 한다.
+const homeUrl = siteUrl + '/'
+const directLinks = contentLinks.get(homeUrl)
+const fromHome = new Set([homeUrl, ...directLinks])
+for (const href of directLinks) {
+  for (const path of contentLinks.get(href) ?? []) fromHome.add(path)
+}
+for (const page of sitemap) assert(fromHome.has(page), `홈 본문에서 두 번 안에 갈 수 없는 문서: ${page}`)
 const componentArticle = slug => aiFull.split(`원문: ${siteUrl}/components/${slug}\n`)[1]?.split('\n\n---\n\n')[0]
 function checkDefault(slug, name, value) {
   const html = read(`components/${slug}.html`)
@@ -252,6 +302,19 @@ for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL
   assert(article, `llms-full.txt에 ${url} 원문 링크 누락`)
   // 화면에서 복사하는 코드와 AI에 제공하는 코드가 같은지 본문 순서대로 비교한다.
   const path = new URL(url).pathname.slice(1)
+  const standalone = read(`ai/${path}.md`)
+  const html = read(`${path}.html`)
+  const resource = `/ai/${path}.md`
+  assert(
+    elements(html, 'a').some(link => link.href === resource),
+    `${url} Markdown 다운로드 누락`
+  )
+  assert(
+    elements(html, 'link').some(link => link.rel === 'alternate' && link.type === 'text/markdown' && link.href === siteUrl + resource),
+    `${url} Markdown 대체 주소 누락`
+  )
+  assert(aiIndex.includes(`](${url.replace(siteUrl, siteUrl + '/ai')}.md)`), `${url} Markdown 주소 누락`)
+  assert(standalone.includes(`${pkg.name}@${pkg.version}`) && standalone.includes(article.trim()), `${url} Markdown 본문 불일치`)
   const main = read(`${path}.html`).split('<main')[1].split('</main>')[0]
   if (path.startsWith('guide/')) {
     const questions = [...main.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/gs)].filter(([, , heading]) => plain(heading).endsWith('?'))

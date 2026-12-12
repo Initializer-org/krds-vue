@@ -1,6 +1,6 @@
 ---
 title: 데이터 조회와 재시도
-description: 'KRDS Vue 실습 예제입니다. 검색 결과가 없을 때와 요청이 실패했을 때를 어떻게 구분하나요? 실행 가능한 코드로 확인하세요.'
+description: 'KRDS Vue 데이터 조회 예제는 done 상태의 빈 배열을 결과 없음으로 표시합니다. 요청에 실패하면 error 상태에서 같은 조건으로 재시도할 수 있습니다.'
 ---
 
 <script setup>

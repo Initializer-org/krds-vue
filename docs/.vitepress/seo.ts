@@ -37,6 +37,8 @@ export function documentationHead(context: DocumentationContext): HeadConfig[] {
   const home = path === 'index.md'
   const collection = path === 'components/index.md'
   const article = !collection && /^(guide|components)\//.test(path)
+  const image = article ? `${siteUrl}/og/${path.replace(/\.md$/, '.png')}` : `${siteUrl}/og-image.png`
+  const imageAlt = article ? title : `${siteName} 컴포넌트 라이브러리`
   const websiteId = `${siteUrl}/#website`
   const softwareId = `${siteUrl}/#software`
   const breadcrumbId = `${url}#breadcrumb`
@@ -78,6 +80,7 @@ export function documentationHead(context: DocumentationContext): HeadConfig[] {
       url,
       name: title,
       headline: title,
+      image,
       description,
       inLanguage: 'ko-KR',
       isPartOf: { '@id': websiteId },
@@ -92,6 +95,7 @@ export function documentationHead(context: DocumentationContext): HeadConfig[] {
       '@type': 'TechArticle',
       '@id': `${url}#article`,
       headline: title,
+      image,
       description,
       url,
       inLanguage: 'ko-KR',
@@ -110,13 +114,16 @@ export function documentationHead(context: DocumentationContext): HeadConfig[] {
 
   return [
     ['link', { rel: 'canonical', href: url }],
+    ...(article ? [['link', { rel: 'alternate', type: 'text/markdown', href: `${siteUrl}/ai/${path}` }] as HeadConfig] : []),
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:title', content: title }],
     ['meta', { property: 'og:description', content: description }],
-    ['meta', { property: 'og:image:alt', content: `${siteName} 컴포넌트 라이브러리` }],
+    ['meta', { property: 'og:image', content: image }],
+    ['meta', { property: 'og:image:alt', content: imageAlt }],
     ['meta', { name: 'twitter:title', content: title }],
     ['meta', { name: 'twitter:description', content: description }],
-    ['meta', { name: 'twitter:image:alt', content: `${siteName} 컴포넌트 라이브러리` }],
+    ['meta', { name: 'twitter:image', content: image }],
+    ['meta', { name: 'twitter:image:alt', content: imageAlt }],
     // 문서 제목에 HTML이 들어와도 script 요소를 닫지 못하게 직렬화한다.
     [
       'script',

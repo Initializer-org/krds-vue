@@ -171,6 +171,22 @@ document.documentElement.setAttribute('data-krds-mode', 'high-contrast')
 
 [민원 신청서 만들기](/guide/application)에서 입력 검증과 본인확인 수단 선택을 실습하고, [AI로 개발하기](/guide/ai)에서 예제와 API가 포함된 문서를 확인하세요.
 
+## 설치 후 컴포넌트를 찾지 못하면 어떻게 하나요? {#troubleshooting}
+
+`npm ls vue @krds.ui/vue`로 실제 버전을 확인하세요. Vue 3.5 이상 4 미만과 ESM 환경이 필요합니다. `Failed to resolve component`가 뜨면 사용하는 파일의 `script setup`에서 `KrdsButton`을 가져오거나 앱의 `mount` 전에 플러그인을 등록하세요.
+
+다른 환경에서 옮겨 왔다면 [프레임워크별 패키지와 문서 범위](/guide/faq#component-coverage)를 먼저 비교하세요.
+
+## 버튼에 스타일이 없거나 다른 CSS와 충돌하면 어떻게 하나요? {#style-conflicts}
+
+앱 진입점 또는 Nuxt의 `css` 설정 중 한 곳에 `@krds.ui/vue/style`을 등록하세요. 아이콘만 비어 있으면 네트워크 탭에서 스타일시트가 참조하는 이미지 경로가 배포 뒤에도 열리는지 확인합니다.
+
+개발자 도구에서 [버튼](/components/button)을 선택해 적용된 여백과 색상 규칙을 확인하세요. 전역 초기화 규칙이 덮어쓰면 적용 범위를 좁히고, 필요한 화면 안에서만 디자인 토큰을 조정합니다.
+
+## 서버 렌더링과 브라우저의 첫 화면이 다르면 어떻게 하나요? {#ssr-check}
+
+Nuxt에서 서버와 클라이언트가 같은 초기값을 그리는지 확인하세요. `window`와 `localStorage`는 `onMounted`에서 읽고, 플러그인은 양쪽에서 같은 컴포넌트를 등록하세요. [Nuxt 설정](#nuxt)과 비교한 뒤 페이지를 새로고침해서 확인합니다.
+
 ## 실습 예제
 
 - [로그인 폼과 오류 처리](/guide/login)에서 중복 제출을 막고 입력 오류를 표시합니다.

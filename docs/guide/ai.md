@@ -12,7 +12,7 @@ Claude Code, Cursor, GitHub Copilot 같은 AI 코딩 도구가 KRDS Vue를 올�
 AI가 KRDS Vue로 화면을 만들 때 따를 규칙을 지침 파일로 정리했습니다.
 
 - 설치와 설정 (스타일, 전역 등록, 전역 타입, Nuxt)
-- 공공 누리집 페이지 레이아웃 (공식 배너, 헤더, 메인 메뉴, 사이드 메뉴, 푸터, 운영기관 식별자)
+- 공공 누리집 페이지 레이아웃 (헤더, 메인 메뉴, 사이드 메뉴, 푸터, 운영기관 식별자)
 - 폼 구성과 `v-model` 사용법
 - 자주 쓰는 컴포넌트의 핵심 속성
 - 직접 쓰는 CSS의 디자인 토큰 (색·간격·모서리·글자)
@@ -43,6 +43,12 @@ AI가 KRDS Vue로 화면을 만들 때 따를 규칙을 지침 파일로 정리�
 - <a href="/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a>: 가이드와 모든 컴포넌트 문서를 한 파일로 (예제 코드와 Props·Events·Slots 표 포함)
 
 전체 문서에는 [자주 묻는 질문](/guide/faq)과 각 문서의 원문 URL도 포함됩니다. 답변의 근거를 확인하거나 공유할 때는 해당 원문 페이지를 참고하세요. 이 파일들은 AI 도구에 문맥을 전달하기 위한 보조 자료이며, 검색 노출이나 AI 답변 인용을 보장하지 않습니다.
+
+## 한 문서의 코드와 API만 전달하려면 어떻게 하나요? {#single-document}
+
+<a href="/ai/components/button.md" download>버튼 Markdown</a>처럼 문서 경로 앞에 `/ai`를 붙이고 `.md`를 덧붙이면 해당 문서의 패키지 버전과 원문, 예제를 함께 받을 수 있습니다. 가이드도 <a href="/ai/guide/application.md" download>신청서 Markdown</a>처럼 제공합니다.
+
+[문서 목차](/llms.txt)에서 필요한 Markdown 파일을 고르세요. API 표에서 항목 이름 옆의 링크를 누르면 그 행의 주소가 복사됩니다. 답변을 검토할 때 같은 버전의 원문과 대조하세요.
 
 ## 답변의 근거는 어디에서 확인하나요? {#verify-sources}
 

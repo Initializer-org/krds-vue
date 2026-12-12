@@ -44,8 +44,10 @@ npm install @krds.ui/vue
 
 [설치와 Nuxt 설정](/guide/getting-started), [컴포넌트별 예제와 API](/components/), [자주 묻는 질문](/guide/faq)에서 적용 방법을 확인하세요. AI 코딩 도구용 문서는 [AI로 개발하기](/guide/ai)에서 제공합니다.
 
+[범위 슬라이더](/components/range-slider#implementation)에서 음량을 퍼센트로 표시하거나 [날짜 입력](/components/date-input)과 [파일 업로드](/components/file-upload)를 [민원 신청서](/guide/application)에 연결해 보세요.
+
 ## 컴포넌트 미리보기
 
-공공 서비스 화면을 KRDS Vue 컴포넌트로 조합한 예시입니다. 직접 입력하고 선택해 보세요. 상단 화면 모드 버튼으로 "선명하게 (어두운 배경)" 모드도 확인할 수 있습니다.
+공공 서비스 화면을 KRDS Vue 컴포넌트로 조합한 예시입니다. [플레이그라운드](/playground)에서 민원 서비스의 화면 구성도 살펴보세요. 상단 화면 모드 버튼으로 "선명하게 (어두운 배경)" 모드도 확인할 수 있습니다.
 
 <HomeShowcase />
