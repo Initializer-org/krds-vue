@@ -5,7 +5,7 @@ import ValueEnd from './demos/range-slider/ValueEnd.vue'
 
 # 범위슬라이드 Range slider
 
-범위 슬라이더는 사용자가 연속된 옵션 범위에서 값을 선택할 수 있도록 하는 경우 사용한다. 사용자가 선택한 값은 선택하는 동안 계속 보이도록 표시하여야 한다.
+`KrdsRangeSlider`의 `min`과 `max`로 범위를 제한하고 `v-model`로 선택한 숫자를 받아 화면에 반영합니다.
 
 ## 기본
 
@@ -35,6 +35,10 @@ import ValueEnd from './demos/range-slider/ValueEnd.vue'
 - 기본 `<input type="range">`라 핸들을 끌거나 트랙을 눌러 값을 바꾸고, 키보드로는 <kbd>←</kbd>/<kbd>→</kbd>(또는 <kbd>↓</kbd>/<kbd>↑</kbd>)로 한 단계씩, <kbd>Home</kbd>/<kbd>End</kbd>로 최솟값/최댓값을 고릅니다.
 - `value-text`를 주면 화면낭독기가 숫자 대신 바꾼 글자(예: `조금 크게`, `50%`)를 읽습니다.
 - 키보드 초점은 핸들 둘레에 표시됩니다.
+
+## 정확한 값을 입력해야 할 때도 슬라이더가 적합한가요? {#usage-tip}
+
+글자 크기나 밝기처럼 결과를 보며 조절할 때 유용합니다. 정확한 금액을 지정해야 한다면 [입력 필드](/components/input)를 함께 두고 양쪽 값을 동기화하세요.
 
 ## API
 

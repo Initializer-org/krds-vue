@@ -9,7 +9,7 @@ import Persistent from './demos/modal/Persistent.vue'
 
 # 모달 Modal
 
-모달은 대화창의 한 종류로 기본 창에 종속된 요소이다. 기본 창과 겹쳐져 가장 상단에 표시되며, 이때 기본 창은 비활성 상태로 전환되어 상호작용이 불가능하므로 사용자는 모달에서의 단일한 과업 또는 메시지에 집중할 수 있다.
+`KrdsModal`의 `v-model`로 확인 창을 여닫고 열린 동안 키보드 초점을 대화 상자 안에 유지합니다.
 
 ## 기본
 
@@ -50,6 +50,10 @@ import Persistent from './demos/modal/Persistent.vue'
 <div class="demo vp-raw"><Persistent /></div>
 
 <<< ./demos/modal/Persistent.vue
+
+## 대화 상자를 닫은 뒤 초점은 어디로 가야 하나요? {#usage-tip}
+
+기본적으로 창을 열었던 [버튼](/components/button)으로 돌아갑니다. 삭제 후 버튼까지 사라진다면 다음 항목이나 목록 제목으로 초점을 옮겨 사용자가 작업을 이어가게 하세요.
 
 ## API
 

@@ -6,7 +6,7 @@ import NumberBadge from './demos/badge/NumberBadge.vue'
 
 # 배지 Badge
 
-컴포넌트에 대한 빠른 인지와 탐색을 돕기 위해 컴포넌트 근처에 표시되는 작은 문자 또는 숫자 데이터이다. 컴포넌트의 분류 체계, 구조화된 정보, 상태 정보, 기타 메타 데이터를 표시할 수 있으며 사용자의 주의를 끌기 위해 색상을 활용할 수 있다.
+`KrdsBadge`의 기본 슬롯에 처리 상태를 넣고 `type`과 `color`로 테두리와 색을 정합니다.
 
 ## 기본
 
@@ -29,6 +29,10 @@ import NumberBadge from './demos/badge/NumberBadge.vue'
 <div class="demo vp-raw"><NumberBadge /></div>
 
 <<< ./demos/badge/NumberBadge.vue
+
+## 처리 상태를 색만으로 구분해도 되나요? {#usage-tip}
+
+색이 보이지 않아도 구분되도록 ‘접수’, ‘검토 중’, ‘반려’를 글자로 적으세요. [표](/components/table)에서는 상태 열에 배치하면 여러 건을 비교하기 쉽습니다.
 
 ## API
 

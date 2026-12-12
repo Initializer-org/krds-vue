@@ -99,6 +99,16 @@ for (const file of files) {
       `${file}: TechArticle 연결 누락`
     )
   }
+  if (file === 'playground.html') {
+    assert(!document.mainEntity && !graph.some(node => node['@type'] === 'TechArticle'), '플레이그라운드는 WebPage만 사용')
+  }
+  if (file.startsWith('components/') && file !== 'components/index.html') {
+    const tip = html.match(/<h2 id="usage-tip"[^>]*>[^<]*\?.*?<\/h2><p>(.*?)<\/p>/s)?.[1] ?? ''
+    assert(
+      elements(tip, 'a').some(a => a.href?.startsWith('/components/') && new URL(a.href, siteUrl).pathname !== new URL(url).pathname),
+      `${file}: 사용 질문과 답변에 관련 컴포넌트 링크 누락`
+    )
+  }
   // JSON-LD 참조가 동일 graph 안의 실제 entity를 가리키는지 확인한다.
   const ids = new Set(graph.map(node => node['@id']))
   for (const node of graph) {
@@ -129,17 +139,19 @@ assert((faq.match(/<h2\b/g) ?? []).length >= 6, 'FAQ 질문·답변이 정적 HT
 assert(!read('guide/getting-started.html').includes('아직 npm에 배포하지 않았습니다'), '배포 상태 안내가 오래됨')
 const aiIndex = read('llms.txt')
 const aiFull = read('llms-full.txt')
-for (const path of ['guide/getting-started', 'guide/ai', 'guide/faq', 'components/button']) {
-  assert(aiIndex.includes(`${siteUrl}/${path}`), `llms.txt에 ${path} 누락`)
-  assert(aiFull.includes(`원문: ${siteUrl}/${path}\n`), `llms-full.txt에 ${path} 원문 링크 누락`)
+for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL(url).pathname))) {
+  assert(aiIndex.includes(`](${url})`), `llms.txt에 ${url} 누락`)
+  assert(aiFull.includes(`원문: ${url}\n`), `llms-full.txt에 ${url} 원문 링크 누락`)
 }
-const packageInfo = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
-assert(aiFull.includes(`${packageInfo.name}@${packageInfo.version}`), 'AI 문서 패키지 버전 불일치')
-assert(aiFull.includes(packageInfo.peerDependencies.vue), 'AI 문서 Vue 지원 범위 불일치')
+assert(aiFull.includes(`${pkg.name}@${pkg.version}`), 'AI 문서 패키지 버전 불일치')
+assert(!/^<<< |<ComponentApi name=/m.test(aiFull), 'AI 문서 예제 또는 API 표가 펼쳐지지 않음')
+assert(aiFull.includes('| variant |'), 'AI 문서 API 표 누락')
+const application = aiFull.split(`원문: ${siteUrl}/guide/application\n`)[1]?.split('\n\n---\n\n')[0]
+assert(application?.includes('본인확인 수단을 선택하세요.'), 'AI 문서에 민원 신청 예제 코드 누락')
+assert(aiFull.includes(pkg.peerDependencies.vue), 'AI 문서 Vue 지원 범위 불일치')
 const faqText = aiFull.split(`원문: ${siteUrl}/guide/faq\n`)[1]?.split('\n\n---\n\n')[0]
 assert(faqText?.includes('## 라이선스와 AI 도구용 문서는 어디에 있나요?'), 'AI 문서 FAQ 본문 누락')
 assert(faqText?.includes('<script setup lang="ts">'), 'AI 문서의 Vue 코드 예제 손상')
-assert(!aiFull.includes('<ComponentApi name='), 'AI 문서 API 표가 펼쳐지지 않음')
 for (const file of ['llms.txt', 'llms-full.txt', 'ai/guidelines.md', 'ai/krds-vue.mdc']) {
   assert(read(file).includes(`npm install ${pkg.name}`), `${file}: AI 문서 npm 설치 명령 누락`)
   assert(read(file).includes(`https://www.npmjs.com/package/${pkg.name}`), `${file}: AI 문서 npm 링크 누락`)

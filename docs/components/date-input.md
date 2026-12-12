@@ -9,7 +9,7 @@ import TeleportDemo from './demos/date-input/Teleport.vue'
 
 # 날짜 입력 필드 Date input
 
-날짜 입력 필드는 사용자가 특정 날짜 또는 기간을 입력하거나 선택하는 데 사용되는 요소이다.
+`KrdsDateInput`에서 달력을 열어 신청일을 선택하거나 날짜를 직접 입력하고 `v-model`로 값을 받습니다.
 
 ## 기본
 
@@ -61,6 +61,10 @@ import TeleportDemo from './demos/date-input/Teleport.vue'
 <div class="demo vp-raw"><TeleportDemo /></div>
 
 <<< ./demos/date-input/Teleport.vue
+
+## 시작일이 종료일보다 늦으면 어떻게 처리하나요? {#usage-tip}
+
+두 값이 유효한 날짜인지 먼저 확인한 뒤 순서를 비교하세요. 역순이면 입력한 값을 남겨 두고 [입력 필드](/components/input) 아래에 ‘종료일을 시작일 이후로 선택하세요’라고 안내합니다.
 
 ## API
 

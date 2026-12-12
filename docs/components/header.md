@@ -1,8 +1,6 @@
 # 헤더 Header
 
-헤더는 웹사이트의 상단 헤더 영역을 구성하는 컴포넌트이다.
-유틸리티 메뉴, 브랜딩 영역, 네비게이션 메뉴를 슬롯을 통해 유연하게 구성할 수 있다.
-네비게이션 슬롯에는 KrdsMainMenu 등 완성된 메뉴 컴포넌트를 그대로 전달한다.
+`KrdsHeader`의 `utility`, `branding`, `navigation` 슬롯에 공통 기능과 기관명, 주 메뉴를 배치합니다.
 
 ## 기본
 
@@ -19,6 +17,10 @@
 1024px 미만 화면에서는 유틸리티 메뉴와 PC 메인 메뉴가 숨겨지고 전체메뉴 버튼이 표시됩니다. 전체메뉴 버튼의 `aria-controls`를 모바일 드로어 id(`KrdsMainMenu`의 `mobileId`, 기본값 `mobile-nav`)에 연결하고 `v-model:open`으로 드로어를 엽니다. 아래는 같은 예제를 문서 폭(1024px 미만) 그대로 띄운 것으로, 전체메뉴 버튼으로 드로어를 확인할 수 있습니다.
 
 <DemoFrame src="/frame/header/basic" title="헤더 모바일 예제" :height="640" />
+
+## 모든 화면에서 긴 메뉴를 거쳐야 하나요? {#usage-tip}
+
+공통 헤더 앞에 [건너뛰기 링크](/components/skip-link)를 두면 키보드로 바로 본문에 갈 수 있습니다. 이동 대상은 각 페이지에 하나만 둡니다.
 
 ## API
 

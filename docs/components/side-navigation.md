@@ -6,7 +6,7 @@ import Multiple from './demos/side-navigation/Multiple.vue'
 
 # 사이드 메뉴 Side navigation
 
-사이드 메뉴는 서브 화면 내에서의 이동을 위해 사용하는 메뉴이다. 일반적으로 본문 영역의 좌측에 사이드바 형태로 제공된다. 메인 메뉴보다 훨씬 좁고 깊은 페이지 구조 탐색에 사용되기 때문에 링크의 개수가 많고 복잡하게 표현되기 쉽다.
+`KrdsSideNavigation`에 `v-model`로 메뉴 배열을 연결하고 `subItems`로 하위 탐색 항목을 구성합니다.
 
 ## 기본
 
@@ -33,6 +33,10 @@ import Multiple from './demos/side-navigation/Multiple.vue'
 <div class="demo vp-raw"><Multiple /></div>
 
 <<< ./demos/side-navigation/Multiple.vue
+
+## 현재 메뉴와 상위 메뉴를 어떻게 구분하나요? {#usage-tip}
+
+현재 경로에 해당하는 항목만 선택 상태로 표시하고 상위 그룹은 펼쳐 둡니다. 사이트 전체에서의 위치는 [브레드크럼](/components/breadcrumb)으로 보여 주세요.
 
 ## API
 

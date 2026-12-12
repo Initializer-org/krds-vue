@@ -34,6 +34,7 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
   const link = (file: string) => `${siteUrl}/${file.replace(/\.md$/, '')}`
   const guides = [
     ['시작하기', 'guide/getting-started.md'],
+    ['민원 신청서 만들기', 'guide/application.md'],
     ['AI로 개발하기', 'guide/ai.md'],
     ['자주 묻는 질문', 'guide/faq.md']
   ]
@@ -146,7 +147,7 @@ const toPlain = (file: string, meta: Record<string, ComponentApi>, aliases: Reco
     .flatMap(line => {
       if (line.startsWith('```')) inFence = !inFence
       if (inFence) return [line]
-      const snippet = line.match(/^<<< (\.\/\S+\.vue)$/)
+      const snippet = line.match(/^<<< (\.{1,2}\/\S+\.vue)$/)
       if (snippet) return ['```vue', readFileSync(resolve(dirname(file), snippet[1]), 'utf-8').trimEnd(), '```']
       const api = line.match(/^<ComponentApi name="(\w+)" \/>$/)
       if (api) return [meta[api[1]] ? apiTables(meta[api[1]], aliases) : '']

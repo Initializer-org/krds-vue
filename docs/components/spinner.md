@@ -6,7 +6,7 @@ import InputLoading from './demos/spinner/InputLoading.vue'
 
 # 스피너 Spinner
 
-스피너는 화면이나 요소의 다양한 처리 상태를 시각적으로 표시한 것으로 화면 전체나 일부 요소에 접근하기 위해 일정 시간 동안 대기해야 함을 사용자에게 안내한다.
+`KrdsSpinner`는 부모 영역 중앙에 로딩 상태를 표시하고 `role="status"`로 처리 중임을 알립니다.
 
 ## 기본
 
@@ -31,6 +31,10 @@ import InputLoading from './demos/spinner/InputLoading.vue'
 <div class="demo vp-raw"><InputLoading /></div>
 
 <<< ./demos/spinner/InputLoading.vue
+
+## 조회 중과 결과 없음을 어떻게 구분하나요? {#usage-tip}
+
+요청이 진행되는 동안만 스피너를 보여 줍니다. 응답이 비었다면 [표](/components/table) 영역에 ‘검색 결과가 없습니다’를, 요청이 실패했다면 재시도 방법을 표시하세요.
 
 ## API
 

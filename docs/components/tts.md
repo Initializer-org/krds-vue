@@ -8,7 +8,7 @@ import Disabled from './demos/tts/Disabled.vue'
 
 # 음성 지원 TTS
 
-TTS(Text-to-Speech)는 텍스트를 음성으로 변환하여 읽어주는 기능을 제공하는 버튼 컴포넌트이다. Web Speech API를 사용하며, 볼륨 아이콘과 재생 아이콘 두 가지 타입을 지원한다.
+`KrdsTts`에 `text`로 읽을 문장을 전달하면 한국어 음성을 재생하고 같은 버튼으로 중지할 수 있습니다.
 
 ## 기본
 
@@ -43,6 +43,10 @@ TTS(Text-to-Speech)는 텍스트를 음성으로 변환하여 읽어주는 기�
 <div class="demo vp-raw"><Disabled /></div>
 
 <<< ./demos/tts/Disabled.vue
+
+## 읽어 주기 기능이 있으면 화면 낭독기용 설명을 생략해도 되나요? {#usage-tip}
+
+읽어 주기는 지정한 문장만 재생합니다. 아이콘의 이름이나 조작 안내는 [숨긴 콘텐츠](/components/sr-only) 등으로 별도 제공해 키보드와 화면 낭독기로도 확인할 수 있게 합니다.
 
 ## API
 

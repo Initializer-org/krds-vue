@@ -1,6 +1,6 @@
 # 콘텐츠 내 탐색 In-page navigation
 
-콘텐츠 내 탐색은 사용자가 본문의 구조를 훑어보고 원하는 콘텐츠로 빠르게 이동할 수 있도록 하는 탐색 수단이다. 화면을 스크롤 할 때 특정 위치에 고정되어 콘텐츠의 목차 역할을 하는 동시에 사용자가 페이지 내 탐색에서 특정 항목을 클릭하면 연결된 섹션으로 스크롤 된다.
+`KrdsInPageNavigation`의 `items`에 본문 섹션을 등록하면 스크롤 위치에 따라 현재 읽는 구간을 표시합니다.
 
 ## 기본
 
@@ -9,6 +9,10 @@
 <DemoFrame src="/frame/in-page-navigation/basic" title="콘텐츠 내 탐색 기본 예제" :height="620" :width="800" />
 
 <<< ./demos/in-page-navigation/Basic.vue
+
+## 목차를 눌러도 해당 섹션으로 이동하지 않는 이유는 무엇인가요? {#usage-tip}
+
+목차의 `#process`와 본문 제목의 `id="process"`처럼 철자와 대소문자를 맞추고 중복 ID를 제거하세요. 페이지 간 이동에는 [사이드 메뉴](/components/side-navigation)를 사용합니다.
 
 ## API
 

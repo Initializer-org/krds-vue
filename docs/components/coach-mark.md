@@ -4,7 +4,7 @@ import Basic from './demos/coach-mark/Basic.vue'
 
 # 코치마크 Coach mark
 
-코치마크는 사용자에게 새로 도입된 기능을 안내하거나, 여러 단계를 거쳐 수행해야 하는 복잡한 과업을 사용자가 보다 쉽게 완료할 수 있도록 세부 수행 단계별로 고맥락적 도움말을 제공하는 컴포넌트이다.
+여러 `KrdsCoachMark`가 하나의 `v-model`을 공유하면 현재 단계와 일치하는 입력 영역에만 안내를 띄울 수 있습니다.
 
 ## 기본
 
@@ -13,6 +13,10 @@ import Basic from './demos/coach-mark/Basic.vue'
 <div class="demo vp-raw"><Basic /></div>
 
 <<< ./demos/coach-mark/Basic.vue
+
+## 안내가 끝난 뒤 같은 설명을 다시 보려면 어떻게 하나요? {#usage-tip}
+
+‘사용법 다시 보기’ 버튼에서 첫 단계로 돌아가도록 연결하세요. 입력 중 자주 확인하는 조건은 해당 필드 옆 [도움말](/components/contextual-help)에도 제공합니다.
 
 ## API
 
