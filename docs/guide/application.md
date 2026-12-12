@@ -9,9 +9,9 @@ import Application from '../components/demos/Application.vue'
 
 # 민원 신청서와 본인확인 수단 선택
 
-`KrdsInput`과 `KrdsRadio`에 각각 `v-model`로 상태를 연결합니다. 두 라디오에 같은 `name`과 같은 `ref`를 사용하고 `@submit.prevent`에서 값을 검사합니다.
+## 신청서 입력을 어떻게 검증하나요? {#validate-form}
 
-## 신청서 입력을 어떻게 검증하나요?
+신청인 이름은 `trim()`으로 앞뒤 공백을 제거한 뒤 빈 값인지 확인하고, 본인확인 수단을 선택했는지 검사합니다. `KrdsInput`과 `KrdsRadio`에 각각 `v-model`로 상태를 연결합니다. 두 라디오에 같은 `name`과 같은 `ref`를 사용하고 `@submit.prevent`에서 값을 검사합니다.
 
 [설치와 스타일 설정](/guide/getting-started)을 마친 뒤 아래 예제를 실행하세요. 이 예제는 입력 내용을 현재 화면에서만 확인합니다. 실제 인증과 민원 접수는 진행하지 않으므로 테스트 이름을 사용하세요.
 
@@ -25,6 +25,6 @@ import Application from '../components/demos/Application.vue'
 
 <<< ../components/demos/Application.vue
 
-## 수단을 고르면 본인확인이 끝나나요?
+## 수단을 고르면 본인확인이 끝나나요? {#identity-verification}
 
 수단 선택은 어떤 인증 절차를 시작할지 정하는 단계입니다. 실제 서비스에서는 선택한 수단의 인증 절차를 연결하고 서버에서 성공을 확인한 뒤 [다음 단계](/components/step-indicator)로 이동하세요. 사용자가 인증을 취소하면 작성한 내용을 유지하고 수단을 다시 선택할 수 있게 합니다.

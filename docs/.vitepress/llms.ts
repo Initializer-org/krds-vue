@@ -68,7 +68,12 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
       .join(' · ')
   }
   // 문서별 기준 URL을 잃는 통합본에서도 질문과 API를 바로 인용할 수 있게 한다.
+  const guideLinks = (file: string) => {
+    const source = readFileSync(resolve(srcDir, file), 'utf-8').replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
+    return Array.from(source.matchAll(/^## (.+\?) \{#([a-z0-9-]+)\}$/gm), ([, question, id]) => `- [${question}](${link(file)}#${id})`)
+  }
   const references = (file: string) => {
+    if (file.startsWith('guide/')) return guideLinks(file).join('\n')
     if (!file.startsWith('components/')) return ''
     const url = link(file)
     const hasApi = /^## API$/m.test(readFileSync(resolve(srcDir, file), 'utf-8'))
@@ -89,7 +94,10 @@ export const writeAiFiles = async (srcDir: string, outDir: string, siteUrl: stri
     '',
     '## 가이드',
     '',
-    ...guides.map(([text, file]) => `- [${text}](${link(file)}): ${pageDescription(resolve(srcDir, file)) ?? ''}`),
+    ...guides.flatMap(([text, file]) => [
+      `- [${text}](${link(file)}): ${pageDescription(resolve(srcDir, file)) ?? ''}`,
+      ...guideLinks(file).map(item => `  ${item}`)
+    ]),
     '',
     '## 컴포넌트',
     ...componentGroups.flatMap(group => [
