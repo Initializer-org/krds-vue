@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.1.3](https://github.com/Initializer-org/krds-vue/compare/@krds.ui/vue-v1.1.2...@krds.ui/vue-v1.1.3) (2026-12-12)
+
+
+### Documentation
+
+* Vue 문서 검색과 API 링크, AI 예제 및 범위 슬라이더 안내 개선 ([#363](https://github.com/Initializer-org/krds-vue/issues/363)) ([ac6e843](https://github.com/Initializer-org/krds-vue/commit/ac6e8436346879897cf0f13c29cd89cdc7688f31))
+* Vue 문서의 프레임워크 전환과 가이드 답변 링크 개선 ([#361](https://github.com/Initializer-org/krds-vue/issues/361)) ([5f103da](https://github.com/Initializer-org/krds-vue/commit/5f103da40d65f9d616b74c89f86bad2a0fc3acaa))
+* Vue 플레이그라운드의 날짜 선택과 취소 동작 및 언어 메뉴 간격 통일 ([a166935](https://github.com/Initializer-org/krds-vue/commit/a1669353f083c07cbf1bfe7f03d318ae6353dc32))
+
 ## [1.1.2](https://github.com/Initializer-org/krds-vue/compare/@krds.ui/vue-v1.1.1...@krds.ui/vue-v1.1.2) (2026-12-12)
 
 
