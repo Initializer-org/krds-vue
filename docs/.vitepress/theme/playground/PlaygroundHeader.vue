@@ -69,7 +69,7 @@
         <li class="pg-home"><a href="/" class="krds-btn small text">KRDS Vue 문서로 돌아가기</a></li>
         <li>
           <KrdsLanguageSwitcher v-model="language" :language-list="languages" @keydown="moveLanguage">
-            <span class="sr-only">안내 언어 </span>{{ currentLanguage }}
+            <span class="sr-only">안내 언어</span>{{ ' ' + currentLanguage }}
             <template #prev-item>
               <p class="current-laguage"><span>플레이그라운드 소개 언어</span><strong>{{ currentLanguage }}</strong></p>
             </template>

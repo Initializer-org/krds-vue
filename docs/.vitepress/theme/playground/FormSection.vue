@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, watchPostEffect } from 'vue'
+  import { computed, nextTick, ref, watch, watchPostEffect } from 'vue'
   import {
     KrdsButton,
     KrdsCheckArea,
@@ -21,6 +21,25 @@
   const initial = () => ({ name: '', phone: '', type: '', date: '', content: '', receive: 'online', agree: false, notify: true })
   const form = ref(initial())
   const application = ref<HTMLFormElement>()
+  const calendarKey = ref(0)
+  // 달력의 임시 선택은 닫을 때 버리고 입력값은 v-model에 남긴다.
+  watch(
+    [application, calendarKey],
+    ([root], _, onCleanup) => {
+      const trigger = root?.querySelector<HTMLButtonElement>('.form-btn-datepicker')
+      if (!trigger) return
+      const observer = new MutationObserver(async () => {
+        if (trigger.getAttribute('aria-expanded') !== 'false') return
+        const returnFocus = document.activeElement === trigger
+        calendarKey.value++
+        await nextTick()
+        if (returnFocus) root?.querySelector<HTMLButtonElement>('.form-btn-datepicker')?.focus({ preventScroll: true })
+      })
+      observer.observe(trigger, { attributes: true, attributeFilter: ['aria-expanded'] })
+      onCleanup(() => observer.disconnect())
+    },
+    { flush: 'post' }
+  )
   const files = ref<FileInfo[]>([])
   const validCount = computed(() => files.value.filter(file => file.status !== 'error').length)
   const invalidFile = computed(() => validCount.value !== files.value.length)
@@ -105,7 +124,7 @@
 
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-date">희망 처리일</KrdsFormLabel>
-        <KrdsDateInput id="pg-date" v-model="form.date" />
+        <KrdsDateInput :key="calendarKey" id="pg-date" v-model="form.date" />
       </KrdsFormGroup>
 
       <KrdsFormGroup>
