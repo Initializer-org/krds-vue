@@ -175,6 +175,7 @@ checkDefault('pagination', 'pageRange', '8')
 checkDefault('carousel', 'autoplayDelay', '2500')
 checkDefault('carousel', 'speed', '400')
 
+assert(!/메뉴명|타이틀 영역|[1-4]Depth|버튼 영역|title1|content1|공지 내용 표시/.test(aiFull), 'AI 문서의 예제 문구를 확인하세요.')
 const button = read('components/button.html')
 assert(/id="doc-panel-api"/.test(button) && /<table\b/.test(button), 'API 표가 정적 HTML에 없음')
 const faq = read('guide/faq.html')
