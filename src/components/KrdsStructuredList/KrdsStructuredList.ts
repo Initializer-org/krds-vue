@@ -19,6 +19,8 @@ export default /* @__PURE__ */ defineComponent({
     }
   },
   slots: Object as SlotsType<{
+    /** 여러 항목을 넣을 때 쓰는 `<li class="structured-item">` 목록 (있으면 card 슬롯 대신 렌더) */
+    default?: () => VNode[]
     /** 카드 상단의 분류와 상태 배지 */
     cardTop?: () => VNode[]
     /** 항목 제목과 상세 설명을 포함하는 본문 */
@@ -54,7 +56,7 @@ export default /* @__PURE__ */ defineComponent({
         {
           class: ['krds-structured-list', props.full ? 'type-full' : '']
         },
-        [structuredItem]
+        slots.default?.() ?? [structuredItem]
       )
     }
   }

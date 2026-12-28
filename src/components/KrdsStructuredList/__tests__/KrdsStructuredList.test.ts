@@ -79,4 +79,13 @@ describe('KrdsStructuredList', () => {
 
     await expectNoA11yViolations()
   })
+
+  it('기본 슬롯: 목록 하나에 여러 항목', async () => {
+    render({
+      template: `<KrdsStructuredList><li v-for="name in ['가', '나', '다']" :key="name" class="structured-item"><div class="in"><div class="card-body">{{ name }}</div></div></li></KrdsStructuredList>`
+    })
+    expect(screen.getAllByRole('list')).toHaveLength(1)
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    await expectNoA11yViolations()
+  })
 })

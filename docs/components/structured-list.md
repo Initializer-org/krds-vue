@@ -37,7 +37,25 @@ import SimpleBadge from './demos/structured-list/SimpleBadge.vue'
 
 ## Vue에서 카드별 작업 버튼은 어디에 넣나요? {#implementation}
 
-`v-for`로 각 `KrdsStructuredList`를 만들고 `#cardBtn` 슬롯에서 해당 항목의 ID를 클릭 함수에 전달합니다. 제목과 설명은 `#cardBody`에 둡니다.
+`KrdsStructuredList` 하나의 기본 슬롯에 `v-for`로 `li.structured-item`을 반복하고, `.card-btn` 안의 버튼에서 해당 항목의 ID를 클릭 함수에 전달합니다. 목록이 하나여야 화면낭독기가 전체 항목 수를 알려 주고 카드 사이 간격도 적용됩니다. `cardBody` 같은 카드 슬롯은 항목이 하나일 때 씁니다.
+
+```vue
+<KrdsStructuredList>
+  <li v-for="item in items" :key="item.id" class="structured-item">
+    <div class="in">
+      <div class="card-body">
+        <div class="c-text">
+          <p class="c-tit">{{ item.name }}</p>
+          <p class="c-txt">{{ item.description }}</p>
+        </div>
+      </div>
+      <div class="card-btn">
+        <KrdsButton size="small" @click="apply(item.id)">신청하기</KrdsButton>
+      </div>
+    </div>
+  </li>
+</KrdsStructuredList>
+```
 
 [실습에서 확인하기 — 검색 결과를 카드로 전환하기](/guide/data-lookup)
 
