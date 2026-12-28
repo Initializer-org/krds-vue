@@ -6,8 +6,8 @@ KRDS Vue에 기여해주셔서 감사합니다!
 
 ### 필수 요구사항
 
-- Node.js >= 24
-- pnpm >= 11
+- Node.js >= 22 (CI는 24로 검사)
+- pnpm: `package.json`의 `packageManager`에 적힌 버전
 - Git
 
 ### 설정 단계
@@ -36,7 +36,6 @@ pnpm docs:dev     # 문서 사이트 개발 서버
 ### 브랜치 전략
 
 - `main`: 배포용 안정 버전
-- `develop`: 개발 진행 중인 브랜치
 - `feature/*`: 새로운 기능 개발
 - `fix/*`: 버그 수정
 - `docs/*`: 문서 업데이트
@@ -80,7 +79,7 @@ docs/components/
 3. **필수 포함사항**
 
 - TypeScript 타입 정의
-- 문서 페이지 (사용 예시만 두고, 동작 검증은 테스트에 작성). 사이드바는 `docs/.vitepress/config.ts`에 KRDS 분류별로 추가
+- 문서 페이지 (사용 예시만 두고, 동작 검증은 테스트에 작성). 사이드바는 `docs/.vitepress/component-groups.ts`에 KRDS 분류별로 추가
 - `__tests__/` 테스트: 예제별 렌더 + 동작 검증 + `expectNoA11yViolations()` 접근성 검사 (`src/test/utils.ts`)
 - JSDoc 주석
 - 접근성 고려사항
@@ -166,24 +165,21 @@ KRDS Vue는 접근성을 최우선으로 합니다:
 
 ### KRDS 가이드라인
 
-- [KRDS 공식 문서](https://www.krds.kr) 참조
+- [KRDS 공식 문서](https://www.krds.go.kr) 참조
 - 정부 웹서비스 UI/UX 가이드라인 준수
 - 일관된 디자인 토큰 사용
 
 ### 컬러 시스템
 
+색상 값을 직접 쓰지 않고 KRDS 토큰을 사용합니다.
+
 ```scss
-// 정부 표준 색상 사용
-$primary-color: #2e5bff;
-$secondary-color: #7b8794;
-$success-color: #00c875;
+color: var(--krds-color-light-primary-50);
 ```
 
 ## 질문 및 도움
 
-- **GitHub Discussions**: 일반적인 질문과 토론
-- **GitHub Issues**: 버그 리포트와 기능 요청
-- **Discord**: 실시간 커뮤니케이션 (링크 준비 중)
+- [GitHub Issues](https://github.com/Initializer-org/krds-vue/issues): 질문, 버그 리포트, 기능 요청
 
 ## 라이선스
 
