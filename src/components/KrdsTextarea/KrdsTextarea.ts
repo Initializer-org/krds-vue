@@ -1,6 +1,7 @@
-import { defineComponent, computed, ref, watch, h } from 'vue'
+import { defineComponent, computed, ref, watch, h, mergeProps } from 'vue'
 import type { BaseFormProps, KrdsClassValue, Size } from '@/types'
 import { classProp } from '@/utils/classProp'
+import { splitAttrs } from '@/utils/splitAttrs'
 
 /**
  * KRDS Textarea 컴포넌트 속성
@@ -45,6 +46,7 @@ export interface KrdsTextareaEmits {
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsTextarea',
+  inheritAttrs: false,
   props: {
     /** 입력값 */
     modelValue: {
@@ -143,7 +145,7 @@ export default /* @__PURE__ */ defineComponent({
     keyup: (event: KeyboardEvent) => true
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
-  setup(props, { emit }) {
+  setup(props, { attrs, emit }) {
     const currentLength = ref(0)
 
     /**
@@ -177,19 +179,6 @@ export default /* @__PURE__ */ defineComponent({
     })
 
     /**
-     * textarea 스타일 계산
-     */
-    const textareaStyles = computed(() => {
-      const styles: Record<string, string> = {}
-
-      if (props.resize) {
-        styles.resize = props.resize
-      }
-
-      return styles
-    })
-
-    /**
      * 입력 이벤트 핸들러
      */
     const handleInput = (event: Event) => {
@@ -201,47 +190,12 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     /**
-     * 변경 이벤트 핸들러
-     */
-    const handleChange = (event: Event) => {
-      emit('change', event)
-    }
-
-    /**
-     * 포커스 이벤트 핸들러
-     */
-    const handleFocus = (event: FocusEvent) => {
-      emit('focus', event)
-    }
-
-    /**
-     * 블러 이벤트 핸들러
-     */
-    const handleBlur = (event: FocusEvent) => {
-      emit('blur', event)
-    }
-
-    /**
-     * 키다운 이벤트 핸들러
-     */
-    const handleKeydown = (event: KeyboardEvent) => {
-      emit('keydown', event)
-    }
-
-    /**
-     * 키업 이벤트 핸들러
-     */
-    const handleKeyup = (event: KeyboardEvent) => {
-      emit('keyup', event)
-    }
-
-    /**
      * textarea 속성 계산
      */
     const textareaProps = computed(() => {
-      const attrs: Record<string, unknown> = {
+      return {
         class: textareaClasses.value,
-        style: textareaStyles.value,
+        style: { resize: props.resize },
         value: props.modelValue,
         placeholder: props.placeholder,
         name: props.name,
@@ -250,71 +204,34 @@ export default /* @__PURE__ */ defineComponent({
         readonly: props.readonly,
         disabled: props.disabled,
         autofocus: props.autofocus,
+        maxlength: props.maxlength,
+        minlength: props.minlength,
         rows: props.rows,
         cols: props.cols,
         onInput: handleInput,
-        onChange: handleChange,
-        onFocus: handleFocus,
-        onBlur: handleBlur,
-        onKeydown: handleKeydown,
-        onKeyup: handleKeyup
-      }
-
-      // 문자 길이 제한
-      if (props.maxlength !== undefined) {
-        attrs.maxlength = props.maxlength
-      }
-      if (props.minlength !== undefined) {
-        attrs.minlength = props.minlength
-      }
-
-      return attrs
-    })
-
-    /**
-     * form-conts 클래스 계산
-     */
-    const formContsClasses = computed(() => {
-      const classList = ['form-conts']
-      return classList
-    })
-
-    /**
-     * textarea-wrap 클래스 계산
-     */
-    const textareaWrapClasses = computed(() => {
-      return ['textarea-wrap']
-    })
-
-    /**
-     * 글자 수 표시 계산
-     */
-    const countDisplay = computed(() => {
-      if (!props.showCount) return null
-
-      const current = currentLength.value
-      const max = props.maxlength
-
-      return {
-        current,
-        max: max || ''
+        onChange: (event: Event) => emit('change', event),
+        onFocus: (event: FocusEvent) => emit('focus', event),
+        onBlur: (event: FocusEvent) => emit('blur', event),
+        onKeydown: (event: KeyboardEvent) => emit('keydown', event),
+        onKeyup: (event: KeyboardEvent) => emit('keyup', event)
       }
     })
 
     return () => {
-      const children = [h('textarea', textareaProps.value)]
+      const { root, field } = splitAttrs(attrs)
+      const children = [h('textarea', mergeProps(textareaProps.value, field))]
 
       // 글자 수 표시 추가
-      if (countDisplay.value) {
+      if (props.showCount) {
         children.push(
           h('p', { class: 'textarea-count' }, [
-            h('span', { class: 'count-now' }, countDisplay.value.current),
-            h('span', { class: 'count-total' }, countDisplay.value.max ? `/${countDisplay.value.max}` : '')
+            h('span', { class: 'count-now' }, currentLength.value),
+            h('span', { class: 'count-total' }, props.maxlength ? `/${props.maxlength}` : '')
           ])
         )
       }
 
-      return h('div', { class: formContsClasses.value }, [h('div', { class: textareaWrapClasses.value }, children)])
+      return h('div', mergeProps({ class: 'form-conts' }, root), [h('div', { class: 'textarea-wrap' }, children)])
     }
   }
 })

@@ -1,10 +1,25 @@
-import { Teleport, computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, useId, vShow, watch, withDirectives } from 'vue'
+import {
+  Teleport,
+  computed,
+  defineComponent,
+  h,
+  mergeProps,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  vShow,
+  watch,
+  withDirectives
+} from 'vue'
 import type { PropType } from 'vue'
 import type { BaseFormProps, KrdsClassValue, Size } from '@/types'
 import KrdsButton from '@/components/KrdsButton/KrdsButton'
 import { useDatePicker } from '@/composables/useDatePicker'
 import { useClickOutside } from '@/composables/useClickOutside'
 import { classProp } from '@/utils/classProp'
+import { splitAttrs } from '@/utils/splitAttrs'
 
 // ========================
 // 타입 정의
@@ -90,6 +105,7 @@ const openCalendars = /* @__PURE__ */ new Set<(returnFocus?: boolean) => void>()
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsDateInput',
+  inheritAttrs: false,
   props: {
     /** 선택된 날짜 값 */
     modelValue: {
@@ -178,7 +194,7 @@ export default /* @__PURE__ */ defineComponent({
     blur: (event: FocusEvent) => true
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
-  setup(props, { emit }) {
+  setup(props, { attrs, emit }) {
     // ========================
     // 상태 관리
     // ========================
@@ -282,14 +298,6 @@ export default /* @__PURE__ */ defineComponent({
         classes.push(props.class)
       }
 
-      return classes
-    })
-
-    /**
-     * 폼 콘텐츠 클래스
-     */
-    const formContsClasses = computed(() => {
-      const classes = ['form-conts', 'calendar-conts']
       return classes
     })
 
@@ -540,27 +548,6 @@ export default /* @__PURE__ */ defineComponent({
       emit('input', event)
     }
 
-    /**
-     * 변경 이벤트 핸들러
-     */
-    const handleChange = (event: Event) => {
-      emit('change', event)
-    }
-
-    /**
-     * 포커스 이벤트 핸들러
-     */
-    const handleFocus = (event: FocusEvent) => {
-      emit('focus', event)
-    }
-
-    /**
-     * 블러 이벤트 핸들러
-     */
-    const handleBlur = (event: FocusEvent) => {
-      emit('blur', event)
-    }
-
     // ========================
     // Render
     // ========================
@@ -657,26 +644,33 @@ export default /* @__PURE__ */ defineComponent({
         )
       ])
 
-    return () =>
-      h('div', { class: 'form-conts' }, [
-        h('div', { class: formContsClasses.value }, [
+    return () => {
+      const { root, field } = splitAttrs(attrs)
+      return h('div', mergeProps({ class: 'form-conts' }, root), [
+        h('div', { class: 'form-conts calendar-conts' }, [
           h('div', { class: 'calendar-input' }, [
-            h('input', {
-              id: props.id,
-              name: props.name,
-              class: inputClasses.value,
-              placeholder: props.placeholder,
-              value: props.modelValue,
-              readonly: props.readonly,
-              disabled: props.disabled,
-              required: props.required,
-              autofocus: props.autofocus,
-              type: 'text',
-              onInput: handleInput,
-              onChange: handleChange,
-              onFocus: handleFocus,
-              onBlur: handleBlur
-            }),
+            h(
+              'input',
+              mergeProps(
+                {
+                  id: props.id,
+                  name: props.name,
+                  class: inputClasses.value,
+                  placeholder: props.placeholder,
+                  value: props.modelValue,
+                  readonly: props.readonly,
+                  disabled: props.disabled,
+                  required: props.required,
+                  autofocus: props.autofocus,
+                  type: 'text',
+                  onInput: handleInput,
+                  onChange: (event: Event) => emit('change', event),
+                  onFocus: (event: FocusEvent) => emit('focus', event),
+                  onBlur: (event: FocusEvent) => emit('blur', event)
+                },
+                field
+              )
+            ),
             h(
               'button',
               {
@@ -750,5 +744,6 @@ export default /* @__PURE__ */ defineComponent({
           ])
         ])
       ])
+    }
   }
 })

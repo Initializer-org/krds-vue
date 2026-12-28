@@ -1,7 +1,8 @@
-import { defineComponent, computed, h } from 'vue'
+import { defineComponent, computed, h, mergeProps } from 'vue'
 import type { SlotsType, VNode } from 'vue'
 import type { BaseFormProps, Size } from '@/types'
 import { classProp } from '@/utils/classProp'
+import { splitAttrs } from '@/utils/splitAttrs'
 
 /**
  * KRDS Select 옵션 타입
@@ -48,6 +49,7 @@ export interface KrdsSelectEmits {
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsSelect',
+  inheritAttrs: false,
   props: {
     /** 선택된 값 */
     modelValue: {
@@ -121,7 +123,7 @@ export default /* @__PURE__ */ defineComponent({
     /** 직접 넣는 option 요소 (options 속성과 함께 쓸 수 있음) */
     default?(): VNode[]
   }>,
-  setup(props, { emit, slots }) {
+  setup(props, { attrs, emit, slots }) {
     /**
      * Select 클래스 계산
      */
@@ -160,20 +162,6 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     /**
-     * 포커스 이벤트 핸들러
-     */
-    const handleFocus = (event: FocusEvent) => {
-      emit('focus', event)
-    }
-
-    /**
-     * 블러 이벤트 핸들러
-     */
-    const handleBlur = (event: FocusEvent) => {
-      emit('blur', event)
-    }
-
-    /**
      * Select 속성 계산
      */
     const selectProps = computed(() => {
@@ -185,8 +173,8 @@ export default /* @__PURE__ */ defineComponent({
         id: props.id,
         disabled: props.disabled || props.readonly,
         onChange: handleChange,
-        onFocus: handleFocus,
-        onBlur: handleBlur
+        onFocus: (event: FocusEvent) => emit('focus', event),
+        onBlur: (event: FocusEvent) => emit('blur', event)
       }
     })
 
@@ -240,13 +228,13 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     return () => {
-      const selectElement = h('select', selectProps.value, renderOptions())
+      // 정렬형은 select가 가장 바깥 요소라 모든 속성을 받는다
+      if (props.sort) return h('select', mergeProps(selectProps.value, attrs), renderOptions())
 
-      if (props.sort) {
-        return selectElement
-      }
-
-      return h('div', { class: formContsClasses.value }, [selectElement])
+      const { root, field } = splitAttrs(attrs)
+      return h('div', mergeProps({ class: formContsClasses.value }, root), [
+        h('select', mergeProps(selectProps.value, field), renderOptions())
+      ])
     }
   }
 })
