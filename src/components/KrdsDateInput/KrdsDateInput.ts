@@ -78,6 +78,13 @@ export interface KrdsDateInputEmits {
 /** 요일 헤더 */
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
 
+/** 실제로 있는 YYYY.MM.DD 날짜인지 (2025.02.30 등은 제외) */
+const isValidDate = (value: string) => {
+  const [, year, month, day] = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(value) ?? []
+  const date = new Date(Number(year), Number(month) - 1, Number(day))
+  return date.getMonth() === Number(month) - 1 && date.getDate() === Number(day)
+}
+
 /** 열린 달력의 닫기 함수 (원본처럼 달력을 열면 다른 달력은 모두 닫는다) */
 const openCalendars = /* @__PURE__ */ new Set<(returnFocus?: boolean) => void>()
 
@@ -462,9 +469,24 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     /**
+     * 달력의 선택과 표시 월을 v-model 값에 맞춘다. 값이 비었거나 날짜가 아니면 선택만 비우고 보던 달을 유지한다
+     */
+    const syncWithValue = () => {
+      const [start, end = start] = (props.modelValue ?? '').split(' ~ ')
+      const valid = isValidDate(start) && isValidDate(end)
+      selectedStartDate.value = valid ? start : null
+      selectedEndDate.value = valid ? end : null
+      if (valid) {
+        currentYear.value = Number(start.slice(0, 4))
+        currentMonth.value = Number(start.slice(5, 7))
+      }
+    }
+
+    /**
      * 캘린더 열기
      */
     const openDatePicker = () => {
+      syncWithValue()
       openCalendars.forEach(close => close(false))
       openCalendars.add(closeAllDatePickers)
       isCalendarOpen.value = true
@@ -493,6 +515,8 @@ export default /* @__PURE__ */ defineComponent({
      */
     const handleKeydown = (event: KeyboardEvent) => {
       if (event.code === 'Escape') {
+        // Esc를 처리했다고 표시해 바깥 모달까지 닫히지 않게 한다
+        event.preventDefault()
         if (activeDropdown.value) {
           // 목록이 숨으며 초점을 잃지 않게 연/월 버튼으로 옮긴다
           focusSwitchButton(activeDropdown.value)
@@ -680,41 +704,44 @@ export default /* @__PURE__ */ defineComponent({
                       tabindex: '0',
                       onKeydown: handleKeydown
                     },
-                    [
-                      // 캘린더 헤더
-                      h('div', { class: 'calendar-head' }, [
-                        h('button', { type: 'button', class: 'btn-cal-move prev', onClick: prevMonth }, [
-                          h('span', { class: 'sr-only' }, '이전 달')
-                        ]),
-                        h('div', { class: 'calendar-switch-wrap' }, [renderSwitchDropdown('year'), renderSwitchDropdown('month')]),
-                        h('button', { type: 'button', class: 'btn-cal-move next', onClick: nextMonth }, [
-                          h('span', { class: 'sr-only' }, '다음 달')
-                        ])
-                      ]),
-                      // 캘린더 바디
-                      h('div', { class: 'calendar-body' }, [h('div', { class: 'calendar-table-wrap' }, [renderCalendarTable()])]),
-                      // 캘린더 푸터
-                      h('div', { class: 'calendar-footer' }, [
-                        h(
-                          'div',
-                          { class: 'calendar-btn-wrap' },
-                          actionButtons.value.map(action =>
+                    // 서버(빌드) 시각의 달력이 HTML에 남아 하이드레이션 뒤 날짜가 어긋나지 않게 마운트한 뒤에 그린다
+                    isMounted.value
+                      ? [
+                          // 캘린더 헤더
+                          h('div', { class: 'calendar-head' }, [
+                            h('button', { type: 'button', class: 'btn-cal-move prev', onClick: prevMonth }, [
+                              h('span', { class: 'sr-only' }, '이전 달')
+                            ]),
+                            h('div', { class: 'calendar-switch-wrap' }, [renderSwitchDropdown('year'), renderSwitchDropdown('month')]),
+                            h('button', { type: 'button', class: 'btn-cal-move next', onClick: nextMonth }, [
+                              h('span', { class: 'sr-only' }, '다음 달')
+                            ])
+                          ]),
+                          // 캘린더 바디
+                          h('div', { class: 'calendar-body' }, [h('div', { class: 'calendar-table-wrap' }, [renderCalendarTable()])]),
+                          // 캘린더 푸터
+                          h('div', { class: 'calendar-footer' }, [
                             h(
-                              KrdsButton,
-                              {
-                                id: `${calendarId}-${action.id}`,
-                                key: action.id,
-                                class: action.class,
-                                variant: action.variant,
-                                size: action.size,
-                                onClick: action.handler
-                              },
-                              { default: () => action.label }
+                              'div',
+                              { class: 'calendar-btn-wrap' },
+                              actionButtons.value.map(action =>
+                                h(
+                                  KrdsButton,
+                                  {
+                                    id: `${calendarId}-${action.id}`,
+                                    key: action.id,
+                                    class: action.class,
+                                    variant: action.variant,
+                                    size: action.size,
+                                    onClick: action.handler
+                                  },
+                                  { default: () => action.label }
+                                )
+                              )
                             )
-                          )
-                        )
-                      ])
-                    ]
+                          ])
+                        ]
+                      : undefined
                   ),
                   [[vShow, isCalendarOpen.value]]
                 )
