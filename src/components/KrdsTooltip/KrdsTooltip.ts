@@ -189,6 +189,8 @@ export default /* @__PURE__ */ defineComponent({
 
     const handleKeydown = (event: KeyboardEvent) => {
       if ((event.key === 'Escape' || event.key === 'Esc') && isTooltipVisible.value) {
+        // Esc를 처리했다고 표시해 바깥 모달까지 닫히지 않게 한다 (모달보다 먼저 받도록 capture로 등록)
+        event.preventDefault()
         hideTooltip()
       }
     }
@@ -209,13 +211,13 @@ export default /* @__PURE__ */ defineComponent({
     onMounted(() => {
       isMobile.value = checkIsMobile()
 
-      document.addEventListener('keydown', handleKeydown)
+      document.addEventListener('keydown', handleKeydown, true)
       window.addEventListener('scroll', handleScroll)
       window.addEventListener('resize', handleResize)
     })
 
     onUnmounted(() => {
-      document.removeEventListener('keydown', handleKeydown)
+      document.removeEventListener('keydown', handleKeydown, true)
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('resize', handleResize)
     })

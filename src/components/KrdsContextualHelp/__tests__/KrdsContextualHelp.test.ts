@@ -76,4 +76,17 @@ describe('KrdsContextualHelp', () => {
     render(column(500, help('예시이미지(상단 왼쪽)', 'title="도움말 제목" help-icon')))
     await expectNoA11yViolations()
   })
+
+  it('여러 개: 다른 도움말을 연 뒤 처음 것을 한 번에 다시 염', async () => {
+    render({
+      template: `<KrdsContextualHelp tooltip-title="가">가 안내</KrdsContextualHelp><KrdsContextualHelp tooltip-title="나">나 안내</KrdsContextualHelp>`
+    })
+    const [first, second] = screen.getAllByRole('button', { name: '도움말' })
+    await userEvent.click(first)
+    await userEvent.click(second)
+    expect(screen.getByText('가 안내')).not.toBeVisible()
+    await userEvent.click(first)
+    expect(screen.getByText('가 안내')).toBeVisible()
+    expect(screen.getByText('나 안내')).not.toBeVisible()
+  })
 })

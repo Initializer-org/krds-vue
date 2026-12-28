@@ -44,15 +44,17 @@ export default /* @__PURE__ */ defineComponent({
     const containerRef = ref<HTMLElement>()
     const tooltipBtnRef = ref<HTMLElement>()
     const tooltipPopoverRef = ref<HTMLElement>()
-    const closeBtnRef = ref<HTMLElement>()
 
     // State
     const isVisible = ref(false)
     const popoverId = `contextual-help-${useId()}`
 
     // Methods
+    const isShown = () => tooltipPopoverRef.value?.style.display === 'block'
+
     const toggleTooltip = () => {
-      const wasVisible = isVisible.value
+      // 다른 도움말을 열면 이 팝오버도 DOM에서 닫히므로 상태 대신 실제 표시를 본다
+      const wasVisible = isShown()
       closeAllTooltips()
 
       if (!wasVisible) {
@@ -122,7 +124,9 @@ export default /* @__PURE__ */ defineComponent({
 
     // Event handlers
     const handleKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' || event.key === 'Esc') {
+      if ((event.key === 'Escape' || event.key === 'Esc') && isShown()) {
+        // Esc를 처리했다고 표시해 바깥 모달까지 닫히지 않게 한다 (모달보다 먼저 받도록 capture로 등록)
+        event.preventDefault()
         // 이 도움말 안에 초점이 있었으면 닫은 뒤 도움말 버튼으로 돌려준다 (팝오버가 숨으며 초점을 잃지 않게)
         const focusInside = tooltipPopoverRef.value?.contains(document.activeElement)
         closeAllTooltips()
@@ -154,14 +158,14 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       // Add global event listeners
-      document.addEventListener('keydown', handleKeydown)
+      document.addEventListener('keydown', handleKeydown, true)
       document.addEventListener('click', handleOutsideClick)
       window.addEventListener('resize', handleResize)
     })
 
     onUnmounted(() => {
       // Clean up global event listeners
-      document.removeEventListener('keydown', handleKeydown)
+      document.removeEventListener('keydown', handleKeydown, true)
       document.removeEventListener('click', handleOutsideClick)
       window.removeEventListener('resize', handleResize)
     })
@@ -193,7 +197,6 @@ export default /* @__PURE__ */ defineComponent({
               h(
                 'button',
                 {
-                  ref: closeBtnRef,
                   type: 'button',
                   class: 'krds-btn xsmall icon tooltip-close',
                   onClick: closeTooltip
