@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, onActivated, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineComponent, h, onActivated, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import type { SlotsType, VNode } from 'vue'
 
 /**
@@ -69,6 +69,26 @@ export default /* @__PURE__ */ defineComponent({
     // 값은 CSS 변수로만 넘기고, PC에서만 패널 내용을 내리는 분기는 _help_panel.scss의 중단점이 맡는다
     const headerOffset = ref(0)
     const expandRef = ref<HTMLButtonElement | null>(null)
+    const panelRef = ref<HTMLElement | null>(null)
+    const panelId = `help-panel-${useId()}`
+
+    // 원본·krds-react처럼 열면 패널 안 첫 요소로, 닫으면 열기 전 요소로 초점을 옮긴다
+    let returnFocus: HTMLElement | null = null
+    let focusTimer: ReturnType<typeof setTimeout> | undefined
+    watch(open, isOpen => {
+      clearTimeout(focusTimer)
+      if (isOpen) {
+        returnFocus = document.activeElement as HTMLElement | null
+        // visibility 전환이 시작된 뒤라야 초점을 받을 수 있다 (원본과 같은 50ms)
+        focusTimer = setTimeout(() => {
+          panelRef.value?.querySelector<HTMLElement>('a[href], button, [tabindex="0"], input, textarea, select')?.focus()
+        }, 50)
+      } else {
+        // 사용자가 이미 패널 밖으로 옮긴 초점은 그대로 둔다
+        if (panelRef.value?.contains(document.activeElement)) (returnFocus?.isConnected ? returnFocus : expandRef.value)?.focus()
+        returnFocus = null
+      }
+    })
     const owner = Symbol('KrdsPanel')
     let frame = 0
     const updateOffset = () => {
@@ -107,6 +127,7 @@ export default /* @__PURE__ */ defineComponent({
     onActivated(updateOffset)
 
     onUnmounted(() => {
+      clearTimeout(focusTimer)
       cancelAnimationFrame(frame)
       // 다른 패널이 쓴 값은 남겨 둔다
       if (buttonBottomOwner === owner) document.documentElement.style.removeProperty('--krds-help-panel--button-bottom')
@@ -122,13 +143,15 @@ export default /* @__PURE__ */ defineComponent({
             ref: expandRef,
             type: 'button',
             class: 'krds-btn small tertiary btn-help-panel expand btn-help-exec',
+            'aria-expanded': open.value,
+            'aria-controls': panelId,
             // 화면 폭이 바뀌면 top이 transition으로 바뀌므로 끝난 뒤 버튼 아래쪽 끝을 다시 잰다
             onTransitionend: updateOffset,
             onClick: handleOpen
           },
           [h('i', { class: 'svg-icon ico-fold' }), ' 도움말']
         ),
-        h('div', { class: ['krds-help-panel', { expand: open.value }] }, [
+        h('div', { ref: panelRef, id: panelId, class: ['krds-help-panel', { expand: open.value }] }, [
           h('div', { class: 'help-panel-wrap' }, [
             h('div', { class: 'help-conts-area' }, [
               slots.default?.(),
