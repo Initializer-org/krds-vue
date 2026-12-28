@@ -250,9 +250,18 @@ $mode-setting: light;
         }
       }
     }
-    .swiper-button-prev,
-    .swiper-button-next {
-      display: none;
+    &:not(.nav-always) {
+      .swiper-button-prev,
+      .swiper-button-next {
+        display: none;
+      }
+    }
+    // 불릿이 없을 때: 버튼이 내용을 가리지 않게 좌우 자리를 비운다
+    &.nav-always {
+      padding-inline: calc(var(--krds-size-height-9) + var(--krds-gap-3));
+      .swiper-slide {
+        padding: 0;
+      }
     }
     .swiper-indicator {
       margin-top: var(--krds-gap-4);
