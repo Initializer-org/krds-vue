@@ -167,7 +167,8 @@ $mode-setting: light;
     }
   }
 
-  &.focus {
+  &.focus,
+  &:focus-within {
     input[type='checkbox'] ~ label,
     input[type='radio'] ~ label {
       @include focus();

@@ -201,7 +201,8 @@ export default /* @__PURE__ */ defineComponent({
      */
     const handleInput = (event: Event) => {
       const target = event.target as HTMLInputElement
-      const value = props.type === 'number' ? Number(target.value) : target.value
+      // 빈 칸과 '-'만 입력한 순간은 0이 아니라 빈 값으로 둔다
+      const value = props.type === 'number' && target.value !== '' ? Number(target.value) : target.value
       emit('update:modelValue', value)
       emit('input', event)
     }

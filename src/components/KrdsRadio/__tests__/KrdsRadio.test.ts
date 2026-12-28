@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { expectNoA11yViolations, render, screen, userEvent } from '@/test/utils'
+import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 
 describe('KrdsRadio', () => {
   it('기본: 클릭한 라디오가 선택됨', async () => {
@@ -46,5 +46,25 @@ describe('KrdsRadio', () => {
     await userEvent.click(radio)
     expect(radio).toBeChecked()
     await expectNoA11yViolations()
+  })
+
+  it('@change를 함께 써도 v-model이 갱신되고 한 번만 불림', async () => {
+    const seen: string[] = []
+    render({
+      setup: () => {
+        const picked = ref('')
+        return { picked, onChange: () => seen.push(picked.value) }
+      },
+      template: `<KrdsRadio v-model="picked" name="method" value="mail" @change="onChange">우편</KrdsRadio>`
+    })
+    await userEvent.click(screen.getByRole('radio', { name: '우편' }))
+    expect(seen).toEqual(['mail'])
+  })
+
+  it('Chip: 키보드 초점이 레이블에 보임', async () => {
+    render({ template: `<KrdsRadio chip name="chip" value="a">온라인</KrdsRadio>` })
+    const label = screen.getByText('온라인')
+    await userEvent.tab()
+    await waitFor(() => expect(getComputedStyle(label).boxShadow).not.toBe('none'))
   })
 })
