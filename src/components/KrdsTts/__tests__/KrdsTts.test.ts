@@ -85,4 +85,14 @@ describe('KrdsTts', () => {
     })
     await expectNoA11yViolations()
   })
+
+  it('고대비 모드에서 레이블이 배경과 구분됨', async () => {
+    document.documentElement.setAttribute('data-krds-mode', 'high-contrast')
+    try {
+      render({ template: `<KrdsTts text="고대비" label="듣기" /><KrdsTts text="고대비" label="듣기" icon="play" />` })
+      await expectNoA11yViolations()
+    } finally {
+      document.documentElement.setAttribute('data-krds-mode', 'light')
+    }
+  })
 })

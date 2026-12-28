@@ -88,4 +88,24 @@ describe('KrdsStructuredList', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     await expectNoA11yViolations()
   })
+
+  it('고대비 모드에서 정렬 버튼과 방문한 제목 색이 고대비 값으로 바뀜', () => {
+    document.documentElement.setAttribute('data-krds-mode', 'high-contrast')
+    try {
+      const { container } = render({
+        template: `
+          <div class="search-list-top"><div class="sch-sort"><ul class="w-sort-btn"><li><button type="button">최신순</button></li></ul></div></div>
+          <KrdsStructuredList><li class="structured-item">항목</li></KrdsStructuredList>`
+      })
+      const token = (element: Element, name: string) => getComputedStyle(element).getPropertyValue(name)
+      const root = document.documentElement
+      const top = container.querySelector('.search-list-top')!
+      expect(token(top, '--search-list-sort-btn-color')).toBe(token(root, '--krds-high-contrast-color-text-basic'))
+      expect(token(container.querySelector('.krds-structured-list')!, '--krds-structured-list--tag-color-text-visited')).toBe(
+        token(root, '--krds-high-contrast-color-link-visited')
+      )
+    } finally {
+      document.documentElement.setAttribute('data-krds-mode', 'light')
+    }
+  })
 })
