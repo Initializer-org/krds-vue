@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, onActivated, onMounted, onUnmounted, ref, useId, watch } from 'vue'
+import { defineComponent, h, nextTick, onActivated, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import type { SlotsType, VNode } from 'vue'
 
 /**
@@ -53,18 +53,6 @@ export default /* @__PURE__ */ defineComponent({
     default?(): VNode[]
   }>,
   setup(props, { emit, slots }) {
-    const open = computed({
-      get: () => props.modelValue,
-      set: value => emit('update:modelValue', value)
-    })
-
-    const handleOpen = () => {
-      open.value = true
-    }
-    const handleClose = () => {
-      open.value = false
-    }
-
     // 원본 ui-script(krds_helpPanel.setupPadding)처럼 보이는 공식 배너·헤더 높이만큼 버튼과 패널 내용을 내려 헤더에 가려지지 않게 한다.
     // 값은 CSS 변수로만 넘기고, PC에서만 패널 내용을 내리는 분기는 _help_panel.scss의 중단점이 맡는다
     const headerOffset = ref(0)
@@ -74,21 +62,42 @@ export default /* @__PURE__ */ defineComponent({
 
     // 원본·krds-react처럼 열면 패널 안 첫 요소로, 닫으면 열기 전 요소로 초점을 옮긴다
     let returnFocus: HTMLElement | null = null
-    let focusTimer: ReturnType<typeof setTimeout> | undefined
-    watch(open, isOpen => {
-      clearTimeout(focusTimer)
-      if (isOpen) {
-        returnFocus = document.activeElement as HTMLElement | null
-        // visibility 전환이 시작된 뒤라야 초점을 받을 수 있다 (원본과 같은 50ms)
-        focusTimer = setTimeout(() => {
-          panelRef.value?.querySelector<HTMLElement>('a[href], button, [tabindex="0"], input, textarea, select')?.focus()
-        }, 50)
-      } else {
-        // 사용자가 이미 패널 밖으로 옮긴 초점은 그대로 둔다
-        if (panelRef.value?.contains(document.activeElement)) (returnFocus?.isConnected ? returnFocus : expandRef.value)?.focus()
-        returnFocus = null
+    watch(
+      () => props.modelValue,
+      async (isOpen, _, onCleanup) => {
+        if (isOpen) {
+          returnFocus = document.activeElement as HTMLElement | null
+          let cancelled = false
+          onCleanup(() => {
+            cancelled = true
+          })
+          await nextTick()
+          const panel = panelRef.value
+          if (!panel) return
+
+          // 패널이 보이기 시작해도 내부 링크·버튼의 visibility 전환이 남아 있을 수 있다.
+          const transitions = panel
+            .getAnimations({ subtree: true })
+            .filter(
+              animation =>
+                'transitionProperty' in animation && animation.transitionProperty === 'visibility' && animation.playState === 'running'
+            )
+          await Promise.allSettled(transitions.map(transition => transition.finished))
+          if (cancelled || !panel.isConnected || document.activeElement !== returnFocus) return
+
+          for (const target of panel.querySelectorAll<HTMLElement>('a[href], button, [tabindex], input, textarea, select')) {
+            if (target.tabIndex < 0 || target.matches(':disabled')) continue
+            target.focus()
+            // 숨김·inert 등으로 초점을 받을 수 없으면 다음 요소를 시도한다.
+            if (document.activeElement === target) break
+          }
+        } else {
+          // 사용자가 이미 패널 밖으로 옮긴 초점은 그대로 둔다
+          if (panelRef.value?.contains(document.activeElement)) (returnFocus?.isConnected ? returnFocus : expandRef.value)?.focus()
+          returnFocus = null
+        }
       }
-    })
+    )
     const owner = Symbol('KrdsPanel')
     let frame = 0
     const updateOffset = () => {
@@ -127,7 +136,6 @@ export default /* @__PURE__ */ defineComponent({
     onActivated(updateOffset)
 
     onUnmounted(() => {
-      clearTimeout(focusTimer)
       cancelAnimationFrame(frame)
       // 다른 패널이 쓴 값은 남겨 둔다
       if (buttonBottomOwner === owner) document.documentElement.style.removeProperty('--krds-help-panel--button-bottom')
@@ -143,15 +151,15 @@ export default /* @__PURE__ */ defineComponent({
             ref: expandRef,
             type: 'button',
             class: 'krds-btn small tertiary btn-help-panel expand btn-help-exec',
-            'aria-expanded': open.value,
+            'aria-expanded': props.modelValue,
             'aria-controls': panelId,
             // 화면 폭이 바뀌면 top이 transition으로 바뀌므로 끝난 뒤 버튼 아래쪽 끝을 다시 잰다
             onTransitionend: updateOffset,
-            onClick: handleOpen
+            onClick: () => emit('update:modelValue', true)
           },
           [h('i', { class: 'svg-icon ico-fold' }), ' 도움말']
         ),
-        h('div', { ref: panelRef, id: panelId, class: ['krds-help-panel', { expand: open.value }] }, [
+        h('div', { ref: panelRef, id: panelId, class: ['krds-help-panel', { expand: props.modelValue }] }, [
           h('div', { class: 'help-panel-wrap' }, [
             h('div', { class: 'help-conts-area' }, [
               slots.default?.(),
@@ -160,7 +168,7 @@ export default /* @__PURE__ */ defineComponent({
                 {
                   type: 'button',
                   class: 'krds-btn small tertiary btn-help-panel fold',
-                  onClick: handleClose
+                  onClick: () => emit('update:modelValue', false)
                 },
                 [h('span', { class: 'sr-only' }, '도움말'), ' 접어두기 ', h('i', { class: 'svg-icon ico-angle right' })]
               )

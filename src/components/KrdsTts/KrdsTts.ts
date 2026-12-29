@@ -1,5 +1,5 @@
-import { defineComponent, ref, computed, h, onBeforeUnmount } from 'vue'
-import type { BaseComponentProps, KrdsClassValue } from '@/types'
+import { defineComponent, ref, h, onBeforeUnmount } from 'vue'
+import type { BaseComponentProps } from '@/types'
 import { classProp } from '@/utils/classProp'
 
 /**
@@ -37,6 +37,9 @@ export interface KrdsTtsEmits {
   (e: 'end'): void
   (e: 'error', error: Error): void
 }
+
+// speechSynthesis.cancel()은 창 전체에 적용되므로 현재 읽기를 시작한 버튼만 취소한다.
+let stopActiveSpeech: (() => void) | undefined
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsTts',
@@ -85,18 +88,22 @@ export default /* @__PURE__ */ defineComponent({
     const isPlaying = ref(false)
     let utterance: SpeechSynthesisUtterance | null = null
 
-    const stopSpeech = () => {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel()
-      }
-      isPlaying.value = false
+    const resetSpeech = () => {
       utterance = null
+      isPlaying.value = false
+      stopActiveSpeech = undefined
+    }
+
+    const stopSpeech = () => {
+      if (stopActiveSpeech !== stopSpeech) return
+      resetSpeech()
+      window.speechSynthesis.cancel()
     }
 
     const toggleTts = () => {
       if (props.disabled) return
 
-      if (isPlaying.value) {
+      if (utterance) {
         stopSpeech()
         emit('pause')
         return
@@ -107,65 +114,41 @@ export default /* @__PURE__ */ defineComponent({
         return
       }
 
-      // 기존 재생 중지
-      window.speechSynthesis.cancel()
+      stopActiveSpeech?.()
+      const current = new SpeechSynthesisUtterance(props.text)
+      current.lang = 'ko-KR'
+      utterance = current
+      stopActiveSpeech = stopSpeech
 
-      utterance = new SpeechSynthesisUtterance(props.text)
-      utterance.lang = 'ko-KR'
-
-      utterance.onstart = () => {
-        isPlaying.value = true
+      // 취소한 음성의 지연 이벤트가 다음 읽기 상태를 바꾸지 않게 한다.
+      current.onstart = () => {
+        if (utterance === current) isPlaying.value = true
       }
 
-      utterance.onend = () => {
-        isPlaying.value = false
-        utterance = null
+      current.onend = () => {
+        if (utterance !== current) return
+        resetSpeech()
         emit('end')
       }
 
-      utterance.onerror = event => {
-        isPlaying.value = false
-        utterance = null
+      current.onerror = event => {
+        if (utterance !== current) return
+        resetSpeech()
         if (event.error !== 'canceled') {
           emit('error', new Error(event.error))
         }
       }
 
-      window.speechSynthesis.speak(utterance)
+      window.speechSynthesis.speak(current)
       emit('play', props.text)
     }
 
-    const buttonClasses = computed(() => {
-      const classes: KrdsClassValue[] = ['krds-tts']
-
-      if (props.size) {
-        classes.push(props.size)
-      }
-
-      if (isPlaying.value) {
-        classes.push('pause')
-      } else if (props.icon === 'play') {
-        classes.push('play')
-      }
-
-      if (props.class) {
-        classes.push(props.class)
-      }
-
-      return classes
-    })
-
-    const currentIcon = computed(() => {
-      if (isPlaying.value) return 'ico-stop'
-      return props.icon === 'play' ? 'ico-play' : 'ico-volume'
-    })
-
-    onBeforeUnmount(() => {
-      stopSpeech()
-    })
+    onBeforeUnmount(stopSpeech)
 
     return () => {
-      const children = [h('span', { class: 'krds-tts-icon', 'aria-hidden': 'true' }, [h('i', { class: `svg-icon ${currentIcon.value}` })])]
+      const play = props.icon === 'play'
+      const icon = isPlaying.value ? 'ico-stop' : play ? 'ico-play' : 'ico-volume'
+      const children = [h('span', { class: 'krds-tts-icon', 'aria-hidden': 'true' }, [h('i', { class: `svg-icon ${icon}` })])]
 
       if (props.label) {
         children.push(h('span', { class: 'krds-tts-text' }, props.label))
@@ -175,7 +158,7 @@ export default /* @__PURE__ */ defineComponent({
         'button',
         {
           type: 'button',
-          class: buttonClasses.value,
+          class: ['krds-tts', props.size, isPlaying.value ? 'pause' : play && 'play', props.class],
           disabled: props.disabled || undefined,
           onClick: toggleTts
         },
