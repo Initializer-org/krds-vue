@@ -1,30 +1,79 @@
-import { describe, expect, it } from 'vitest'
-import { expectNoA11yViolations, render, screen, userEvent } from '@/test/utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 import KrdsTts from '../KrdsTts'
 
-// 재생 중인 음성은 cleanup 시 컴포넌트 언마운트(stopSpeech → speechSynthesis.cancel)로 정리된다
+// 브라우저의 음성 엔진 유무나 실제 재생 시간에 의존하지 않고 시작·종료 시점을 제어한다.
+const mockSpeech = () => {
+  const cancel = vi.spyOn(window.speechSynthesis, 'cancel').mockImplementation(() => {})
+  const speak = vi.spyOn(window.speechSynthesis, 'speak').mockImplementation(() => {})
+  return { cancel, speak }
+}
+
+afterEach(() => vi.restoreAllMocks())
+
 describe('KrdsTts', () => {
-  it('기본: 클릭으로 재생 시작 후 다시 클릭해 정지', async () => {
-    render(KrdsTts, {
-      props: {
-        text: '대한민국 정부 디자인 시스템 KRDS는 정부 서비스의 일관된 사용자 경험을 제공합니다.',
-        label: '듣기',
-        size: 'medium',
-        icon: 'volume'
-      }
-    })
-    const ttsBtn = screen.getByRole('button', { name: '듣기' })
-    expect(ttsBtn).toBeInTheDocument()
+  it('재생 중 다시 누르면 정지하고 이전 음성의 늦은 종료가 새 재생에 영향을 주지 않음', async () => {
+    const { cancel, speak } = mockSpeech()
+    const { emitted } = render(KrdsTts, { props: { text: '안내', label: '듣기' } })
+    const button = screen.getByRole('button', { name: '듣기' })
+    await userEvent.click(button)
+    const first = speak.mock.calls[0][0]
+    first.dispatchEvent(new Event('start'))
+    await userEvent.click(button)
+    expect(emitted('pause')).toHaveLength(1)
+    expect(cancel).toHaveBeenCalledOnce()
 
-    // 재생 시작
-    await userEvent.click(ttsBtn)
-
-    // 음성 합성이 시작될 때까지 잠시 대기
-    await new Promise(r => setTimeout(r, 100))
-
-    // 다시 눌러 정지
-    await userEvent.click(ttsBtn)
+    await userEvent.click(button)
+    const second = speak.mock.calls[1][0]
+    second.dispatchEvent(new Event('start'))
+    first.dispatchEvent(new Event('end'))
+    await waitFor(() => expect(button).toHaveClass('pause'))
+    expect(emitted('end')).toBeUndefined()
+    second.dispatchEvent(new Event('end'))
+    await waitFor(() => expect(button).not.toHaveClass('pause'))
+    expect(emitted('end')).toHaveLength(1)
     await expectNoA11yViolations()
+  })
+
+  it('재생하지 않은 버튼을 제거해도 진행 중인 음성은 유지하고 재생 버튼을 제거하면 취소함', async () => {
+    const { cancel, speak } = mockSpeech()
+    const active = render(KrdsTts, { props: { text: '안내', label: '듣기' } })
+    const idle = render(KrdsTts, { props: { text: '대기', label: '다른 버튼' } })
+    await userEvent.click(screen.getByRole('button', { name: '듣기' }))
+    speak.mock.calls[0][0].dispatchEvent(new Event('start'))
+    cancel.mockClear()
+    idle.unmount()
+    expect(cancel).not.toHaveBeenCalled()
+    active.unmount()
+    expect(cancel).toHaveBeenCalledOnce()
+  })
+
+  it('다른 버튼이 재생을 넘겨받은 뒤 이전 버튼을 제거해도 새 음성을 취소하지 않음', async () => {
+    const { cancel, speak } = mockSpeech()
+    const first = render(KrdsTts, { props: { text: '하나', label: '첫째' } })
+    render(KrdsTts, { props: { text: '둘', label: '둘째' } })
+    const button = screen.getByRole('button', { name: '첫째' })
+    await userEvent.click(button)
+    speak.mock.calls[0][0].dispatchEvent(new Event('start'))
+    await userEvent.click(screen.getByRole('button', { name: '둘째' }))
+    expect(button).not.toHaveClass('pause')
+    expect(cancel).toHaveBeenCalledOnce()
+    first.unmount()
+    expect(cancel).toHaveBeenCalledOnce()
+    speak.mock.calls[1][0].dispatchEvent(new Event('end'))
+  })
+
+  it('음성 시작 전 다시 누르면 대기 중인 요청을 취소하고 늦은 시작 이벤트를 무시함', async () => {
+    const { cancel, speak } = mockSpeech()
+    render(KrdsTts, { props: { text: '안내', label: '듣기' } })
+    const button = screen.getByRole('button', { name: '듣기' })
+    await userEvent.click(button)
+    await userEvent.click(button)
+    expect(speak).toHaveBeenCalledOnce()
+    expect(cancel).toHaveBeenCalledOnce()
+    speak.mock.calls[0][0].dispatchEvent(new Event('start'))
+    await expectNoA11yViolations()
+    expect(button).not.toHaveClass('pause')
   })
 
   it('아이콘만', async () => {
