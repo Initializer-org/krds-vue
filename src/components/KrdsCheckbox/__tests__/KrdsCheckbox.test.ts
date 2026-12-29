@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { expectNoA11yViolations, render, screen, userEvent } from '@/test/utils'
+import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 
 describe('KrdsCheckbox', () => {
   it('기본: 클릭으로 선택 토글, CheckArea 가로·세로 배치', async () => {
@@ -122,5 +122,32 @@ describe('KrdsCheckbox', () => {
     const visibleLabel = visible.nextElementSibling as HTMLElement
     expect(getComputedStyle(visibleLabel).boxShadow).not.toBe('none')
     expect(getComputedStyle(visibleLabel, '::before').outlineStyle).toBe('none')
+  })
+
+  it('@change를 함께 써도 v-model이 먼저 갱신되고, 속성과 리스너는 input에만 붙음', async () => {
+    const seen: boolean[] = []
+    render({
+      setup: () => {
+        const checked = ref(false)
+        return { checked, onChange: () => seen.push(checked.value) }
+      },
+      template: `<KrdsCheckbox v-model="checked" aria-describedby="hint" style="margin: 1px" @change="onChange">동의</KrdsCheckbox><p id="hint">{{ checked }}</p>`
+    })
+    const input = screen.getByRole('checkbox', { name: '동의' })
+    await userEvent.click(input)
+    expect(input).toBeChecked()
+    expect(screen.getByText('true')).toBeInTheDocument()
+    expect(seen).toEqual([true])
+    expect(input).toHaveAttribute('aria-describedby', 'hint')
+    expect(input.parentElement).not.toHaveAttribute('aria-describedby')
+    expect(input.parentElement).toHaveStyle({ margin: '1px' })
+  })
+
+  it('Chip: 키보드 초점이 레이블에 보임', async () => {
+    render({ template: `<KrdsCheckbox chip>관심 분야</KrdsCheckbox>` })
+    const label = screen.getByText('관심 분야')
+    expect(getComputedStyle(label).boxShadow).toBe('none')
+    await userEvent.tab()
+    await waitFor(() => expect(getComputedStyle(label).boxShadow).not.toBe('none'))
   })
 })

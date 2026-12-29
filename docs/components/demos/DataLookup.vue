@@ -65,16 +65,18 @@
   </form>
   <template v-if="status === 'done' && rows.length">
     <KrdsButton type="button" variant="secondary" @click="cards = !cards">{{ cards ? '표로 보기' : '카드로 보기' }}</KrdsButton>
-    <template v-if="cards">
-      <KrdsStructuredList v-for="item in items" :key="item.name">
-        <template #cardBody
-          ><div class="c-text">
-            <p class="c-tit">{{ item.name }}</p>
-            <p class="c-txt">{{ item.method }}</p>
-          </div></template
-        >
-      </KrdsStructuredList>
-    </template>
+    <KrdsStructuredList v-if="cards">
+      <li v-for="item in items" :key="item.name" class="structured-item">
+        <div class="in">
+          <div class="card-body">
+            <div class="c-text">
+              <p class="c-tit">{{ item.name }}</p>
+              <p class="c-txt">{{ item.method }}</p>
+            </div>
+          </div>
+        </div>
+      </li>
+    </KrdsStructuredList>
     <KrdsTable v-else caption="조회한 민원과 신청 방법" class="col data" :columns="columns" :rows="items" />
     <KrdsPagination v-if="pages > 1" v-model="page" :max="pages" />
   </template>

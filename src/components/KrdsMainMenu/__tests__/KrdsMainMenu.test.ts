@@ -539,4 +539,40 @@ describe('KrdsMainMenu', () => {
     await waitFor(() => expect(controlledBy(depth3Trigger)).toBeVisible())
     await expectNoA11yViolations()
   })
+
+  it('PC 메가 메뉴: 2depth가 적어도 하위 링크가 잘리지 않고, 긴 목록은 패널에서 스크롤됨', async () => {
+    const many = Array.from({ length: 40 }, (_, i) => ({ text: `항목 ${i + 1}`, href: '#' }))
+    render({
+      setup: () => ({
+        items: [
+          {
+            text: '도움말',
+            subItems: [
+              {
+                text: '이용 안내',
+                items: [
+                  { text: '질문 모음', href: '#' },
+                  { text: '설치', href: '#' }
+                ]
+              }
+            ]
+          },
+          { text: '전체', items: many }
+        ]
+      }),
+      template: `<div style="position: relative"><KrdsMainMenu :items="items" /></div>`
+    })
+    await userEvent.click(screen.getByRole('button', { name: '도움말' }))
+    const link = await screen.findByRole('link', { name: '설치' })
+    // 링크를 자르는(overflow) 조상마다 링크가 그 안에 들어 있어야 한다
+    const bottom = link.getBoundingClientRect().bottom
+    for (let el = link.parentElement; el; el = el.parentElement) {
+      if (getComputedStyle(el).overflowY === 'auto') expect(bottom).toBeLessThanOrEqual(el.getBoundingClientRect().bottom)
+    }
+
+    await userEvent.click(screen.getByRole('button', { name: '전체' }))
+    const panel = (await screen.findByRole('link', { name: '항목 1' })).closest('.gnb-toggle-wrap')!
+    expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight)
+    expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight)
+  })
 })

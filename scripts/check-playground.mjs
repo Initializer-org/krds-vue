@@ -236,10 +236,10 @@ try {
   await page.getByText(/예시 민원 6건을 확인했습니다/).waitFor()
 
   await button('신청서 도움말').click()
-  await page.locator('#pg-help-panel .fold:focus').waitFor()
+  await page.locator('.krds-help-panel :focus').waitFor()
   await checkAccessibility('신청서 도움말')
   await page.keyboard.press('Escape')
-  await page.locator('[aria-controls="pg-help-panel"]:focus').waitFor()
+  await page.locator('.btn-help-exec:focus').waitFor()
   await button('따라하기 시작').click()
   await checkAccessibility('따라하기')
   await button('다음으로').click()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { expectNoA11yViolations, render, screen, userEvent } from '@/test/utils'
+import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 
 describe('KrdsToggleSwitch', () => {
   it('기본: 클릭으로 켜짐·꺼짐 전환', async () => {
@@ -44,5 +44,20 @@ describe('KrdsToggleSwitch', () => {
       `
     })
     await expectNoA11yViolations()
+  })
+
+  it('키보드 초점이 레이블에 보이고, 클릭 리스너는 한 번만 불림', async () => {
+    const clicks: Event[] = []
+    render({
+      setup: () => ({ onClick: (event: Event) => clicks.push(event) }),
+      template: `<KrdsToggleSwitch label="알림 받기" @click="onClick" />`
+    })
+    const input = screen.getByRole('checkbox', { name: '알림 받기' })
+    const label = screen.getByText('알림 받기')
+    await userEvent.tab()
+    expect(input).toHaveFocus()
+    await waitFor(() => expect(getComputedStyle(label).boxShadow).not.toBe('none'))
+    await userEvent.keyboard(' ')
+    expect(clicks).toHaveLength(1)
   })
 })

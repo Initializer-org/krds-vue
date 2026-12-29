@@ -589,7 +589,12 @@ export default /* @__PURE__ */ defineComponent({
         'div',
         {
           id: props.id,
-          class: ['krds-carousel', isBanner ? 'main-d-ban-swiper' : 'vb-swiper'],
+          class: [
+            'krds-carousel',
+            isBanner ? 'main-d-ban-swiper' : 'vb-swiper',
+            // 불릿이 없으면 좁은 화면에서도 이전/다음 버튼이 유일한 이동 수단이다
+            { 'nav-always': !isBanner && props.navigation && paginationType.value !== 'bullets' }
+          ],
           style: { position: 'relative' } as CSSProperties,
           role: 'region',
           'aria-roledescription': 'carousel',

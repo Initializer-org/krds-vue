@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 
 // 상태별 렌더 (달력이 위로 열리므로 상단 여백 확보)
@@ -16,8 +16,10 @@ const withValue = (id: string, value = '', args: Record<string, unknown> = {}) =
 })
 
 describe('KrdsDateInput', () => {
-  it('한 화면의 날짜 입력마다 달력 동작 버튼을 구분한다', () => {
+  it('한 화면의 날짜 입력마다 달력 동작 버튼을 구분한다', async () => {
     const { container } = render({ template: '<div><KrdsDateInput id="start" /><KrdsDateInput id="end" /></div>' })
+    // 달력 내용은 마운트한 뒤에 그린다
+    await nextTick()
     const ids = [...container.querySelectorAll('.calendar-btn-wrap button')].map(button => button.id)
     expect(ids).toHaveLength(6)
     expect(new Set(ids).size).toBe(6)
@@ -63,8 +65,15 @@ describe('KrdsDateInput', () => {
     expect(calBtn).toHaveAttribute('aria-expanded', 'true')
     expect(container.querySelector('.krds-calendar-area')).toHaveClass('active')
     expect(calendar).toBeVisible()
-    // 재렌더링 후에도 입력값 유지 → v-model 반영됨
+    // 재렌더링 후에도 입력값 유지 → v-model 반영됨, 입력한 날짜의 달을 표시
     expect(input).toHaveValue('2025.03.10')
+    expect(screen.getByRole('table', { name: '2025년 03월' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '오늘' }))
+    await userEvent.click(screen.getByRole('button', { name: '취소' }))
+
+    // 값을 비우고 다시 열면 선택이 없고, 보던 달(이번 달)을 유지
+    await userEvent.clear(input)
+    await open()
 
     // 선택 없이 확인 → 닫히지 않음
     await confirm()
@@ -85,7 +94,7 @@ describe('KrdsDateInput', () => {
     expect(monthBtn).toHaveFocus()
     expect(calendar).toBeVisible()
 
-    // 처음엔 이번 달 표시 → 이전 달로 1월까지 이동
+    // 이번 달 표시 → 이전 달로 1월까지 이동
     const now = new Date()
     const year = now.getFullYear()
     const pad = (n: number) => String(n).padStart(2, '0')
@@ -149,7 +158,7 @@ describe('KrdsDateInput', () => {
 
     // 취소 → 값 유지, 닫히고 초점 복귀
     await open()
-    await pick(`${year}.02.05`)
+    await pick(`${year}.${pad(now.getMonth() + 1)}.05`)
     await userEvent.click(screen.getByRole('button', { name: '취소' }))
     expect(input).toHaveValue(today)
     expect(calendar).not.toBeVisible()
@@ -168,7 +177,8 @@ describe('KrdsDateInput', () => {
     await userEvent.keyboard('{Tab}')
     expect(screen.getByRole('button', { name: '이전 달' })).toHaveFocus()
     await userEvent.keyboard('{Enter}')
-    expect(screen.getByRole('table', { name: `${year}년 01월` })).toBeInTheDocument()
+    const prev = new Date(year, now.getMonth() - 1, 1)
+    expect(screen.getByRole('table', { name: `${prev.getFullYear()}년 ${pad(prev.getMonth() + 1)}월` })).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(calendar).not.toBeVisible()
     expect(calBtn).toHaveFocus()
@@ -371,5 +381,46 @@ describe('KrdsDateInput', () => {
     expect(screen.getByLabelText('날짜 선택')).toHaveValue(cell.dataset.date)
     expect(area).not.toHaveClass('active')
     await expectNoA11yViolations()
+  })
+
+  it('달력은 v-model 값의 달과 선택을 보여 주고, 취소한 선택은 버림', async () => {
+    const { container } = render({
+      setup: () => ({ date: ref('2025.03.10') }),
+      template: `<div style="padding-top: 600px"><KrdsDateInput v-model="date" /><button @click="date = '2024.02.05 ~ 2024.02.07'">기간</button><button @click="date = ''">비우기</button></div>`
+    })
+    const open = () => userEvent.click(screen.getByRole('button', { name: '달력 열기' }))
+    const picked = () => [...container.querySelectorAll('td.period')].map(td => td.getAttribute('data-date'))
+
+    await open()
+    expect(screen.getByRole('table', { name: '2025년 03월' })).toBeInTheDocument()
+    expect(picked()).toEqual(['2025.03.10'])
+    await userEvent.click(container.querySelector('[data-date="2025.03.20"] button')!)
+    expect(picked()).toEqual(['2025.03.20'])
+    await userEvent.click(screen.getByRole('button', { name: '취소' }))
+    await open()
+    expect(picked()).toEqual(['2025.03.10'])
+    await userEvent.click(screen.getByRole('button', { name: '취소' }))
+
+    await userEvent.click(screen.getByRole('button', { name: '기간' }))
+    await open()
+    expect(picked()).toEqual(['2024.02.05', '2024.02.06', '2024.02.07'])
+    await userEvent.click(screen.getByRole('button', { name: '취소' }))
+
+    // 값이 비면 선택만 지우고 보던 달은 유지
+    await userEvent.click(screen.getByRole('button', { name: '비우기' }))
+    await open()
+    expect(picked()).toEqual([])
+    expect(screen.getByRole('table', { name: '2024년 02월' })).toBeInTheDocument()
+
+    // 오늘을 누르면 오늘이 있는 달로 이동
+    await userEvent.click(screen.getByRole('button', { name: '오늘' }))
+    expect(container.querySelector('td.today')).toHaveClass('period')
+  })
+
+  it('없는 날짜를 입력한 값은 달력에 반영하지 않음', async () => {
+    const { container } = render(withValue('invalid', '2025.13.40'))
+    await userEvent.click(screen.getByRole('button', { name: '달력 열기' }))
+    expect(container.querySelector('td.today')).toBeInTheDocument()
+    expect(container.querySelector('td.period')).toBeNull()
   })
 })

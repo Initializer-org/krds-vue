@@ -1,8 +1,9 @@
-import { defineComponent, computed, h } from 'vue'
+import { defineComponent, computed, h, mergeProps } from 'vue'
 import type { SlotsType, VNode } from 'vue'
 import type { BaseFormProps, InputType, KrdsClassValue, Size } from '@/types'
 import KrdsSpinner from '@/components/KrdsSpinner/KrdsSpinner'
 import { classProp } from '@/utils/classProp'
+import { splitAttrs } from '@/utils/splitAttrs'
 
 /**
  * KRDS Input 컴포넌트 속성
@@ -55,6 +56,7 @@ export interface KrdsInputEmits {
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsInput',
+  inheritAttrs: false,
   props: {
     /** 입력값 */
     modelValue: {
@@ -176,7 +178,7 @@ export default /* @__PURE__ */ defineComponent({
     /** 입력 필드 안쪽 버튼 (icon 속성과 함께, 여러 개면 KrdsButtonGroup) */
     default?(): VNode[]
   }>,
-  setup(props, { emit, slots }) {
+  setup(props, { attrs, emit, slots }) {
     /**
      * 입력 필드 클래스 계산
      */
@@ -201,51 +203,17 @@ export default /* @__PURE__ */ defineComponent({
      */
     const handleInput = (event: Event) => {
       const target = event.target as HTMLInputElement
-      const value = props.type === 'number' ? Number(target.value) : target.value
+      // 빈 칸과 '-'만 입력한 순간은 0이 아니라 빈 값으로 둔다
+      const value = props.type === 'number' && target.value !== '' ? Number(target.value) : target.value
       emit('update:modelValue', value)
       emit('input', event)
-    }
-
-    /**
-     * 변경 이벤트 핸들러
-     */
-    const handleChange = (event: Event) => {
-      emit('change', event)
-    }
-
-    /**
-     * 포커스 이벤트 핸들러
-     */
-    const handleFocus = (event: FocusEvent) => {
-      emit('focus', event)
-    }
-
-    /**
-     * 블러 이벤트 핸들러
-     */
-    const handleBlur = (event: FocusEvent) => {
-      emit('blur', event)
-    }
-
-    /**
-     * 키다운 이벤트 핸들러
-     */
-    const handleKeydown = (event: KeyboardEvent) => {
-      emit('keydown', event)
-    }
-
-    /**
-     * 키업 이벤트 핸들러
-     */
-    const handleKeyup = (event: KeyboardEvent) => {
-      emit('keyup', event)
     }
 
     /**
      * 입력 필드 속성 계산
      */
     const inputProps = computed(() => {
-      const attrs: Record<string, unknown> = {
+      const result: Record<string, unknown> = {
         type: props.type,
         class: inputClasses.value,
         value: props.modelValue,
@@ -257,36 +225,20 @@ export default /* @__PURE__ */ defineComponent({
         disabled: props.disabled,
         autocomplete: props.autocomplete,
         autofocus: props.autofocus,
+        maxlength: props.maxlength,
+        minlength: props.minlength,
         onInput: handleInput,
-        onChange: handleChange,
-        onFocus: handleFocus,
-        onBlur: handleBlur,
-        onKeydown: handleKeydown,
-        onKeyup: handleKeyup
-      }
-
-      // 문자 길이 제한
-      if (props.maxlength !== undefined) {
-        attrs.maxlength = props.maxlength
-      }
-      if (props.minlength !== undefined) {
-        attrs.minlength = props.minlength
+        onChange: (event: Event) => emit('change', event),
+        onFocus: (event: FocusEvent) => emit('focus', event),
+        onBlur: (event: FocusEvent) => emit('blur', event),
+        onKeydown: (event: KeyboardEvent) => emit('keydown', event),
+        onKeyup: (event: KeyboardEvent) => emit('keyup', event)
       }
 
       // 숫자 범위 및 단계
-      if (props.type === 'number') {
-        if (props.max !== undefined) {
-          attrs.max = props.max
-        }
-        if (props.min !== undefined) {
-          attrs.min = props.min
-        }
-        if (props.step !== undefined) {
-          attrs.step = props.step
-        }
-      }
+      if (props.type === 'number') Object.assign(result, { max: props.max, min: props.min, step: props.step })
 
-      return attrs
+      return result
     })
 
     /**
@@ -307,11 +259,15 @@ export default /* @__PURE__ */ defineComponent({
     })
 
     return () => {
-      const children = [h('input', inputProps.value)]
+      // data-delete는 .form-conts에 적용되는 스타일이라 바깥 틀에 남긴다
+      const { 'data-delete': dataDelete, ...rest } = attrs
+      const { root, field } = splitAttrs(rest)
+      const rootProps = mergeProps({ class: formContsClasses.value, 'data-delete': dataDelete }, root)
+      const children = [h('input', mergeProps(inputProps.value, field))]
 
       // 로딩 상태일 때 스피너 추가
       if (props.loading) {
-        return h('div', { class: formContsClasses.value }, [h('div', { class: 'form-spinner' }, [...children, h(KrdsSpinner)])])
+        return h('div', rootProps, [h('div', { class: 'form-spinner' }, [...children, h(KrdsSpinner)])])
       }
 
       // 디폴트 슬롯이 있으면 추가 (아이콘 버튼들)
@@ -319,7 +275,7 @@ export default /* @__PURE__ */ defineComponent({
         children.push(...slots.default())
       }
 
-      return h('div', { class: formContsClasses.value }, children)
+      return h('div', rootProps, children)
     }
   }
 })

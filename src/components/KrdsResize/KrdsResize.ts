@@ -118,6 +118,8 @@ export default /* @__PURE__ */ defineComponent({
 
     const handleKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Esc를 처리했다고 표시해 바깥 모달까지 닫히지 않게 한다 (모달보다 먼저 받도록 capture로 등록)
+        event.preventDefault()
         closeDropdown()
         buttonRef.value?.focus()
       }
@@ -150,17 +152,17 @@ export default /* @__PURE__ */ defineComponent({
 
     watch(isOpen, isDropdownOpen => {
       if (isDropdownOpen) {
-        document.addEventListener('keydown', handleKeydown)
+        document.addEventListener('keydown', handleKeydown, true)
         document.addEventListener('click', handleClickOutside)
       } else {
-        document.removeEventListener('keydown', handleKeydown)
+        document.removeEventListener('keydown', handleKeydown, true)
         document.removeEventListener('click', handleClickOutside)
       }
     })
 
     onUnmounted(() => {
       // 컴포넌트가 제거될 때 리스너가 남아있지 않도록 보장합니다.
-      document.removeEventListener('keydown', handleKeydown)
+      document.removeEventListener('keydown', handleKeydown, true)
       document.removeEventListener('click', handleClickOutside)
     })
 

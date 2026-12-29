@@ -175,4 +175,76 @@ describe('KrdsModal', () => {
     document.body.style.overflow = ''
     expect(overflow).toBe('hidden')
   })
+
+  const stacked = {
+    setup: () => ({ first: ref(false), second: ref(false) }),
+    template: `
+      <button type="button" @click="first = true">신청</button>
+      <KrdsModal v-model="first">
+        <template #title>신청서</template>
+        <button type="button" @click="second = true">제출</button>
+      </KrdsModal>
+      <KrdsModal v-model="second">
+        <template #title>제출 확인</template>
+        <button type="button">약관</button>
+        <button type="button">개인정보</button>
+        <button type="button" @click="first = second = false">모두 닫기</button>
+      </KrdsModal>
+    `
+  }
+  const openStacked = async () => {
+    await userEvent.click(screen.getByRole('button', { name: '신청' }))
+    await userEvent.click(await screen.findByRole('button', { name: '제출' }))
+    const dialog = await screen.findByRole('dialog', { name: '제출 확인' })
+    await waitFor(() => expect(dialog.querySelector('.modal-conts')).toHaveFocus())
+  }
+
+  it('겹친 모달: 맨 위 모달만 Tab·Escape를 처리하고 스크롤 잠금은 마지막에 풀림', async () => {
+    render(stacked)
+    await openStacked()
+    await userEvent.keyboard('{Tab}')
+    expect(screen.getByRole('button', { name: '약관' })).toHaveFocus()
+    await userEvent.keyboard('{Tab}')
+    expect(screen.getByRole('button', { name: '개인정보' })).toHaveFocus()
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '제출 확인' })).not.toBeInTheDocument())
+    expect(screen.getByRole('dialog', { name: '신청서' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '제출' })).toHaveFocus()
+    expect(document.body.style.overflow).toBe('hidden')
+    await userEvent.keyboard('{Escape}')
+    await expectClosed()
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('겹친 모달을 함께 닫으면 스크롤 잠금이 풀리고 처음 버튼으로 초점이 돌아감', async () => {
+    render(stacked)
+    await openStacked()
+    await userEvent.click(screen.getByRole('button', { name: '모두 닫기' }))
+    await expectClosed()
+    expect(document.body.style.overflow).toBe('')
+    expect(screen.getByRole('button', { name: '신청' })).toHaveFocus()
+  })
+
+  it.each([
+    ['달력', '<KrdsDateInput />', '달력 열기'],
+    ['맥락적 도움말', '<KrdsContextualHelp>안내</KrdsContextualHelp>', '도움말'],
+    ['화면 크기', '<KrdsResize />', '화면크기'],
+    ['툴팁', '<KrdsTooltip tooltip-content="안내">설명</KrdsTooltip>', '설명']
+  ])('모달 안의 %s을(를) Escape로 닫을 때 모달은 남음', async (_, content, name) => {
+    render({
+      setup: () => ({ open: ref(true) }),
+      template: `<KrdsModal v-model="open"><template #title>신청서</template>${content}</KrdsModal>`
+    })
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(dialog.querySelector('.modal-conts')).toHaveFocus())
+    const trigger = screen.getByRole('button', { name: new RegExp(name) })
+    await userEvent.click(trigger)
+    if (name === '달력 열기') await waitFor(() => expect(dialog.querySelector('.calendar-wrap')).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(screen.getByRole('dialog', { name: '신청서' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await expectClosed()
+  })
 })

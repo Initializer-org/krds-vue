@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { expectNoA11yViolations, render, screen, userEvent } from '@/test/utils'
+import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 
 const accordionSetup = () => {
   const openItem = ref<string | undefined>(undefined)
@@ -91,5 +91,17 @@ describe('KrdsAccordion', () => {
         </KrdsAccordionGroup>`
     })
     await expectNoA11yViolations()
+  })
+
+  it('화면보다 긴 본문도 잘리지 않고 펼쳐짐', async () => {
+    const { container } = render({
+      template: `
+        <KrdsAccordionGroup>
+          <KrdsAccordionItem id="1" open-item="1" title="긴 본문"><template #content><div style="height: 2000px">본문</div></template></KrdsAccordionItem>
+        </KrdsAccordionGroup>`
+    })
+    const panel = container.querySelector<HTMLElement>('.accordion-collapse')!
+    expect(panel.scrollHeight).toBeGreaterThan(2000)
+    await waitFor(() => expect(panel.clientHeight).toBe(panel.scrollHeight), { timeout: 3000 })
   })
 })

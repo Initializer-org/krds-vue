@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
 import { expectNoA11yViolations, render, screen, userEvent } from '@/test/utils'
 
 describe('KrdsInput', () => {
@@ -199,5 +200,16 @@ describe('KrdsInput', () => {
       `
     })
     await expectNoA11yViolations()
+  })
+
+  it('숫자: 지우면 빈 값이 되고 음수를 입력할 수 있음', async () => {
+    const value = ref<string | number>(5)
+    render({ setup: () => ({ value }), template: `<KrdsInput id="num" v-model="value" type="number" /><label for="num">수량</label>` })
+    const input = screen.getByLabelText('수량')
+    await userEvent.clear(input)
+    expect(value.value).toBe('')
+    expect(input).toHaveValue(null)
+    await userEvent.type(input, '-5')
+    expect(value.value).toBe(-5)
   })
 })

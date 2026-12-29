@@ -1,5 +1,6 @@
-import { defineComponent, computed, h, ref, useId } from 'vue'
+import { defineComponent, computed, h, ref, useId, mergeProps } from 'vue'
 import type { BaseComponentProps } from '@/types'
+import { splitAttrs } from '@/utils/splitAttrs'
 
 /**
  * KRDS QuantityToggle 컴포넌트 속성
@@ -42,6 +43,7 @@ export interface KrdsQuantityToggleEmits {
  */
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsQuantityToggle',
+  inheritAttrs: false,
   props: {
     /** 수량 (없으면 최솟값) */
     modelValue: {
@@ -92,7 +94,7 @@ export default /* @__PURE__ */ defineComponent({
     change: (value: number) => true
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
-  setup(props, { emit }) {
+  setup(props, { attrs, emit }) {
     const labelId = `quantity-label-${useId()}`
     const valueRef = ref<HTMLElement | null>(null)
     const value = computed(() => props.modelValue ?? props.min)
@@ -138,23 +140,27 @@ export default /* @__PURE__ */ defineComponent({
       )
 
     return () => {
+      const { root, field } = splitAttrs(attrs)
       const controls = [
         button(-1, '감소', 'ico-minus'),
         h(
           'span',
-          {
-            ref: valueRef,
-            id: props.id,
-            class: 'quantity-value',
-            role: 'spinbutton',
-            tabindex: props.disabled ? -1 : 0,
-            'aria-labelledby': labelId,
-            'aria-valuenow': value.value,
-            'aria-valuemin': props.min,
-            'aria-valuemax': props.max,
-            'aria-disabled': props.disabled || undefined,
-            onKeydown: handleKeydown
-          },
+          mergeProps(
+            {
+              ref: valueRef,
+              id: props.id,
+              class: 'quantity-value',
+              role: 'spinbutton',
+              tabindex: props.disabled ? -1 : 0,
+              'aria-labelledby': labelId,
+              'aria-valuenow': value.value,
+              'aria-valuemin': props.min,
+              'aria-valuemax': props.max,
+              'aria-disabled': props.disabled || undefined,
+              onKeydown: handleKeydown
+            },
+            field
+          ),
           value.value
         ),
         button(1, '증가', 'ico-plus')
@@ -162,7 +168,7 @@ export default /* @__PURE__ */ defineComponent({
       // 세로형은 + 버튼이 위 (KRDS 가이드 모범 사례). 읽는 순서도 화면과 같게 DOM 순서를 뒤집는다
       if (props.vertical) controls.reverse()
 
-      return h('div', { class: ['krds-quantity-toggle', { vertical: props.vertical, disabled: props.disabled }] }, [
+      return h('div', mergeProps({ class: ['krds-quantity-toggle', { vertical: props.vertical, disabled: props.disabled }] }, root), [
         h('span', { id: labelId, class: props.hideLabel ? 'sr-only' : 'quantity-label' }, props.label),
         h('div', { class: 'quantity-control' }, controls)
       ])

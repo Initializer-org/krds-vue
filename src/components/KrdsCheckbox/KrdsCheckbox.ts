@@ -1,4 +1,4 @@
-import { defineComponent, computed, h, SlotsType, useId, type VNode } from 'vue'
+import { defineComponent, computed, h, SlotsType, useId, mergeProps, type VNode, type StyleValue } from 'vue'
 import type { BaseFormProps } from '@/types'
 import { classProp } from '@/utils/classProp'
 
@@ -25,6 +25,8 @@ export interface KrdsCheckboxEmits {
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsCheckbox',
+  // style만 바깥 틀에, 나머지 속성과 리스너는 실제 input에 한 번만 붙인다
+  inheritAttrs: false,
   props: {
     /** 모델 값 */
     modelValue: {
@@ -107,15 +109,21 @@ export default /* @__PURE__ */ defineComponent({
     })
 
     return () => {
+      const { style, ...inputAttrs } = attrs
       const children = [
-        h('input', {
-          type: 'checkbox',
-          id: inputId.value,
-          checked: isChecked.value,
-          disabled: props.disabled,
-          onChange: handleChange,
-          ...attrs
-        }),
+        h(
+          'input',
+          mergeProps(
+            {
+              type: 'checkbox',
+              id: inputId.value,
+              checked: isChecked.value,
+              disabled: props.disabled,
+              onChange: handleChange
+            },
+            inputAttrs
+          )
+        ),
         h(
           'label',
           {
@@ -133,7 +141,8 @@ export default /* @__PURE__ */ defineComponent({
       return h(
         'div',
         {
-          class: containerClasses.value
+          class: containerClasses.value,
+          style: style as StyleValue
         },
         children
       )

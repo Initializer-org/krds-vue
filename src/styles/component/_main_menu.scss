@@ -156,6 +156,8 @@ $mode-setting: light;
     display: none;
     width: 100%;
     background-color: var(--krds-main-menu--toggle-color-surface);
+    overflow-y: auto;
+    max-height: calc(70vh - 17rem);
     &.is-open {
       display: block;
     }
@@ -172,8 +174,6 @@ $mode-setting: light;
         background-color: var(--krds-main-menu--main-menu-color-surface);
       }
       & > ul {
-        overflow-y: auto;
-        max-height: calc(70vh - 17rem);
         position: relative;
         padding: var(--krds-padding-6) 0;
         & > li {

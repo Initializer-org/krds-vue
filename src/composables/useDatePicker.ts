@@ -6,7 +6,6 @@ export function useDatePicker(initialYear?: number, initialMonth?: number) {
   const currentMonth = ref(initialMonth || today.getMonth() + 1)
   const selectedStartDate = ref<string | null>(null)
   const selectedEndDate = ref<string | null>(null)
-  const activeDateSelector = ref<HTMLElement | null>(null)
 
   /**
    * 연도 옵션 생성 (현재 년도 기준 ±10년)
@@ -26,14 +25,6 @@ export function useDatePicker(initialYear?: number, initialMonth?: number) {
   const monthOptions = computed(() => {
     return Array.from({ length: 12 }, (_, i) => i + 1)
   })
-
-  /**
-   * 선택된 날짜 범위 초기화
-   */
-  const clearDateSelection = () => {
-    selectedStartDate.value = null
-    selectedEndDate.value = null
-  }
 
   /**
    * 이전 달로 이동
@@ -88,8 +79,12 @@ export function useDatePicker(initialYear?: number, initialMonth?: number) {
    * 오늘 날짜 선택
    */
   const selectToday = () => {
+    // 화면을 띄워 둔 채 자정이 지날 수 있으므로 누른 때의 날짜를 쓴다
+    const today = new Date()
     const todayString = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`
     handleDateSelection(todayString, true)
+    currentYear.value = today.getFullYear()
+    currentMonth.value = today.getMonth() + 1
   }
 
   /**
@@ -123,14 +118,12 @@ export function useDatePicker(initialYear?: number, initialMonth?: number) {
     currentMonth,
     selectedStartDate,
     selectedEndDate,
-    activeDateSelector,
 
     // Computed
     yearOptions,
     monthOptions,
 
     // Methods
-    clearDateSelection,
     prevMonth,
     nextMonth,
     handleDateSelection,

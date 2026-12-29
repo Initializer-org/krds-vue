@@ -25,7 +25,7 @@ import HintTypes from './demos/form-group/HintTypes.vue'
 
 ## 입력 오류가 나면 어떤 문구를 보여 주나요? {#usage-tip}
 
-‘잘못된 값’보다 ‘연락처는 숫자 11자리로 입력하세요’처럼 고칠 방법을 적습니다. 오류를 해당 [입력 필드](/components/input)와 연결해 다시 찾기 쉽게 합니다.
+‘잘못된 값’보다 ‘연락처는 숫자 11자리로 입력하세요’처럼 고칠 방법을 적습니다. 오류 문구의 `id`를 [입력 필드](/components/input)의 `aria-describedby`에 넣고 `aria-invalid="true"`를 함께 지정하면 화면낭독기가 입력칸에서 오류를 읽습니다. `aria-label`이나 `inputmode` 같은 추가 속성도 바깥 틀이 아니라 실제 입력칸에 붙습니다.
 
 ## Vue에서 반복 입력란의 레이블이 첫 칸만 가리키는 이유는 무엇인가요? {#implementation}
 

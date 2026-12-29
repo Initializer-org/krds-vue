@@ -99,7 +99,8 @@ $mode-setting: light;
     &.active {
       .accordion-collapse {
         height: auto;
-        max-height: 100vh;
+        // 원본은 100vh라 화면보다 긴 본문이 잘린다. 디스클로저와 같은 값을 쓴다
+        max-height: 1000vh;
         transition: all 1.5s ease-in-out;
         visibility: visible;
       }

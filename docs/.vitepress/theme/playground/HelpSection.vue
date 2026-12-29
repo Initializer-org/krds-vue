@@ -12,30 +12,13 @@
 
   const panelHost = ref<HTMLElement>()
   const panelOpen = ref(false)
-  const trigger = () => panelHost.value?.querySelector<HTMLButtonElement>('.btn-help-panel.expand')
   onMounted(() => {
     const content = panelHost.value!.querySelector<HTMLElement>('.krds-help-panel')!
-    content.id = 'pg-help-panel'
     content.setAttribute('role', 'complementary')
     content.setAttribute('aria-label', '신청서 작성 도움말')
-    trigger()?.setAttribute('aria-label', '신청서 도움말')
-    trigger()?.setAttribute('aria-controls', content.id)
-    trigger()?.setAttribute('aria-expanded', 'false')
+    panelHost.value!.querySelector('.btn-help-panel.expand')!.setAttribute('aria-label', '신청서 도움말')
   })
 
-  watch(
-    panelOpen,
-    open => {
-      trigger()?.setAttribute('aria-expanded', String(open))
-      if (open) panelHost.value?.querySelector<HTMLButtonElement>('.fold')?.focus({ preventScroll: true })
-    },
-    { flush: 'post' }
-  )
-
-  function togglePanel(open: boolean) {
-    panelOpen.value = open
-    if (!open) trigger()?.focus()
-  }
   function closeOutside(event: FocusEvent) {
     const next = event.relatedTarget
     if (next instanceof Node && !panelHost.value?.contains(next)) panelOpen.value = false
@@ -85,12 +68,8 @@
         <p>예시 신청서에서 온라인, 우편, 방문 중 한 가지를 선택할 수 있습니다. 실제 서류는 발송되지 않습니다.</p>
       </KrdsContextualHelp>
     </div>
-    <div ref="panelHost" @focusout="closeOutside" @keydown.esc="togglePanel(false)">
-      <KrdsPanel
-        :model-value="panelOpen"
-        @update:model-value="togglePanel"
-        @click="($event.target as Element).id === 'pg-help-panel' && togglePanel(false)"
-      >
+    <div ref="panelHost" @focusout="closeOutside" @keydown.esc="panelOpen = false">
+      <KrdsPanel v-model="panelOpen" @click="($event.target as Element).classList.contains('krds-help-panel') && (panelOpen = false)">
         <div class="help-conts-area-inner">
           <div class="conts-area help-conts">
             <div class="conts-wrap">

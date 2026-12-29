@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, watch, watchPostEffect } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
   import {
     KrdsButton,
     KrdsCheckArea,
@@ -20,26 +20,6 @@
 
   const initial = () => ({ name: '', phone: '', type: '', date: '', content: '', receive: 'online', agree: false, notify: true })
   const form = ref(initial())
-  const application = ref<HTMLFormElement>()
-  const calendarKey = ref(0)
-  // 달력의 임시 선택은 닫을 때 버리고 입력값은 v-model에 남긴다.
-  watch(
-    [application, calendarKey],
-    ([root], _, onCleanup) => {
-      const trigger = root?.querySelector<HTMLButtonElement>('.form-btn-datepicker')
-      if (!trigger) return
-      const observer = new MutationObserver(async () => {
-        if (trigger.getAttribute('aria-expanded') !== 'false') return
-        const returnFocus = document.activeElement === trigger
-        calendarKey.value++
-        await nextTick()
-        if (returnFocus) root?.querySelector<HTMLButtonElement>('.form-btn-datepicker')?.focus({ preventScroll: true })
-      })
-      observer.observe(trigger, { attributes: true, attributeFilter: ['aria-expanded'] })
-      onCleanup(() => observer.disconnect())
-    },
-    { flush: 'post' }
-  )
   const files = ref<FileInfo[]>([])
   const validCount = computed(() => files.value.filter(file => file.status !== 'error').length)
   const invalidFile = computed(() => validCount.value !== files.value.length)
@@ -59,19 +39,6 @@
     type: submitted.value && !form.value.type ? '신청 유형을 선택해 주세요.' : '',
     agree: submitted.value && !form.value.agree ? '개인정보 수집·이용에 동의해 주세요.' : ''
   }))
-
-  // KrdsInput과 KrdsSelect는 추가 속성을 바깥 div에 붙이므로 실제 입력칸에 오류 안내를 연결한다.
-  watchPostEffect(() => {
-    const root = application.value
-    if (!root) return
-    for (const key of ['name', 'type'] as const) {
-      const input = root.querySelector<HTMLInputElement | HTMLSelectElement>('#pg-' + key)!
-      input.required = true
-      input.setAttribute('aria-invalid', String(!!errors.value[key]))
-      if (errors.value[key]) input.setAttribute('aria-describedby', 'pg-' + key + '-error')
-      else input.removeAttribute('aria-describedby')
-    }
-  })
 
   async function submit() {
     submitted.value = true
@@ -104,10 +71,18 @@
     <h3 id="pg-apply-title">민원 신청서</h3>
     <p class="pg-hint">가상의 이름과 예시 파일로 연습하세요. 필수 항목을 비우면 첫 번째 오류로 이동합니다.</p>
 
-    <form ref="application" class="pg-stack" novalidate @submit.prevent="submit">
+    <form class="pg-stack" novalidate @submit.prevent="submit">
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-name">이름 (필수)</KrdsFormLabel>
-        <KrdsInput id="pg-name" v-model="form.name" required placeholder="홍길동" :state="errors.name ? 'error' : 'default'" />
+        <KrdsInput
+          id="pg-name"
+          v-model="form.name"
+          required
+          :aria-invalid="!!errors.name"
+          :aria-describedby="errors.name ? 'pg-name-error' : undefined"
+          placeholder="홍길동"
+          :state="errors.name ? 'error' : 'default'"
+        />
         <KrdsFormHint v-if="errors.name" id="pg-name-error" type="error">{{ errors.name }}</KrdsFormHint>
       </KrdsFormGroup>
 
@@ -118,13 +93,22 @@
 
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-type">신청 유형 (필수)</KrdsFormLabel>
-        <KrdsSelect id="pg-type" v-model="form.type" :options="types" placeholder="선택" :state="errors.type ? 'error' : 'default'" />
+        <KrdsSelect
+          id="pg-type"
+          v-model="form.type"
+          required
+          :aria-invalid="!!errors.type"
+          :aria-describedby="errors.type ? 'pg-type-error' : undefined"
+          :options="types"
+          placeholder="선택"
+          :state="errors.type ? 'error' : 'default'"
+        />
         <KrdsFormHint v-if="errors.type" id="pg-type-error" type="error">{{ errors.type }}</KrdsFormHint>
       </KrdsFormGroup>
 
       <KrdsFormGroup>
         <KrdsFormLabel for="pg-date">희망 처리일</KrdsFormLabel>
-        <KrdsDateInput :key="calendarKey" id="pg-date" v-model="form.date" />
+        <KrdsDateInput id="pg-date" v-model="form.date" />
       </KrdsFormGroup>
 
       <KrdsFormGroup>

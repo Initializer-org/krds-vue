@@ -33,6 +33,11 @@ lib.useToast().show('ssr-leak')
 lib.useSnackbar().show({ title: 'ssr-leak' })
 const html = await renderToString(createSSRApp({ render: () => [h(lib.KrdsToast), h(lib.KrdsSnackbar)] }))
 if (html.includes('ssr-leak')) failed.add('KrdsToast/KrdsSnackbar: 서버에서 띄운 알림이 다른 요청에 렌더됨')
+
+// 달력을 서버에서 그리면 빌드한 달의 disabled·class가 하이드레이션 뒤에도 남는다
+if ((await renderToString(createSSRApp(lib.KrdsDateInput))).includes('calendar-tbl')) {
+  failed.add('KrdsDateInput: 서버 시각의 달력이 HTML에 렌더됨')
+}
 await new Promise(resolve => setTimeout(resolve))
 
 if (failed.size) {

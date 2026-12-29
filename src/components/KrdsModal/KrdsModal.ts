@@ -24,6 +24,11 @@ export interface KrdsModalProps {
   persistent?: boolean
 }
 
+/** 열린 모달 (마지막이 맨 위). 브라우저에서만 채워지므로 서버 요청 사이에 새지 않는다 */
+const openModals: { returnFocus: HTMLElement | null }[] = []
+/** 첫 모달이 열리기 전의 body overflow */
+let originalOverflow = ''
+
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsModal',
   props: {
@@ -104,8 +109,8 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     // 배경 스크롤 방지 및 포커스 트래핑
-    let originalOverflow = ''
-    let previousActiveElement: HTMLElement | null = null
+    const stackEntry: (typeof openModals)[number] = { returnFocus: null }
+    const isTopModal = () => openModals[openModals.length - 1] === stackEntry
     const modalRef = ref<HTMLElement | null>(null)
 
     const getFocusableElements = (element: HTMLElement): HTMLElement[] => {
@@ -116,7 +121,7 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     const trapFocus = (event: KeyboardEvent) => {
-      if (!modalRef.value || event.key !== 'Tab') return
+      if (!modalRef.value || event.key !== 'Tab' || !isTopModal()) return
 
       const focusableElements = getFocusableElements(modalRef.value)
       if (focusableElements.length === 0) {
@@ -140,26 +145,31 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     const handleKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !props.persistent) {
+      // 모달 안의 달력·도움말 등이 Esc로 자기를 닫았으면(preventDefault) 모달은 그대로 둔다
+      if (event.key === 'Escape' && !event.defaultPrevented && !props.persistent && isTopModal()) {
         handleClose()
       }
     }
 
     const cleanupEffects = () => {
-      document.body.style.overflow = originalOverflow
+      const index = openModals.indexOf(stackEntry)
+      const upper = openModals[index + 1]
+      openModals.splice(index, 1)
+      if (openModals.length === 0) document.body.style.overflow = originalOverflow
       document.removeEventListener('keydown', trapFocus)
       document.removeEventListener('keydown', handleKeydown)
-      if (previousActiveElement) {
-        previousActiveElement.focus()
-        previousActiveElement = null
-      }
+      // 위에 다른 모달이 열려 있으면 초점을 뺏지 않고, 그 모달이 닫힐 때 돌아갈 곳만 넘긴다
+      if (upper) upper.returnFocus = stackEntry.returnFocus
+      else stackEntry.returnFocus?.focus()
+      stackEntry.returnFocus = null
       modalRef.value = null
     }
 
     const applyEffects = async () => {
-      originalOverflow = document.body.style.overflow
+      if (openModals.length === 0) originalOverflow = document.body.style.overflow
+      openModals.push(stackEntry)
       document.body.style.overflow = 'hidden'
-      previousActiveElement = document.activeElement as HTMLElement
+      stackEntry.returnFocus = document.activeElement as HTMLElement
 
       await nextTick()
 

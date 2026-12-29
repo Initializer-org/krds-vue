@@ -1,6 +1,7 @@
-import { defineComponent, computed, h, useId } from 'vue'
+import { defineComponent, computed, h, useId, mergeProps } from 'vue'
 import type { PropType } from 'vue'
 import type { BaseComponentProps } from '@/types'
+import { splitAttrs } from '@/utils/splitAttrs'
 
 export type KrdsRangeSliderValuePosition = 'handle' | 'end'
 
@@ -50,6 +51,7 @@ const MAX_TICKS = 20
  */
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsRangeSlider',
+  inheritAttrs: false,
   props: {
     /** 선택 값 (없으면 최솟값) */
     modelValue: {
@@ -105,7 +107,7 @@ export default /* @__PURE__ */ defineComponent({
     change: (value: number) => true
   },
   /* eslint-enable @typescript-eslint/no-unused-vars */
-  setup(props, { emit }) {
+  setup(props, { attrs, emit }) {
     const generatedId = `range-slider-${useId()}`
     const inputId = computed(() => props.id ?? generatedId)
     const value = computed(() => props.modelValue ?? props.min)
@@ -120,6 +122,7 @@ export default /* @__PURE__ */ defineComponent({
     const read = (event: Event) => Number((event.target as HTMLInputElement).value)
 
     return () => {
+      const { root, field: inputAttrs } = splitAttrs(attrs)
       // 선택 값·범위 값은 화면 표시용 (화면낭독기는 슬라이더의 aria-valuetext로 읽음)
       const current = h('span', { class: 'range-value', 'aria-hidden': 'true' }, text(value.value))
       const field = h('div', { class: 'range-field' }, [
@@ -128,27 +131,33 @@ export default /* @__PURE__ */ defineComponent({
           ...ticks.value.map(position => h('span', { class: 'range-tick', style: { '--krds-range-slider--tick': position } }))
         ]),
         props.valuePosition === 'handle' ? current : null,
-        h('input', {
-          id: inputId.value,
-          class: 'range-input',
-          type: 'range',
-          min: props.min,
-          max: props.max,
-          step: props.step,
-          value: value.value,
-          'aria-valuetext': props.valueText ? text(value.value) : undefined,
-          onInput: (event: Event) => emit('update:modelValue', read(event)),
-          onChange: (event: Event) => emit('change', read(event))
-        }),
+        h(
+          'input',
+          mergeProps(
+            {
+              id: inputId.value,
+              class: 'range-input',
+              type: 'range',
+              min: props.min,
+              max: props.max,
+              step: props.step,
+              value: value.value,
+              'aria-valuetext': props.valueText ? text(value.value) : undefined,
+              onInput: (event: Event) => emit('update:modelValue', read(event)),
+              onChange: (event: Event) => emit('change', read(event))
+            },
+            inputAttrs
+          )
+        ),
         h('div', { class: 'range-limits', 'aria-hidden': 'true' }, [h('span', text(props.min)), h('span', text(props.max))])
       ])
 
       return h(
         'div',
-        {
-          class: ['krds-range-slider', `value-${props.valuePosition}`],
-          style: { '--krds-range-slider--percent': percent.value }
-        },
+        mergeProps(
+          { class: ['krds-range-slider', `value-${props.valuePosition}`], style: { '--krds-range-slider--percent': percent.value } },
+          root
+        ),
         [
           h('label', { for: inputId.value, class: props.hideLabel ? 'sr-only' : 'range-label' }, props.label),
           props.valuePosition === 'end' ? h('div', { class: 'range-body' }, [field, current]) : field

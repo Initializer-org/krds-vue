@@ -299,6 +299,8 @@ $mode-setting: light;
 // 고대비 모드
 @include color-mode($mode: high-contrast) {
   .krds-tts {
+    // 원본에는 없어 레이블이 검은 배경에 검은 글자로 나온다
+    @include tts-color-variable(high-contrast);
     .krds-tts-icon {
       border-width: 0.2rem;
     }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { expectNoA11yViolations, render, screen, userEvent, waitFor } from '@/test/utils'
 
 /** 비주얼 배너형 슬라이드 마크업 (원본 carousel.html) */
@@ -126,5 +127,23 @@ describe('KrdsCarousel', () => {
   it('분수형 페이지네이션', async () => {
     renderVisual({ variant: 'visual', pagination: 'fraction' })
     await expectNoA11yViolations()
+  })
+
+  it('비주얼: 불릿이 없으면 좁은 화면에서도 이전/다음 버튼이 보이고 내용을 가리지 않음', async () => {
+    await page.viewport(360, 800)
+    const { container, rerender } = render(
+      {
+        props: ['pagination'],
+        template: `<KrdsCarousel variant="visual" aria-label="안내" :pagination="pagination"><div class="in"><div class="text">하나</div></div><div class="in"><div class="text">둘</div></div></KrdsCarousel>`
+      },
+      { props: { pagination: 'fraction' } }
+    )
+    const next = container.querySelector('.swiper-button-next')!
+    expect(next).toBeVisible()
+    expect(container.querySelector('.text')!.getBoundingClientRect().right).toBeLessThanOrEqual(next.getBoundingClientRect().left)
+    await userEvent.click(next)
+    expect(container.querySelector('.swiper-pagination-current')).toHaveTextContent('2')
+    await rerender({ pagination: 'bullets' })
+    expect(next).not.toBeVisible()
   })
 })

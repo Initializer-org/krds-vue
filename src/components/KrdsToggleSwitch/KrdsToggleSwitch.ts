@@ -1,4 +1,4 @@
-import { defineComponent, computed, h, useId } from 'vue'
+import { defineComponent, computed, h, useId, mergeProps, type StyleValue } from 'vue'
 import type { BaseFormProps } from '@/types'
 import { classProp } from '@/utils/classProp'
 
@@ -26,6 +26,8 @@ export interface KrdsToggleSwitchEmits {
 
 export default /* @__PURE__ */ defineComponent({
   name: 'KrdsToggleSwitch',
+  // style만 바깥 틀에, 나머지 속성과 리스너는 실제 input에 한 번만 붙인다
+  inheritAttrs: false,
   props: {
     /** 모델 값 */
     modelValue: {
@@ -117,21 +119,29 @@ export default /* @__PURE__ */ defineComponent({
     })
 
     return () => {
+      const { style, ...inputAttrs } = attrs
+
       return h(
         'div',
         {
-          class: containerClasses.value
+          class: containerClasses.value,
+          style: style as StyleValue
         },
         [
-          h('input', {
-            type: 'checkbox',
-            id: inputId.value,
-            name: props.name,
-            checked: isChecked.value,
-            disabled: props.disabled,
-            onChange: handleToggle,
-            ...attrs
-          }),
+          h(
+            'input',
+            mergeProps(
+              {
+                type: 'checkbox',
+                id: inputId.value,
+                name: props.name,
+                checked: isChecked.value,
+                disabled: props.disabled,
+                onChange: handleToggle
+              },
+              inputAttrs
+            )
+          ),
           h(
             'label',
             {

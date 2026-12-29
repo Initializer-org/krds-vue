@@ -231,4 +231,17 @@ describe('KrdsPanel', () => {
     window.scrollTo({ top: 500, behavior: 'instant' })
     await waitFor(() => expect(offset()).toBe('0px'))
   })
+
+  it('펼침 상태를 알리고, 열면 패널 안으로 닫으면 연 버튼으로 초점을 옮김', async () => {
+    render({ setup: () => ({ open: ref(false) }), template: `<KrdsPanel v-model="open"><a href="#guide">작성 안내</a></KrdsPanel>` })
+    const trigger = screen.getByRole('button', { name: '도움말' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(document.getElementById(trigger.getAttribute('aria-controls')!)).toHaveClass('krds-help-panel')
+    await userEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await waitFor(() => expect(screen.getByRole('link', { name: '작성 안내' })).toHaveFocus())
+    await userEvent.click(screen.getByRole('button', { name: /접어두기/ }))
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger).toHaveFocus()
+  })
 })
