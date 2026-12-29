@@ -244,4 +244,35 @@ describe('KrdsPanel', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveFocus()
   })
+
+  it('표시 전환이 늦어도 비활성·숨김·탭 제외 요소를 건너뛰고 첫 링크에 초점을 옮김', async () => {
+    const { container } = render({
+      setup: () => ({ open: ref(false) }),
+      template: `
+        <KrdsPanel v-model="open">
+          <button disabled>비활성</button>
+          <button hidden>숨김</button>
+          <button tabindex="-1">탭 제외</button>
+          <a href="#guide">작성 안내</a>
+        </KrdsPanel>`
+    })
+    const panel = container.querySelector<HTMLElement>('.krds-help-panel')!
+    panel.style.transition = 'visibility 100ms 150ms'
+    const trigger = screen.getByRole('button', { name: '도움말' })
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('link', { name: '작성 안내' })).toHaveFocus())
+  })
+
+  it('열리는 동안 사용자가 다른 곳으로 옮긴 초점을 뺏지 않음', async () => {
+    const { container } = render({
+      setup: () => ({ open: ref(false) }),
+      template: `<button>다른 작업</button><KrdsPanel v-model="open"><a href="#guide">작성 안내</a></KrdsPanel>`
+    })
+    const other = screen.getByRole('button', { name: '다른 작업' })
+    await openPanel(container)
+    other.focus()
+    await Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => undefined)))
+    expect(other).toHaveFocus()
+  })
 })
