@@ -1,4 +1,5 @@
 import type { HeadConfig, PageData } from 'vitepress'
+import { componentGroups } from './component-groups.ts'
 
 /** VitePress의 titleTemplate을 반영해 정적 HTML과 클라이언트 라우팅에 같은 제목을 쓴다. */
 export function documentationTitle(page: PageData, siteTitle: string, siteTemplate?: string | boolean): string {
@@ -86,10 +87,25 @@ export function documentationHead(context: DocumentationContext): HeadConfig[] {
       isPartOf: { '@id': websiteId },
       about: { '@id': softwareId },
       ...(!home && { breadcrumb: { '@id': breadcrumbId } }),
+      ...(collection && { mainEntity: { '@id': `${url}#list` } }),
       ...(article && { mainEntity: { '@id': `${url}#article` } }),
       ...(pageData.lastUpdated && { dateModified: new Date(pageData.lastUpdated).toISOString() })
     }
   ]
+  if (collection) {
+    const pages = componentGroups.flatMap(group => group.pages)
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${url}#list`,
+      numberOfItems: pages.length,
+      itemListElement: pages.map(([name, slug], index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name,
+        url: `${url}${slug}`
+      }))
+    })
+  }
   if (article) {
     graph.push({
       '@type': 'TechArticle',

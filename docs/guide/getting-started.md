@@ -1,15 +1,13 @@
 ---
-title: 설치와 시작하기
-description: '@krds.ui/vue 설치, Vue 3.5 이상 요구사항, 스타일과 전역 등록, 개별 컴포넌트 import, Nuxt SSR 및 TypeScript 설정을 안내합니다.'
+title: Vue 3 설치와 첫 버튼 예제, Nuxt 설정
+description: '@krds.ui/vue 설치부터 스타일 적용과 KrdsButton 렌더링까지 한 파일로 확인하세요. Vue 3.5에서 개별 import와 전역 등록을 비교하고 Nuxt 설정도 확인할 수 있습니다.'
 ---
 
 # KRDS Vue 설치와 시작하기
 
-KRDS Vue(`@krds.ui/vue`)는 [KRDS(대한민국 정부 디자인 시스템)](https://www.krds.go.kr/html/site/index.html)를 Vue 3 + TypeScript 환경에서 사용할 수 있도록 구현한 컴포넌트 라이브러리입니다. 이 패키지는 **ESM 전용**이며 CommonJS `require()`는 지원하지 않습니다.
+Vue 3.5 이상에서는 `npm install @krds.ui/vue`로 설치하고 `@krds.ui/vue/style`을 한 번 불러오세요. `KrdsButton`을 직접 가져오면 전역 등록 없이 버튼을 표시할 수 있습니다.
 
 ## 설치
-
-설치할 npm 패키지는 Initializer Team의 [`@krds.ui/vue`](https://www.npmjs.com/package/@krds.ui/vue)입니다. GitHub 저장소 이름 `Initializer-org/krds-vue`와 구분해서 사용하세요. [원본과의 관계와 패키지 이름](/guide/faq#package-names)을 확인할 수 있습니다.
 
 Vue 지원 범위는 `^3.5.0`(3.5.0 이상, 4.0.0 미만)입니다.
 
@@ -29,9 +27,26 @@ yarn add @krds.ui/vue
 
 :::
 
+## 전역 등록 없이 첫 버튼을 표시하려면? {#first-button}
+
+Vite로 만든 Vue 프로젝트의 `App.vue`에 다음 코드를 넣으세요. ‘신청하기’ 버튼에 색상과 여백이 보이면 스타일도 적용된 것입니다.
+
+```vue
+<script setup lang="ts">
+  import { KrdsButton } from '@krds.ui/vue'
+  import '@krds.ui/vue/style'
+</script>
+
+<template>
+  <KrdsButton variant="primary">신청하기</KrdsButton>
+</template>
+```
+
+앱 전체에서 사용할 때는 스타일 import를 `main.ts`로 옮기세요. [버튼 크기와 종류](/components/button)를 바꾸거나 [Nuxt 설정](#nuxt)으로 이어갈 수 있습니다.
+
 ## 스타일
 
-애플리케이션 엔트리에서 스타일을 한 번 import합니다. CSS 안의 아이콘 URL은 패키지의 `dist/img` 자산을 기준으로 상대 경로를 사용합니다.
+앱 진입점에서 스타일을 불러왔다면 개별 컴포넌트에서는 생략하세요. CSS 안의 아이콘 URL은 패키지의 `dist/img` 자산을 기준으로 상대 경로를 사용합니다.
 
 ```ts
 import '@krds.ui/vue/style'
@@ -186,6 +201,12 @@ document.documentElement.setAttribute('data-krds-mode', 'high-contrast')
 ## 서버 렌더링과 브라우저의 첫 화면이 다르면 어떻게 하나요? {#ssr-check}
 
 Nuxt에서 서버와 클라이언트가 같은 초기값을 그리는지 확인하세요. `window`와 `localStorage`는 `onMounted`에서 읽고, 플러그인은 양쪽에서 같은 컴포넌트를 등록하세요. [Nuxt 설정](#nuxt)과 비교한 뒤 페이지를 새로고침해서 확인합니다.
+
+## 패키지 정보 {#package-info}
+
+KRDS Vue(`@krds.ui/vue`)는 [KRDS(대한민국 정부 디자인 시스템)](https://www.krds.go.kr/html/site/index.html)를 Vue 3 + TypeScript 환경에서 사용할 수 있도록 구현한 컴포넌트 라이브러리입니다. 이 패키지는 **ESM 전용**이며 CommonJS `require()`는 지원하지 않습니다.
+
+GitHub 저장소는 `Initializer-org/krds-vue`입니다. 설치할 npm 패키지는 [`@krds.ui/vue`](https://www.npmjs.com/package/@krds.ui/vue)입니다. [패키지 이름 구분하기](/guide/faq#package-names)
 
 ## 실습 예제
 

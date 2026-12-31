@@ -29,7 +29,7 @@ import Line from './demos/accordion/Line.vue'
 
 ## 자주 묻는 질문을 처음부터 펼쳐 둬도 되나요? {#usage-tip}
 
-신청 자격처럼 먼저 읽을 항목만 열어 두고 나머지는 제목만 보여 주세요. 보충 설명 하나만 접을 때는 [디스클로저](/components/disclosure)가 간단합니다.
+신청 자격처럼 먼저 읽을 항목만 열어 두고 나머지는 제목만 보여 주세요. 보충 설명 하나만 접을 때는 [디스클로저](/components/disclosure)가 간단합니다. 영상 원고는 [미디어의 원고 보기](/components/media#captions-check)로 제공할 수 있습니다.
 
 ## Vue에서 같은 항목을 다시 눌러 닫으려면? {#implementation}
 

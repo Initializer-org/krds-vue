@@ -44,7 +44,7 @@ npm install @krds.ui/vue
 
 [설치와 Nuxt 설정](/guide/getting-started), [컴포넌트별 예제와 API](/components/), [자주 묻는 질문](/guide/faq)에서 적용 방법을 확인하세요. AI 코딩 도구용 문서는 [AI로 개발하기](/guide/ai)에서 제공합니다.
 
-[범위 슬라이더](/components/range-slider#implementation)에서 음량을 퍼센트로 표시하거나 [날짜 입력](/components/date-input)과 [파일 업로드](/components/file-upload)를 [민원 신청서](/guide/application)에 연결해 보세요.
+[범위 슬라이더](/components/range-slider#volume-step)에서 음량을 퍼센트로 표시하거나 [날짜 입력](/components/date-input)과 [파일 업로드](/components/file-upload)를 [민원 신청서](/guide/application)에 연결해 보세요.
 
 ## 컴포넌트 미리보기
 
