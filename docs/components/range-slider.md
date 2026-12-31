@@ -1,3 +1,8 @@
+---
+title: 범위 슬라이더 Range Slider로 음량 조절하기
+description: 'Vue 3에서 KrdsRangeSlider의 숫자 v-model에 음량을 연결하세요. 0부터 100까지 10씩 조절하고 value-text로 퍼센트를 표시하는 예제를 실행할 수 있습니다.'
+---
+
 <script setup>
 import Basic from './demos/range-slider/Basic.vue'
 import ValueEnd from './demos/range-slider/ValueEnd.vue'
@@ -5,19 +10,11 @@ import ValueEnd from './demos/range-slider/ValueEnd.vue'
 
 # 범위슬라이드 Range slider
 
-Vue 범위 슬라이더 `KrdsRangeSlider`는 `min`과 `max` 사이에서 한 값을 고릅니다. `v-model`은 숫자로 유지하고 `value-text`로 화면과 화면낭독기에 음량이나 글자 크기를 표시합니다.
-
-## 기본
-
-`v-model`로 값(`number`)을 연결하고 `label`로 어떤 값을 고르는지 안내합니다. `min`(기본 0)·`max`(기본 100)·`step`(기본 1)으로 범위와 단계를 정하고, `value-text`로 값을 글자로 바꿉니다. 바꾼 글자는 핸들 위 말풍선, 트랙 아래 범위 값, 화면낭독기가 읽는 값(`aria-valuetext`)에 함께 쓰입니다. 단계가 20개 이하이면 트랙에 단계 눈금이 표시됩니다.
-
-<div class="demo vp-raw"><Basic /></div>
-
-<<< ./demos/range-slider/Basic.vue
+Vue 범위 슬라이더 `KrdsRangeSlider`는 `min`과 `max` 사이의 숫자 하나를 선택합니다. 음량을 조절할 때는 `v-model`에 숫자를 저장하고 `value-text`에서만 %를 붙이세요.
 
 ## 슬라이더 끝에 선택 값
 
-`value-position="end"`를 주면 선택 값을 말풍선 대신 슬라이더 오른쪽 끝에 표시합니다. 손가락으로 끄는 동안에도 값이 가려지지 않습니다.
+`volume`을 `ref(50)`으로 만들고 `:step="10"`을 지정합니다. 기본 범위는 0부터 100까지입니다. `value-position="end"`를 주면 선택 값을 말풍선 대신 슬라이더 오른쪽 끝에 표시합니다. 손가락으로 끄는 동안에도 값이 가려지지 않습니다.
 
 <div class="demo vp-raw"><ValueEnd /></div>
 
@@ -27,7 +24,17 @@ Vue 범위 슬라이더 `KrdsRangeSlider`는 `min`과 `max` 사이에서 한 값
 
 위 예제의 `volume`은 숫자 `50`에서 시작합니다. [step](/components/range-slider?tab=api#api-krds-range-slider-prop-step)을 `10`으로 지정하면 오른쪽 화살표를 한 번 눌렀을 때 값은 `60`이 되고, [valueText](/components/range-slider?tab=api#api-krds-range-slider-prop-value-text)가 이를 `60%`로 읽고 표시합니다. 저장할 때는 단위가 붙지 않은 `volume.value`를 사용하세요.
 
-두 날짜 사이의 기간을 선택해야 한다면 [날짜 입력 필드](/components/date-input)에서 시작일과 종료일을 따로 받으세요.
+## 최솟값과 최댓값을 동시에 고를 수 있나요? {#two-values}
+
+`min`과 `max`는 선택 가능한 경계를 정합니다. 이 슬라이더의 손잡이는 하나입니다. 가격 구간처럼 시작과 끝을 각각 저장하려면 [숫자 입력 필드](/components/input) 두 개를 사용하고 시작값이 끝값을 넘지 않는지 확인하세요.
+
+## 기본
+
+`v-model`로 값(`number`)을 연결하고 `label`로 어떤 값을 고르는지 안내합니다. `min`(기본 0)·`max`(기본 100)·`step`(기본 1)으로 범위와 단계를 정하고, `value-text`로 값을 글자로 바꿉니다. 바꾼 글자는 핸들 위 말풍선, 트랙 아래 범위 값, 화면낭독기가 읽는 값(`aria-valuetext`)에 함께 쓰입니다. 단계가 20개 이하이면 트랙에 단계 눈금이 표시됩니다.
+
+<div class="demo vp-raw"><Basic /></div>
+
+<<< ./demos/range-slider/Basic.vue
 
 ## 사용 지침
 

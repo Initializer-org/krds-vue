@@ -1,3 +1,8 @@
+---
+title: 동영상 자막과 원고 제공하기 KrdsMedia
+description: 'Vue에서 KrdsMedia의 captions로 WebVTT 한국어 자막을 연결하고 transcript 슬롯으로 원고를 제공하세요. 동영상, 오디오, 외부 재생기 예제를 비교할 수 있습니다.'
+---
+
 <script setup>
 import Video from './demos/media/Video.vue'
 import Audio from './demos/media/Audio.vue'
@@ -5,7 +10,7 @@ import Audio from './demos/media/Audio.vue'
 
 # 접근 가능한 미디어 Accessible multimedia
 
-`KrdsMedia`에 `src`와 `title`을 전달하면 브라우저 기본 재생기로 제목이 있는 영상을 표시할 수 있습니다.
+`KrdsMedia`로 동영상을 제공할 때 `captions`에는 WebVTT 자막 주소를, `#transcript`에는 장면과 소리를 설명하는 원고를 넣습니다. `title`은 재생 영역의 이름입니다.
 
 ## 동영상
 
@@ -14,6 +19,14 @@ import Audio from './demos/media/Audio.vue'
 <div class="demo vp-raw"><Video /></div>
 
 <<< ./demos/media/Video.vue
+
+## 자막 파일을 연결했는데 글자가 보이지 않으면? {#captions-check}
+
+`captions`에 지정한 주소를 직접 열어 첫 줄이 `WEBVTT`인지 확인하세요. 예제의 첫 자막은 0.5초부터 2.5초까지 표시됩니다.
+
+1. 예제를 재생하고 1초 지점에서 일시 정지하세요. 자막을 켜면 ‘[알림음]’이 보입니다.
+2. 브라우저의 네트워크 탭에서 `/demo/steps.ko.vtt` 응답이 HTML 오류 페이지인지 확인하세요. 프로젝트에 복사할 때는 영상과 자막을 함께 배포하고 실제 파일 경로로 바꿉니다.
+3. **원고 보기**를 펼치면 알림음과 함께 어느 칸이 파란색으로 바뀌었는지 읽을 수 있습니다. 이 [펼침 영역](/components/disclosure)은 자막 설정과 독립적으로 동작합니다.
 
 ## 오디오
 

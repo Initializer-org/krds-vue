@@ -97,22 +97,20 @@ export async function aiFiles(srcDir: string, siteUrl: string) {
       .join(' · ')
   }
   // 문서별 기준 URL을 잃는 통합본에서도 질문과 API를 바로 인용할 수 있게 한다.
-  const guideLinks = (file: string) => {
+  const sections = (file: string) => {
     const source = readFileSync(resolve(srcDir, file), 'utf-8').replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
-    return Array.from(source.matchAll(/^## (.+\?) \{#([a-z0-9-]+)\}$/gm), ([, question, id]) => `- [${question}](${link(file)}#${id})`)
+    const questions = Array.from(
+      source.matchAll(/^## (.+\?) \{#([a-z0-9-]+)\}$/gm),
+      ([, question, id]) => `[${question}](${link(file)}#${id})`
+    )
+    return { questions, hasApi: /^## API$/m.test(source) }
   }
   const references = (file: string, indexOnly = false) => {
-    if (file.startsWith('guide/')) return guideLinks(file).join('\n')
+    const { questions, hasApi } = sections(file)
+    if (file.startsWith('guide/')) return questions.map(item => `- ${item}`).join('\n')
     if (!file.startsWith('components/')) return ''
     const url = link(file)
-    const hasApi = /^## API$/m.test(readFileSync(resolve(srcDir, file), 'utf-8'))
-    return [
-      `[사용 질문](${url}#usage-tip)`,
-      `[구현 답변](${url}#implementation)`,
-      ...(hasApi ? [`[API](${url}?tab=api)`] : []),
-      indexOnly && `[Markdown](${siteUrl}/ai/${file})`,
-      sourcesFor(file)
-    ]
+    return [...questions, ...(hasApi ? [`[API](${url}?tab=api)`] : []), indexOnly && `[Markdown](${siteUrl}/ai/${file})`, sourcesFor(file)]
       .filter(Boolean)
       .join(' · ')
   }
@@ -127,10 +125,12 @@ export async function aiFiles(srcDir: string, siteUrl: string) {
     ...guides.flatMap(([text, file]) => [
       `- [${text}](${link(file)}): ${pageDescription(resolve(srcDir, file)) ?? ''}`,
       `  - [Markdown](${siteUrl}/ai/${file})`,
-      ...guideLinks(file).map(item => `  ${item}`)
+      ...sections(file).questions.map(item => `  - ${item}`)
     ]),
     '',
     '## 컴포넌트',
+    '',
+    `- [컴포넌트 목록과 예제](${siteUrl}/components/)`,
     ...componentGroups.flatMap(group => [
       '',
       `### ${group.text}`,

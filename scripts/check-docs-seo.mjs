@@ -72,31 +72,6 @@ function textContent(node) {
   return node.childNodes?.map(textContent).join('') ?? ''
 }
 const plain = html => textContent(parseFragment(html)).replace(/[\s\u200b]+/g, '')
-function checkAnswers(html, url) {
-  const article = aiFull.split(`원문: ${url}\n`)[1]?.split('\n\n---\n\n')[0]
-  assert(article, `${url} AI 본문 누락`)
-  for (const id of ['usage-tip', 'implementation']) {
-    const link = `](${url}#${id})`
-    assert(aiIndex.includes(link) && article.includes(link), `${url}#${id} 직접 링크 누락`)
-    const section = html.split(`<h2 id="${id}"`)[1]
-    const heading = section?.split('</h2>')[0]
-    const question = heading?.slice(heading.indexOf('>') + 1).split('<a ')[0]
-    const answer = section?.match(/<\/h2><p>(.*?)<\/p>/s)?.[1]
-    const part = article.split(`{#${id}}`)
-    assert(question && answer && part.length === 2, `${url}#${id} 질문 또는 답변 누락`)
-    assert.equal(
-      plain(question),
-      part[0].trimEnd().split('\n').at(-1).replace(/^## /, '').replace(/[`\s]/g, ''),
-      `${url}#${id} 질문 불일치`
-    )
-    const paragraph = part[1].trimStart().split('\n\n')[0]
-    const text = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*\s]/g, '')
-    assert.equal(plain(answer), text, `${url}#${id} 답변 불일치`)
-  }
-  const api = html.includes('id="doc-panel-api"')
-  for (const doc of [aiIndex, article]) assert.equal(doc.includes(`](${url}?tab=api)`), api, `${url} API 안내 불일치`)
-}
-
 const contentLinks = new Map()
 const indexed = []
 for (const file of files) {
@@ -196,11 +171,27 @@ for (const file of files) {
       `${file}: TechArticle 연결 누락`
     )
   }
+  if (file === 'components/index.html') {
+    const list = graph.find(node => node['@id'] === document.mainEntity?.['@id'])
+    assert.equal(list?.['@type'], 'ItemList')
+    const links = [...html.matchAll(/<ul class="component-list"[^>]*>(.*?)<\/ul>/gs)].flatMap(([, group]) =>
+      [...group.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].map(([, href, name]) => ({
+        url: new URL(href, url).href,
+        name: decode(name)
+      }))
+    )
+    assert.equal(links.length, sitemap.filter(page => page.startsWith(url) && page !== url).length)
+    assert.equal(list.numberOfItems, links.length)
+    assert.deepEqual(
+      list.itemListElement,
+      links.map((item, i) => ({ '@type': 'ListItem', position: i + 1, ...item }))
+    )
+    assert(aiIndex.includes(`](${url})`), 'AI 목차에 컴포넌트 목록 링크 누락')
+  }
   if (file === 'playground.html') {
     assert(!document.mainEntity && !graph.some(node => node['@type'] === 'TechArticle'), '플레이그라운드는 WebPage만 사용')
   }
   if (file.startsWith('components/') && file !== 'components/index.html') {
-    checkAnswers(html, url)
     const apiRows = [...(html.split('id="doc-panel-api"')[1] ?? '').split('</main>')[0].matchAll(/<tr\b([^>]*)><td>(.*?)<\/tr>/gs)]
     const rowIds = new Set()
     for (const [, attributes, cells] of apiRows) {
@@ -316,33 +307,42 @@ for (const url of indexed.filter(url => /^\/(guide|components)\/.+/.test(new URL
   assert(aiIndex.includes(`](${url.replace(siteUrl, siteUrl + '/ai')}.md)`), `${url} Markdown 주소 누락`)
   assert(standalone.includes(`${pkg.name}@${pkg.version}`) && standalone.includes(article.trim()), `${url} Markdown 본문 불일치`)
   const main = read(`${path}.html`).split('<main')[1].split('</main>')[0]
-  if (path.startsWith('guide/')) {
-    const questions = [...main.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/gs)].filter(([, , heading]) => plain(heading).endsWith('?'))
-    const firstAnswer = { 'guide/application': 'trim()', 'guide/login': 'pending', 'guide/data-lookup': 'done', 'guide/multi-step': 'ref' }[
-      path
-    ]
-    if (firstAnswer) assert(questions.length, `${url} 실습 질문 누락`)
-    for (const [index, match] of questions.entries()) {
-      const [, id, heading] = match
-      assert.match(id, /^[a-z][a-z0-9-]+$/)
-      const ref = `](${url}#${id})`
-      assert(aiIndex.includes(ref) && article.includes(ref), `${url}#${id} 가이드 질문 링크 누락`)
-      const answer = main.slice(match.index + match[0].length).match(/^\s*<p>(.*?)<\/p>/s)?.[1]
-      assert(answer && plain(answer), `${url}#${id} 첫 답변 누락`)
-      if (firstAnswer && !index) assert(plain(answer).includes(firstAnswer), `${url} 실습 핵심 답변 누락`)
-      const parts = article.split(`{#${id}}`)
-      assert.equal(parts.length, 2)
-      assert.equal(plain(heading), parts[0].trimEnd().split('\n').at(-1).replace(/^## /, '').replace(/[`\s]/g, ''))
-      const paragraph = parts[1].trimStart().split('\n\n')[0]
-      assert.equal(
-        plain(answer),
-        paragraph
-          .replace(/<\/?a\b[^>]*>/g, '')
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-          .replace(/[`*\s]/g, ''),
-        `${url}#${id} AI 답변 불일치`
+  const questions = [...main.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/gs)].filter(([, , heading]) => plain(heading).endsWith('?'))
+  if (path.startsWith('components/')) {
+    for (const id of ['usage-tip', 'implementation']) {
+      assert(
+        questions.some(match => match[1] === id),
+        `${url}#${id} 질문 누락`
       )
     }
+    const api = html.includes('id="doc-panel-api"')
+    for (const doc of [aiIndex, article]) assert.equal(doc.includes(`](${url}?tab=api)`), api, `${url} API 안내 불일치`)
+  }
+  const firstAnswer = { 'guide/application': 'trim()', 'guide/login': 'pending', 'guide/data-lookup': 'done', 'guide/multi-step': 'ref' }[
+    path
+  ]
+  if (firstAnswer) assert(questions.length, `${url} 실습 질문 누락`)
+  for (const [index, match] of questions.entries()) {
+    const [, id, heading] = match
+    assert.match(id, /^[a-z][a-z0-9-]+$/)
+    const answer = main.slice(match.index + match[0].length).match(/^\s*<p>(.*?)<\/p>/s)?.[1]
+    assert(answer && plain(answer), `${url}#${id} 첫 답변 누락`)
+    if (firstAnswer && !index) assert(plain(answer).includes(firstAnswer), `${url} 실습 핵심 답변 누락`)
+    const parts = article.split(`{#${id}}`)
+    assert.equal(parts.length, 2)
+    const label = parts[0].trimEnd().split('\n').at(-1).replace(/^## /, '')
+    const ref = `[${label}](${url}#${id})`
+    assert(aiIndex.includes(ref) && article.includes(ref), `${url}#${id} 질문별 링크 누락`)
+    assert.equal(plain(heading), label.replace(/[`\s]/g, ''))
+    const paragraph = parts[1].trimStart().split('\n\n')[0]
+    assert.equal(
+      plain(answer),
+      paragraph
+        .replace(/<\/?a\b[^>]*>/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[`*\s]/g, ''),
+      `${url}#${id} AI 답변 불일치`
+    )
   }
   const blocks = [...main.matchAll(/<pre\b[^>]*>(.*?)<\/pre>/gs)].map(([, code]) => plain(code))
   const examples = [...article.matchAll(/^```[^\n]*\n(.*?)\n```$/gms)].map(([, code]) => code.replace(/\s/g, ''))

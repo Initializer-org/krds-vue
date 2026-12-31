@@ -75,6 +75,26 @@ try {
         assert.equal((await target.innerText()).includes('미지원'), missing)
         await page.keyboard.press('Escape')
       }
+      if (slug === 'components/range-slider') {
+        const slider = page.getByRole('slider', { name: '음량' })
+        assert.equal(await slider.inputValue(), '50')
+        await slider.press('ArrowRight')
+        assert.equal(await slider.inputValue(), '60')
+        assert.equal(await slider.getAttribute('aria-valuetext'), '60%')
+      }
+      if (slug === 'components/media') {
+        const video = page.locator('.demo video')
+        const track = video.locator('track[kind="captions"]')
+        const captions = await page.request.get(new URL(await track.getAttribute('src'), origin).href)
+        assert(captions.ok())
+        assert.match(await captions.text(), /^WEBVTT\s+00:00\.500 --> 00:02\.500\s+\[알림음\]/)
+        await page
+          .locator('.demo')
+          .first()
+          .getByRole('button', { name: /원고 보기/ })
+          .click()
+        await page.locator('.demo').first().getByText('[알림음] 왼쪽 칸이 파란색으로 채워집니다.').waitFor()
+      }
     } catch (error) {
       failures.push(`${url} ${error.message}`)
     }
@@ -142,6 +162,10 @@ async function checkSearch(browser) {
     페이지네이션: 'pagination#',
     DatePicker: 'date-input#',
     달력: 'date-input#',
+    'vue slider': 'range-slider#',
+    'vuejs range slider': 'range-slider#',
+    '동영상 자막': 'media#',
+    WebVTT: 'media#',
     'vue range slider': 'range-slider#',
     'range slider vue': 'range-slider#',
     'cell-name': 'table#api-table-field-cell-name',
