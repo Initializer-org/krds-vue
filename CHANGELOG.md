@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.1.4](https://github.com/Initializer-org/krds-vue/compare/@krds.ui/vue-v1.1.3...@krds.ui/vue-v1.1.4) (2026-12-31)
+
+
+### Documentation
+
+* 설치와 슬라이더·미디어 예제, 컴포넌트 검색 및 AI 문서 개선 ([#373](https://github.com/Initializer-org/krds-vue/issues/373)) ([de2800b](https://github.com/Initializer-org/krds-vue/commit/de2800bc2146cbfed51e189c9146656bc727f369))
+
 ## [1.1.3](https://github.com/Initializer-org/krds-vue/compare/@krds.ui/vue-v1.1.2...@krds.ui/vue-v1.1.3) (2026-12-29)
 
 
